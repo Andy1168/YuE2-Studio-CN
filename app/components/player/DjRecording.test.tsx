@@ -63,6 +63,7 @@ describe('DJ deck requests', () => {
   };
 
   beforeEach(() => {
+    localStorage.setItem('language', 'en');
     for (const deck of deckSpies) {
       deck.load.mockClear();
       deck.attachNativeStems.mockClear();

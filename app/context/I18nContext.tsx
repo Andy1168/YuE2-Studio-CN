@@ -19,14 +19,21 @@ if (import.meta.hot) import.meta.hot.data.i18nContext = I18nContext;
 
 const languageStorageKey = 'language';
 
+// Chinese first: a Chinese system opens the studio in Chinese, and so does a
+// system whose language the studio has no strings for.
 function readLanguage(): Language {
   const stored = localStorage.getItem(languageStorageKey);
   if (stored && Object.prototype.hasOwnProperty.call(LANGUAGE_NAMES, stored)) return stored as Language;
-  if (typeof navigator !== 'undefined' && navigator.language?.startsWith('ru')) return 'ru';
-  if (typeof navigator !== 'undefined' && navigator.language?.startsWith('pt')) return 'pt';
-  if (typeof navigator !== 'undefined' && /^hu(?:-|$)/i.test(navigator.language)) return 'hu';
-  if (typeof navigator !== 'undefined' && /^de(?:-|$)/i.test(navigator.language)) return 'de';
-  return 'en';
+  const systemLanguage = typeof navigator !== 'undefined' ? navigator.language ?? '' : '';
+  const matches = (pattern: RegExp) => pattern.test(systemLanguage);
+  if (matches(/^zh(?:-|$)/i)) return 'zh';
+  if (matches(/^ru(?:-|$)/i)) return 'ru';
+  if (matches(/^pt(?:-|$)/i)) return 'pt';
+  if (matches(/^hu(?:-|$)/i)) return 'hu';
+  if (matches(/^de(?:-|$)/i)) return 'de';
+  if (matches(/^ja(?:-|$)/i)) return 'ja';
+  if (matches(/^ko(?:-|$)/i)) return 'ko';
+  return 'zh';
 }
 
 export const I18nProvider: React.FC<{

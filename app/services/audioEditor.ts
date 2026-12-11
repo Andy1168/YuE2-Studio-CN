@@ -13,11 +13,17 @@ import { isDesktop, openExternal } from './externalLinks';
 
 /** Opens the editor on one audio file, given as an absolute URL. */
 export async function openAudioEditor(audioUrl: string): Promise<void> {
+  const supported = ['en', 'ru', 'zh', 'ja', 'ko', 'pt'];
   const stored = window.localStorage.getItem('language');
+  const shown = document.documentElement.lang?.split('-')[0];
   const browserLanguage = window.navigator.language?.split('-')[0];
-  const inferredLanguage = browserLanguage === 'ru' || browserLanguage === 'pt' ? browserLanguage : '';
-  const language = stored && ['en', 'ru', 'zh', 'ja', 'ko', 'pt'].includes(stored) ? stored : inferredLanguage;
-  const languageQuery = language ? `&lang=${language}` : '';
+  // The editor has strings for the studio's languages, so it opens in the one
+  // the window is already showing; a language it has none for falls back to
+  // the browser's, and then to the editor's own default.
+  const language = [stored, shown].find((code): code is string => !!code && supported.includes(code))
+    ?? (browserLanguage && supported.includes(browserLanguage) ? browserLanguage : '');
+  // English is the editor's own default, so only a language that differs from it is named.
+  const languageQuery = language && language !== 'en' ? `&lang=${language}` : '';
   const url = apiUrl(`/editor/index.html?audioUrl=${encodeURIComponent(audioUrl)}${languageQuery}`);
   if (isDesktop()) {
     try {

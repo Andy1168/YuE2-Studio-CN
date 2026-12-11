@@ -1,7 +1,7 @@
 import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../context/I18nContext';
 import { mapNativeLibrarySong } from '../services/nativeLibrary';
 import type { NativeLibrarySong } from '../types';
@@ -13,6 +13,10 @@ import type { Song } from '../types';
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../services/studioQueries', () => ({ useKaraokeStatus: () => ({ data: undefined }) }));
 vi.mock('../services/rvcQuick', () => ({ useLastRvcVoice: () => null, useRvcVoiceName: () => '' }));
+
+beforeEach(() => {
+  localStorage.setItem('language', 'en');
+});
 
 const migrated = {
   id: 'migrated-track', title: 'Imported track', audio_path: 'track.flac',

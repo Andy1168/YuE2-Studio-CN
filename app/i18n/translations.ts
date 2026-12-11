@@ -25,11 +25,11 @@ export type Language = 'en' | 'zh' | 'ja' | 'ko' | 'ru' | 'pt' | 'hu' | 'de';
 
 /** Each window language by its own name, the same in every language, so a reader finds theirs in any window. */
 export const LANGUAGE_NAMES: Record<Language, string> = {
-  ru: 'Русский',
-  en: 'English',
   zh: '简体中文',
+  en: 'English',
   ja: '日本語',
   ko: '한국어',
+  ru: 'Русский',
   pt: 'Português',
   hu: 'Magyar',
   de: 'Deutsch',

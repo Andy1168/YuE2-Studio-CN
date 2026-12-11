@@ -92,3 +92,17 @@ it('updates the open visualizer when another window changes the saved language',
   expect(document.title).toBe('Визуализатор');
   expect(document.documentElement.lang).toBe('ru');
 });
+
+it('opens in Chinese on a Chinese system, and on a system whose language has no strings', () => {
+  localStorage.removeItem('language');
+  vi.stubGlobal('navigator', { language: 'zh-CN' });
+  act(() => root.render(<I18nProvider>{null}</I18nProvider>));
+  expect(document.documentElement.lang).toBe('zh');
+  expect(document.title).toBe('YuE2 Studio — 本地 AI 歌曲生成与可编辑乐谱');
+
+  act(() => root.unmount());
+  root = createRoot(host);
+  vi.stubGlobal('navigator', { language: 'fr-FR' });
+  act(() => root.render(<I18nProvider>{null}</I18nProvider>));
+  expect(document.documentElement.lang).toBe('zh');
+});

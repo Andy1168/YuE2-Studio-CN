@@ -51,4 +51,18 @@ describe('the audio editor', () => {
 
     expect(tab).toHaveBeenCalledWith(page, '_blank', 'noopener');
   });
+
+  it('opens in the language the window already shows', async () => {
+    const tab = vi.fn();
+    vi.stubGlobal('open', tab);
+    const was = document.documentElement.lang;
+    document.documentElement.lang = 'zh';
+    try {
+      await openAudioEditor(audio);
+    } finally {
+      document.documentElement.lang = was;
+    }
+
+    expect(tab).toHaveBeenCalledWith(`${page}&lang=zh`, '_blank', 'noopener');
+  });
 });

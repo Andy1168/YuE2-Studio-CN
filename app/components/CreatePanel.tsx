@@ -566,8 +566,8 @@ const linkedMusicPreferences = 'studio.createLinkedMusicEngines';
 // its own script. `name` is the English name the model reads; empty value is
 // "Automatic", which falls back to the studio's UI locale (#198).
 const LYRIC_LANGUAGES: { code: string; native: string; name: string }[] = [
-  { code: 'en', native: 'English', name: 'English' },
   { code: 'zh', native: '中文', name: 'Mandarin' },
+  { code: 'en', native: 'English', name: 'English' },
   { code: 'ru', native: 'Русский', name: 'Russian' },
   { code: 'ja', native: '日本語', name: 'Japanese' },
   { code: 'ko', native: '한국어', name: 'Korean' },

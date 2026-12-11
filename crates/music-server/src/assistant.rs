@@ -47,6 +47,12 @@ Diction: the model sings the letters it is given and there is no pronunciation c
 const DUET_RULE: &str = r#"
 Two voices: describe both singers in the style ("male and female duet, warm baritone and airy soprano"). YuE2 has no singer tags, so do not write singer cues into the lyrics; let the sections themselves - a verse each, a shared chorus - carry the exchange."#;
 
+/// A Mandarin song keeps the engine's English tag vocabulary while everything
+/// the person reads stays Chinese: the style opens with the vocal language the
+/// engine plans for, so "Mandarin" is never left to the model to infer.
+const MANDARIN_RULE: &str = r#"
+Mandarin: when the song is sung in Mandarin Chinese, the style opens with "Mandarin" and names Chinese instruments the way the engine's tags spell them (guzheng, erhu, dizi, pipa, suona, guqin); the sung lines stay in Chinese characters with no pinyin and no translation, and the section tags stay English."#;
+
 /// The score YuE2 writes and reads back: ABC notation in the layout of its
 /// planning stage and of SheetSage2's transcriptions.
 const SCORE_CONTRACT: &str = r#"abc: the complete revised ABC score in YuE2's native dialect. Keep the source's header exactly - X:1, T:, M:, L: (keep the exported unit length), Q:1/4=<bpm>, the declarations V: Vocal and V: Ins, K: - and its layout: sections opened by comment lines ("% verse", "% chorus", "% bridge", "% interlude"), each group of one to four bars written as a "V: Vocal" block followed by a "V: Ins" block. Both voices are single melody lines; Ins is an instrumental theme or solo, never a chord staff. Harmony is written as quoted chord symbols in the Vocal voice before the note or rest they start on, including while the voice rests ("Am7"z16). Native chord qualities only: major (no suffix), m, dim, aug, 7, maj7, m7, dim7, m7b5, sus4, sus2, 6, m6, 7sus4, m(maj7), with optional slash bass (F#m7/C#); anything else (maj9, 13, alt) is not native. Durations are multiples of L from 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48 only; any other length is tied (C8-C2), a tie joins equal pitches, a rest is never tied, and a chord change inside a held note splits it with a tie ("C"E16-"Am7"E16). Every bar adds up to the metre (with L:1/32 a 4/4 bar is 32 units, 3/4 is 24); Z, Z2, Z3 are whole resting bars counted by measures, never used across a chord or key change. Accidentals last to the barline and carry across octaves by letter (after ^F, a later f in the bar is sharp too). No tuplets, grace notes, chords of stacked notes, repeat signs, slurs, decorations or w: lyric lines. A metre or key change starts a new group with matching M: or K: in both voices. Chord symbols belong to a full-mode score only: keep them if the score has them, and do not add them to a melody-only score unless asked. Make exactly the change the request asks for - reharmonise, transpose, change the tempo, lengthen or shorten a section, write a solo - and keep every other bar of both voices note for note: same pitches, onsets and durations. When the melody changes, keep the syllable count of the lyric lines it carries. A tempo change is a new Q: and the same BPM in the style."#;
@@ -237,13 +243,19 @@ pub fn with_own_rules(system: String, target: AssistTarget, rules: &OwnRules, av
 /// to a solo song would invite a second voice.
 fn craft_notes(request: &AssistRequest) -> String {
     let mut notes = String::new();
+    let language = locale_language(&request.locale);
     if matches!(request.target, AssistTarget::All | AssistTarget::Lyrics) {
         notes.push_str(DICTION_RULE);
-        if let Some(language) = locale_language(&request.locale) {
+        if let Some(language) = language {
             notes.push_str(&format!(
                 "\nDefault language: when the request does not make clear which language the lyrics should be sung in, write them in {language}."
             ));
         }
+    }
+    if language == Some("Mandarin Chinese")
+        && matches!(request.target, AssistTarget::All | AssistTarget::Lyrics | AssistTarget::Style)
+    {
+        notes.push_str(MANDARIN_RULE);
     }
     if wants_two_voices(request) {
         notes.push_str(DUET_RULE);
@@ -1026,6 +1038,23 @@ mod tests {
         assert!(!instructions(&style).0.contains("does not make clear which language"));
         let score = AssistRequest { target: AssistTarget::Score, ..chinese };
         assert!(!instructions(&score).0.contains("does not make clear which language"));
+    }
+
+    #[test]
+    fn a_chinese_locale_names_mandarin_and_the_chinese_instruments() {
+        let mut chinese = request(AssistTarget::All);
+        chinese.locale = "zh-CN".into();
+        let system = instructions(&chinese).0;
+        assert!(system.contains("opens with \"Mandarin\""));
+        assert!(system.contains("guzheng"));
+        // the style-only wand keeps the Mandarin tag too
+        let style = AssistRequest { target: AssistTarget::Style, ..chinese.clone() };
+        assert!(instructions(&style).0.contains("opens with \"Mandarin\""));
+        // a score edit writes no words, so no note
+        let score = AssistRequest { target: AssistTarget::Score, ..chinese };
+        assert!(!instructions(&score).0.contains("guzheng"));
+        // an English studio is unaffected
+        assert!(!instructions(&request(AssistTarget::All)).0.contains("guzheng"));
     }
 
     #[test]

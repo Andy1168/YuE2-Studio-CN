@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../../context/I18nContext';
 import * as winamp from '../../services/winamp';
 import { WinampMode } from './WinampMode';
@@ -16,6 +16,10 @@ vi.mock('webamp/lazy', () => ({
 }));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+beforeEach(() => {
+  localStorage.setItem('language', 'en');
+});
 
 it('keeps the whole startup error and its controls in a keyboard-scrollable shaped region', async () => {
   const skins = vi.spyOn(winamp, 'winampSkins').mockResolvedValue([]);

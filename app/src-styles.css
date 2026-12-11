@@ -121,7 +121,7 @@ summary {
       html, body, #root { height: 100%; }
 
       body {
-        font-family: 'Inter', sans-serif;
+        font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
       }
 
       ::-webkit-scrollbar {

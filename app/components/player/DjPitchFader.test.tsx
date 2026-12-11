@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DjDeck } from '../../services/djMixer';
 import { DjPitchFader } from './DjPitchFader';
 import { I18nProvider } from '../../context/I18nContext';
@@ -8,6 +8,9 @@ import { I18nProvider } from '../../context/I18nContext';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement | null = null;
 let root: Root | null = null;
+beforeEach(() => {
+  localStorage.setItem('language', 'en');
+});
 afterEach(() => {
   act(() => root?.unmount());
   host?.remove();
