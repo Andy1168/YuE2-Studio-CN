@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YuE2-Studio-CN 中文歌曲元素缺失：根因分析与解决方案全景</title>
+<style>
+  :root {
+    --paper: #faf8f3;
+    --ink: #1a1a2e;
+    --muted: #6b6b7b;
+    --accent: #5a7a3a;
+    --line: #d4d0c8;
+    --card-bg: #f5f2eb;
+    --warn: #8a5a2a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Noto Sans SC", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  h1 {
+    font-size: 30px; font-weight: 700; line-height: 1.3;
+    margin-bottom: 8px; letter-spacing: -0.5px;
+  }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  .meta {
+    font-size: 12px; color: var(--muted); margin-bottom: 40px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--line);
+  }
+
+  h2 {
+    font-size: 21px; font-weight: 700; margin: 48px 0 16px;
+    padding-top: 8px;
+  }
+  h3 {
+    font-size: 17px; font-weight: 600; margin: 32px 0 12px;
+    color: var(--accent);
+  }
+  h4 { font-size: 14px; font-weight: 600; margin: 20px 0 8px; }
+
+  p { margin-bottom: 14px; }
+  ul, ol { margin: 0 0 14px 20px; }
+  li { margin-bottom: 6px; }
+
+  code {
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 13px; background: var(--card-bg);
+    padding: 2px 6px; border-radius: 3px;
+  }
+  pre {
+    background: var(--card-bg); padding: 16px 20px;
+    border-radius: 6px; overflow-x: auto; margin: 12px 0 18px;
+    font-size: 13px; line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 16px 0 20px;
+    font-size: 13px;
+  }
+  th {
+    text-align: left; padding: 8px 12px; font-weight: 600;
+    border-bottom: 2px solid var(--line); color: var(--muted);
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  .callout {
+    background: var(--card-bg); border-left: 3px solid var(--accent);
+    padding: 14px 18px; margin: 16px 0; border-radius: 0 4px 4px 0;
+  }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout p { margin-bottom: 0; }
+
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin: 20px 0;
+  }
+  .kpi {
+    background: var(--card-bg); padding: 16px; border-radius: 6px;
+    text-align: center;
+  }
+  .kpi-num { font-size: 28px; font-weight: 700; color: var(--accent); display: block; }
+  .kpi-label { font-size: 11px; color: var(--muted); margin-top: 4px; display: block; }
+
+  .tag {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 3px; font-weight: 600; margin-right: 4px;
+  }
+  .tag-p0 { background: #d4e8c4; color: #3a5a1a; }
+  .tag-p1 { background: #e8e0d0; color: #6a5a2a; }
+  .tag-p2 { background: #e0d8e8; color: #5a3a6a; }
+  .tag-v { background: #d4e8c4; color: #3a5a1a; }
+  .tag-q { background: #f0e2c8; color: #7a5a1a; }
+  .tag-x { background: #ecd4d4; color: #7a2a2a; }
+
+  .fix { border-left: 3px solid var(--warn); background: var(--card-bg);
+         padding: 12px 16px; margin: 14px 0; border-radius: 0 4px 4px 0; }
+  .fix p { margin-bottom: 6px; }
+  .fix p:last-child { margin-bottom: 0; }
+  .was { color: var(--muted); text-decoration: line-through; }
+  .src { font-size: 12px; color: var(--muted); }
+  .src a { color: var(--accent); }
+
+  .toc {
+    background: var(--card-bg); padding: 20px 24px; border-radius: 6px;
+    margin: 24px 0 40px;
+  }
+  .toc h3 { margin-top: 0; color: var(--ink); }
+  .toc ol { margin-left: 20px; }
+  .toc li { margin-bottom: 4px; font-size: 14px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
+
+  .file-ref {
+    font-family: monospace; font-size: 12px; color: var(--accent);
+    background: var(--card-bg); padding: 1px 5px; border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>YuE2-Studio-CN 中文歌曲元素缺失：根因分析与解决方案全景</h1>
+<p class="subtitle">从提示体系到训练数据，七层缺口诊断、十一条解决路径与外部社区实践对照</p>
+<div class="meta">
+  创建日期：2026-12-13 &nbsp;|&nbsp; 全网复核：2026-12-13（第二轮） &nbsp;|&nbsp; 项目：YuE2-Studio-CN &nbsp;|&nbsp; 类型：技术分析文档
+</div>
+
+<div class="toc">
+<h3>目录</h3>
+<ol>
+  <li><a href="#s0">本轮复核结论（先读这一节）</a></li>
+  <li><a href="#s1">问题现象与核心矛盾</a></li>
+  <li><a href="#s2">七层缺口诊断</a></li>
+  <li><a href="#s3">训练数据查证结论</a></li>
+  <li><a href="#s4">解决方案全景：十一条路径</a></li>
+  <li><a href="#s5">提示工程方案（路径 A–D）</a></li>
+  <li><a href="#s6">LoRA 微调方案（路径 E）——已重写</a></li>
+  <li><a href="#s7">数据管线方案（路径 F）</a></li>
+  <li><a href="#s7-5">外部参考与社区实践</a></li>
+  <li><a href="#s7-6">ACE Music v1 Flash 补充引擎方案（路径 G）——已重写</a></li>
+  <li><a href="#s7-7">本轮新增路径（H–K）</a></li>
+  <li><a href="#s8">优先级路线图</a></li>
+</ol>
+</div>
+
+<!-- ==================== Section 0 ==================== -->
+<h2 id="s0">零、本轮复核结论（先读这一节）</h2>
+
+<p>本轮把上一版文档里的每条方案重新去官方仓库、模型卡、许可证原文和本项目源码里核了一遍。<strong>结论是：方向对，但上一版有若干处事实性错误和两处重大低估。</strong>下面先列纠正，再列新发现。全文中 <span class="tag tag-v">已验证</span> 表示有一手来源，<span class="tag tag-q">存疑</span> 表示只有二手转述或推断，<span class="tag tag-x">受阻</span> 表示有明确硬门槛。</p>
+
+<h3>0.1 必须纠正的六处错误</h3>
+
+<table>
+  <tr><th>#</th><th>上一版写法</th><th>核实结果</th><th>来源</th></tr>
+  <tr><td>1</td><td class="was">ACE Music v1 Flash 在 Artificial Analysis 人声榜第一（Elo 1158/1160），超 Suno v6</td><td><strong>张冠李戴。</strong>榜一是<strong>托管版 ACE Music v1</strong>，不是开源的 Flash。Flash 官方只声称"在我们对比的<strong>开放权重模型</strong>里歌曲质量与提示遵循最高"。社区已有专文点名这个口径错误</td><td>HF 模型卡原文 + CSDN 横评</td></tr>
+  <tr><td>2</td><td class="was">ACE Music 中文是训练数据重要组成（因为基座是 Qwen3.5）</td><td><strong>无依据推断。</strong>Qwen3.5-2B-Base 只是语言模型骨架，推不出音乐训练数据的中文占比。官方<strong>未披露</strong>训练数据语言分布。WildSongBench 的 94 中文 + 98 英文是<strong>评测集</strong>，不是训练集</td><td>HF 模型卡 / 论文</td></tr>
+  <tr><td>3</td><td class="was">LoRA 训练需要"YuE2 官方训练代码"、24GB+ 显卡、云端租 A100</td><td><strong>重大低估：本项目已内置原生 C++ 训练器。</strong>HOT-Step 的 <code>ace-train</code>（发布名 <code>music-train.exe</code>，MIT），已有训练页、数据集管线、Joint Training。项目硬门禁是 <code>MIN_VRAM_GB = 11</code>，不是 24</td><td><span class="file-ref">crates/music-engine/src/yue_train.rs:22</span>、<span class="file-ref">engines/music-train-source.json</span></td></tr>
+  <tr><td>4</td><td class="was">Ruach Studio 是"外部参考"</td><td><strong>早已内置。</strong><span class="file-ref">config/community-models.json</span> 里已有 <strong>15 个</strong> Ruach Studio 社区权重（9 个 TW/FW 合并微调 + 6 个 IRA/IRAE 系列），Q8_0 约 3.81GB、Q6_K 约 2.94GB，全部钉了 SHA-256，在应用里可直接选</td><td>本项目源码</td></tr>
+  <tr><td>5</td><td class="was">YuE2 权重 CC BY-NC 4.0，不可商用</td><td><strong>需修正口径。</strong>HOT-Step 致谢页转述：作者已澄清<strong>个人（创作者/音乐人/研究者）可自由使用模型及其产出，含商用</strong>；只有公司需要商业授权（gezhang@umich.edu）。<span class="tag tag-q">存疑</span> 这是第三方转述，商用前应向作者书面确认</td><td>HOT-Step-CPP README Credits</td></tr>
+  <tr><td>6</td><td class="was">ACE Music 生成的歌可反向标注，作为 YuE2 LoRA 训练数据</td><td><strong>违反许可证，必须删除。</strong>Community License 第 5.3 条明确禁止用 Licensed Works <strong>或其 Outputs</strong> 训练/蒸馏/改进任何其它 AI 模型（检测 AI 生成音频、水印溯源、反 spoofing 除外）</td><td>LICENSE 原文 §5.3</td></tr>
+</table>
+
+<h3>0.2 两处重大低估（好消息）</h3>
+
+<div class="callout">
+<p><strong>低估一：ACE Music 已经有 audio.cpp 原生 GGUF，不需要 Python。</strong>上一版把"推理运行时可能是 Python"列为重大风险。核实结果：<code>audio-cpp/ACE-Music-V1-Flash-GGUF</code> 已发布，audio.cpp 主分支已支持 <code>ace_music</code> family，<strong>纯 C++、自包含 GGUF、无需 Python 推理进程、无需单独下 VAE</strong>。完全符合本项目 AGENTS.md 的"运行时不得引入 Python"约束。接入方式与已有的 <code>audio_cpp_ace_step.rs</code> 一模一样。</p>
+</div>
+
+<div class="callout">
+<p><strong>低估二：8GB 显存训练 LoRA 不是完全没路。</strong>上游支持用<strong>量化 GGUF 做基座</strong>训练（Q4_K_M 约 2GB，首步 loss 与 bf16 相差约 1%），且<strong>产出的 adapter 在生成时可用于任何基座</strong>。再叠加 60s 解码裁剪、关闭检查点预览、训练时停引擎，理论上可能压进 8GB。<span class="tag tag-q">存疑</span> 无 8GB 实测数据，且本项目当前会在 11GB 门禁处直接拒绝。另有一条现成退路：HOT-Step 内置<strong>远程训练 worker</strong>（另一台 PC 训练，checkpoint 自动同步回本机）。</p>
+</div>
+
+<h3>0.3 一处新增硬门槛（坏消息）</h3>
+
+<div class="callout warn">
+<p><span class="tag tag-x">受阻</span> <strong>ACE Music 不在 audio.cpp 已发布的预编译包里。</strong>GGUF 模型卡顶部明写 "This model is not available in released prebuilts."，且 "performance metrics are from the initial port and are already outdated"。audio.cpp 最新release 是 <strong>v0.9.8（2026-12-08）</strong>，其 release notes 不含 ACE Music；<code>ace_music</code> 是之后（约 12-11/12-12）进主分支的。本项目下载的是<strong>钉住版本的预编译 server</strong>，所以"今天下载权重就能跑"是错的——必须等下一个 audio.cpp release，或自行从源码构建并钉住该构建。</p>
+</div>
+
+<h3>0.4 许可证：自用可行，对外分发需书面授权</h3>
+
+<div class="callout warn">
+<p><strong>这是上一版完全没写、但最关键的一条。</strong>ACE Music Community License §4.3：把模型作为"<strong>主要目的是从提示词/歌词/音频生成音乐</strong>"的服务提供给他人（API、SDK、推理/托管服务，<strong>或主要为此而建的网站或应用</strong>），<strong>无论营收多少都需要 TimeDomain 另行书面授权</strong>。YuE2-Studio-CN 正是"主要为音乐生成而建的应用"。</p>
+<p>豁免只有三种：(a) 音乐只是<strong>主业为其它</strong>的产品（游戏/视频编辑器/助手）的一部分；(b) 你自己跑模型、逐次主导生成、<strong>只交付成品</strong>给客户，无自助或自动访问；(c) 免费、非货币化的研究/演示服务，且不呈现为生产服务或 API。</p>
+<p><strong>结论：你自己在本地用，完全没问题</strong>（§3 署名义务只在"提供给你和你员工以外的任何人"时触发）。<strong>一旦把这个 Studio 分发给第三方或做成对外服务，就需要先拿到 TimeDomain 的书面授权。</strong></p>
+</div>
+
+<h3>0.5 本轮新增的四条路径</h3>
+<table>
+  <tr><th>路径</th><th>名称</th><th>一句话</th><th>状态</th></tr>
+  <tr><td>H</td><td>先用已内置的社区合并权重 + Optimise 诊断</td><td>零训练成本，先量出"中文国风离 YuE2 已知分布有多远"，再决定要不要训 LoRA</td><td><span class="tag tag-v">已验证</span> 代码已在</td></tr>
+  <tr><td>I</td><td>远程训练 worker</td><td>HOT-Step 内置：另一台 PC/租的 GPU 训练，checkpoint 与预览自动同步回本机</td><td><span class="tag tag-v">已验证</span> 上游文档</td></tr>
+  <tr><td>J</td><td>咪咕咕得 MGC Music API</td><td>唯一"是国风"的现成模型，但闭源、B2B 商务合作才有 API</td><td><span class="tag tag-q">存疑</span> 无公开自助接入</td></tr>
+  <tr><td>K</td><td>YingMusic-Singer-Plus（audio.cpp v0.9.8 新增）</td><td>中文/英文，给已有旋律录音填新词演唱——可把现成国风旋律变成带中文词的歌</td><td><span class="tag tag-v">已验证</span> 在 v0.9.8 里</td></tr>
+</table>
+
+<hr>
+
+<!-- ==================== Section 1 ==================== -->
+<h2 id="s1">一、问题现象与核心矛盾</h2>
+
+<p>YuE2-Studio-CN 使用 YuE2 模型生成中文歌曲时，输出"不伦不类"——<strong>歌词是中文的，编曲却是西方模板套上去的</strong>。模型把中国歌词塞进一个英文流行/摇滚/爵士的编曲骨架里，缺少中国音乐文化的风格、韵律和编曲特征。</p>
+
+<div class="callout">
+<p><strong>核心矛盾：</strong>提示体系里中文只是"换个语言标签 + 6 个乐器名"，缺一整层中国音乐文化的风格、韵律、流派和参照体系。模型只能拿西方模板套中文内容，结果不伦不类。</p>
+</div>
+
+<p>这不是单一缺陷，而是<strong>七个层面的缺口叠加</strong>。以下逐层诊断。</p>
+
+<!-- ==================== Section 2 ==================== -->
+<h2 id="s2">二、七层缺口诊断</h2>
+
+<h3>缺口 1：<code>MANDARIN_RULE</code> 只有 6 个乐器名</h3>
+<p><span class="file-ref">crates/music-server/src/assistant.rs:53-54</span></p>
+<p>中文歌曲唯一的专门规则，内容仅：</p>
+<pre><code>style 以 "Mandarin" 开头，乐器名用 guzheng、erhu、dizi、pipa、suona、guqin，
+歌词用中文汉字，section tag 用英文。</code></pre>
+<table>
+  <tr><th>缺失元素</th><th>说明</th></tr>
+  <tr><td>五声音阶/民族调式</td><td>宫商角徵羽——中国风歌曲的核心音阶特征，完全未提及</td></tr>
+  <tr><td>戏腔/戏曲唱法</td><td>京剧、昆曲、秦腔的唱腔特征——demo 里有秦腔国潮摇滚，但提示没教模型怎么写</td></tr>
+  <tr><td>中国风编曲特征</td><td>民族管弦乐队编制、民族打击乐、琵琶轮指、古筝刮奏等技法描述</td></tr>
+  <tr><td>国风/古风/戏歌</td><td>中国特有风格的风格描述范式</td></tr>
+  <tr><td>意境/留白</td><td>中国美学概念在风格描述中的表达方式</td></tr>
+</table>
+
+<h3>缺口 2：流派列表零中国流派</h3>
+<p><span class="file-ref">app/data/main_style.txt</span> / <span class="file-ref">app/data/genres.zh.txt</span></p>
+<p>共 105 个流派，<strong>没有一个是中国音乐流派</strong>。中文风格建议文件 <span class="file-ref">style_suggestions.zh.txt</span> 里有约 8 个中文条目（chinese epic rock、chinese pop、chinese traditional folk、shaanxi opera、pipa 等），但它们只在风格短语列表里，不在流派列表里——模型无法在流派层面定位到。</p>
+
+<table>
+  <tr><th>缺失流派</th><th>说明</th></tr>
+  <tr><td>chinese pop / mandopop</td><td>华语流行（demo 里有但流派列表没有）</td></tr>
+  <tr><td>chinese rock</td><td>中国摇滚</td></tr>
+  <tr><td>chinese traditional / chinese folk</td><td>中国传统/民歌</td></tr>
+  <tr><td>guofeng / national trend</td><td>国风/国潮</td></tr>
+  <tr><td>chinese opera / xiqu</td><td>戏曲</td></tr>
+  <tr><td>cantopop / cantonese pop</td><td>粤语流行</td></tr>
+  <tr><td>chinese epic rock</td><td>中国史诗摇滚（demo 有但流派列表没有）</td></tr>
+</table>
+
+<h3>缺口 3：示例库中文歌曲占比太低，匹配机制不利于中文</h3>
+<p><span class="file-ref">app/examples/</span> 共 110 个示例，约 10-12 个含 "Mandarin"/"Chinese"，占比约 10%。</p>
+<p><span class="file-ref">crates/music-server/src/skill.rs:56-59</span> 的 <code>references_for()</code> 按共享词匹配 brief。中文 brief 的词（如"中国风""国潮""戏腔"）在英文示例库里几乎匹配不到，匹配到的反而是西方风格示例——<strong>模型拿西方歌曲的形状去套中文内容</strong>，这是"不伦不类"的直接原因。</p>
+
+<h3>缺口 4：<code>STYLE_CONTRACT</code> 模板和示例是纯西方范式</h3>
+<p><span class="file-ref">crates/music-server/src/assistant.rs:25-27</span></p>
+<p>示例：<code>"English, warm piano pop, expressive female voice, acoustic piano, rounded bass and light drums, lyrical memorable melody, unhurried phrasing, 88 BPM"</code>——没有中文歌曲的风格模板参照。模型跟着这个形状写中文歌，自然写出"中国歌词 + 西方编曲"的拼贴。</p>
+
+<h3>缺口 5：歌词规则没有中文韵律指导</h3>
+<p><span class="file-ref">assistant.rs:73-78</span> <code>LYRICS_RULES</code> 说"2-3 sung words per second, verse of 4-8 lines"——这是英文密度。中文歌词：</p>
+<ul>
+  <li>每行字数更多（7-12 字常见），密度更高</li>
+  <li>有<strong>平仄</strong>声调模式（影响旋律走向）</li>
+  <li>有<strong>韵辙</strong>（一七辙、二萧辙、人辰辙等十三辙，影响押韵和听感）</li>
+  <li>多音字处理（模型不知道哪个字该读哪个音）</li>
+</ul>
+<p>这些全部缺失，模型写出的中文歌词韵律不对，旋律也配不上。</p>
+
+<h3>缺口 6：<code>DICTION_RULE</code> 只提了俄语 ё，没提中文</h3>
+<p><span class="file-ref">assistant.rs:81-86</span></p>
+<p>中文有特有的咬字问题：多音字（如"了""着""得"）、声调变调、轻声字。模型不知道这些，直接影响演唱效果。</p>
+
+<h3>缺口 7：<code>LYRIC_LANGUAGES</code> 缺粤语</h3>
+<p><span class="file-ref">app/components/CreatePanel.tsx:568-574</span></p>
+<p>目前只有 zh（普通话），缺 yue/粤语选项。粤语流行是中文歌曲的重要分支。</p>
+
+<!-- ==================== Section 3 ==================== -->
+<h2 id="s3">三、训练数据查证结论</h2>
+
+<h3>官方披露</h3>
+<p>论文 <a href="https://arxiv.org/abs/2609.33757">arXiv 2609.33757</a> Appendix C 原文：</p>
+<blockquote style="background:var(--card-bg);padding:14px 18px;border-radius:6px;border-left:3px solid var(--line);margin:12px 0;">
+We train MERT2, SheetSage2-AR, and YuE2 primarily on <strong>CC0 music and synthetic data</strong>. Tokenwave.AI provides most of our synthetic training data under license.
+</blockquote>
+
+<table>
+  <tr><th>模型</th><th>训练音频时长</th></tr>
+  <tr><td>YuE2</td><td><strong>346,000 小时</strong></td></tr>
+</table>
+
+<p><strong>论文没有披露语言分布。</strong>346,000 小时里中文歌曲占多少，论文只字未提。</p>
+
+<h3>关键线索</h3>
+<ol>
+  <li><strong>HF 模型卡标注 <code>Chinese</code> 和 <code>English</code> 双语</strong>——模型确实支持中文，不是纯英文模型。</li>
+  <li><strong>官方 demo 里有中文歌</strong>——<code>今晚不眠</code>（Mandarin funk/nu-disco）、<code>最炫民族风</code>（Ballad cover）、agentic editing 从 Mandarin pop 改到 English jazz。说明中文歌曲不是没有，是能生成的。</li>
+  <li><strong>WildSongBench 评测集双语平衡</strong>——192 prompts，94 Chinese + 98 English。团队重视中文能力。</li>
+  <li><strong>训练数据标注管线支持中文</strong>——歌词用 Qwen3-ASR 转写（中文 ASR 是 Qwen 强项）。</li>
+</ol>
+
+<div class="callout warn">
+<p><strong>推断：</strong>论文说训练数据"primarily CC0 music"——CC0 音乐在网上以西方音乐为主。346,000 小时里中文歌曲大概率是少数派。中文歌曲的训练样本<strong>数量少、风格窄</strong>（可能集中在流行/民谣，戏腔/国风/民乐更少）。模型对中文歌曲的"编曲肌肉记忆"不如英文歌曲丰富，给中文歌词时倾向用最熟悉的西方编曲模板去套。</p>
+</div>
+
+<!-- ==================== Section 4 ==================== -->
+<h2 id="s4">四、解决方案全景：十一条路径</h2>
+
+<p>按改动层级分三层：<strong>A–D 提示工程层</strong>（改文案/改流派/改示例/改歌词规则）、<strong>E 权重训练层</strong>（LoRA/LoKr）、<strong>F–K 引擎与外部资源层</strong>（数据管线、补充引擎、已内置社区权重、远程训练、云端 API、旋律填词）。</p>
+
+<div class="kpi-row">
+  <div class="kpi"><span class="kpi-num">4</span><span class="kpi-label">提示工程 A–D</span></div>
+  <div class="kpi"><span class="kpi-num">1</span><span class="kpi-label">权重训练 E</span></div>
+  <div class="kpi"><span class="kpi-num">6</span><span class="kpi-label">引擎与资源 F–K</span></div>
+  <div class="kpi"><span class="kpi-num">11</span><span class="kpi-label">总路径数</span></div>
+</div>
+
+<table>
+  <tr><th>路径</th><th>名称</th><th>效果区间</th><th>成本</th><th>是否改代码</th><th>本轮状态</th></tr>
+  <tr><td>A</td><td>扩充 <code>MANDARIN_RULE</code></td><td>从"完全不中国"到"有点中国味"</td><td>低</td><td>是</td><td>缺口已确认</td></tr>
+  <tr><td>B</td><td>补中国流派到流派列表</td><td>流派层面能定位到中文风格</td><td>低</td><td>是（数据文件）</td><td>缺口已确认</td></tr>
+  <tr><td>C</td><td>扩充中文示例库 + 修检索</td><td>给模型"形状锚点"</td><td>中</td><td>是（新增 JSON + 算法）</td><td>缺口已确认</td></tr>
+  <tr><td>D</td><td>歌词韵律 + 咬字规则</td><td>歌词文本质量提升</td><td>低</td><td>是</td><td>缺口已确认</td></tr>
+  <tr><td>E</td><td>LoRA / LoKr 微调</td><td>从"有点中国味"到"真正中国风"</td><td>中–高</td><td>否（训练侧，训练器已内置）</td><td><span class="tag tag-v">已核实</span> 门禁 11GB 非 24GB</td></tr>
+  <tr><td>F</td><td>数据管线改进</td><td>长期根本改善</td><td>高</td><td>部分</td><td>标注链需按已内置工具修正</td></tr>
+  <tr><td>G</td><td>集成 ACE Music v1 Flash 补充引擎</td><td>中文歌走 ACE，绕过 YuE2 数据不足</td><td>中</td><td>是（新增 adapter）</td><td><span class="tag tag-x">受阻</span> 不在已发布预编译包内</td></tr>
+  <tr><td>H</td><td>启用已内置的 15 个 Ruach 社区权重 + Optimise 诊断</td><td>改善 + 把"差多少"变成可度量数字</td><td><strong>极低</strong></td><td>否（配置已在仓库）</td><td><span class="tag tag-v">已核实</span> 零新增下载</td></tr>
+  <tr><td>I</td><td>远程训练 worker（借另一台显卡）</td><td>解除 E 的 8GB 显存门槛</td><td>中</td><td>是（本项目未接）</td><td><span class="tag tag-v">已核实</span> 上游已支持</td></tr>
+  <tr><td>J</td><td>咪咕咕得 MGC Music API</td><td>唯一"是国风"的现成模型</td><td>商务成本</td><td>是（云端 adapter）</td><td><span class="tag tag-q">存疑</span> 无公开自助接入</td></tr>
+  <tr><td>K</td><td>YingMusic-Singer-Plus（旋律+音色→填词演唱）</td><td>中文咬字可控，可把现成国风旋律变带词歌</td><td>中</td><td>是（新增 adapter）</td><td><span class="tag tag-v">已核实</span> 在 audio.cpp v0.9.8 里</td></tr>
+</table>
+
+<div class="callout">
+<p><strong>核心判断（本轮修订）：</strong>提示工程（A–D）能把"不伦不类"改善到"勉强能听"，但变不成"纯正中国风"。要质变得上 LoRA/LoKr（E），数据管线（F）是长期根本。</p>
+<p><strong>两处顺序调整：</strong>① <strong>H 应当最先做</strong>——零新增代码、零新增下载，还能用 Optimise 阶段把"中文国风离 YuE2 已知分布有多远"变成可度量数字，为后续投入提供依据。② <strong>G 不再是"今天下载就能跑"</strong>——audio.cpp 主分支虽已支持 <code>ace_music</code>，但尚未进入任何已发布预编译包，本项目下载的是钉住版本的预编译 server，必须等下个 release 或自建并钉住；同时许可证 §4.3 对"主要为音乐生成而建的应用"要求另行书面授权，需先做决策。</p>
+</div>
+
+<!-- ==================== Section 5 ==================== -->
+<h2 id="s5">五、提示工程方案（路径 A–D）</h2>
+
+<h3>路径 A：扩充 <code>MANDARIN_RULE</code></h3>
+<p><span class="file-ref">crates/music-server/src/assistant.rs:53-54</span></p>
+<p><span class="tag tag-p0">P0</span> 成本最低、收益最直接。</p>
+
+<h4>需要补充的内容</h4>
+<table>
+  <tr><th>类别</th><th>具体补充项</th><th>示例描述短语</th></tr>
+  <tr><td>音阶/调式</td><td>五声音阶、民族调式</td><td><code>pentatonic melodic character</code>, <code>Chinese pentatonic scale</code></td></tr>
+  <tr><td>戏腔/戏曲</td><td>京剧、昆腔、秦腔唱法特征</td><td><code>opera-style vocal delivery</code>, <code>shaqiang vocal</code>, <code>suona-driven chorus</code></td></tr>
+  <tr><td>民族编曲技法</td><td>琵琶轮指、古筝刮奏、二胡滑音、竹笛颤音</td><td><code>pipa tremolo</code>, <code>guzheng glissando</code>, <code>erhu vibrato slides</code></td></tr>
+  <tr><td>国风/古风/戏歌</td><td>风格描述范式</td><td><code>guofeng</code>, <code>chinese folk ballad</code>, <code>national trend</code></td></tr>
+  <tr><td>意境表达</td><td>中国美学概念</td><td><code>poetic imagery</code>, <code>mountain-water aesthetic</code>, <code>elegant restraint</code></td></tr>
+  <tr><td>民族打击乐</td><td>大堂鼓、小锣、钹、云锣</td><td><code>chinese percussion</code>, <code>daotang drum</code>, <code>luo gong</code></td></tr>
+</table>
+
+<h4>建议扩充后的 <code>MANDARIN_RULE</code> 草案</h4>
+<pre><code>中文歌曲规则（Chinese songs）：
+- style 以 "Mandarin" 开头，乐器名用 guzheng、erhu、dizi、pipa、suona、guqin，
+  以及 pipa tremolo、guzheng glissando、erhu vibrato slides 等技法描述。
+- 中文歌曲常用五声音阶（pentatonic melodic character），风格描述中可加入
+  "pentatonic"、"chinese folk"、"guofeng"、"national trend" 等标签。
+- 戏腔/戏曲风格：可用 "opera-style vocal delivery"、"shaqiang vocal"、
+  "suona-driven chorus" 描述唱腔特征。
+- 歌词用中文汉字，section tag 用英文。
+- 中文歌词每行 7-12 字常见，2-4 字/秒，主歌 4-8 行。
+- 押韵用十三辙（一七辙、二萧辙、人辰辙等），描述中可注明韵辙。
+- 多音字注意声调标注（如"了"le/liǎo、"着"zhe/zhuó）。
+- 意境表达可用 "poetic imagery"、"mountain-water aesthetic"、"elegant restraint"。</code></pre>
+
+<h3>路径 B：补中国流派到流派列表</h3>
+<p><span class="file-ref">app/data/main_style.txt</span> + <span class="file-ref">app/data/genres.zh.txt</span></p>
+<p><span class="tag tag-p0">P0</span> 流派列表是模型定位风格的入口，缺了中国流派等于入口缺失。</p>
+
+<h4>需要新增的流派（英文 + 中文释义）</h4>
+<table>
+  <tr><th>英文流派名</th><th>中文释义</th><th>说明</th></tr>
+  <tr><td>chinese pop</td><td>华语流行</td><td>Mandopop 主流</td></tr>
+  <tr><td>chinese rock</td><td>中国摇滚</td><td>崔健、唐朝等</td></tr>
+  <tr><td>chinese traditional</td><td>中国传统音乐</td><td>民族器乐</td></tr>
+  <tr><td>chinese folk</td><td>中国民歌</td><td>各地民歌</td></tr>
+  <tr><td>guofeng</td><td>国风</td><td>古风+现代编曲</td></tr>
+  <tr><td>national trend</td><td>国潮</td><td>传统+电子/摇滚融合</td></tr>
+  <tr><td>chinese opera</td><td>戏曲</td><td>京剧/昆曲/秦腔等</td></tr>
+  <tr><td>cantopop</td><td>粤语流行</td><td>粤语歌曲</td></tr>
+  <tr><td>chinese epic rock</td><td>中国史诗摇滚</td><td>demo 已有</td></tr>
+  <tr><td>chinese ballad</td><td>中国抒情曲</td><td>华语抒情</td></tr>
+  <tr><td>chinese r&b</td><td>华语节奏布鲁斯</td><td>中文 R&B</td></tr>
+  <tr><td>chinese jazz</td><td>华语爵士</td><td>中文爵士</td></tr>
+</table>
+
+<h3>路径 C：扩充中文示例库</h3>
+<p><span class="file-ref">app/examples/</span></p>
+<p><span class="tag tag-p1">P1</span> 需要新增 15-20 个纯中文歌曲示例，覆盖不同风格。</p>
+
+<h4>建议新增的示例类型</h4>
+<table>
+  <tr><th>风格类型</th><th>数量</th><th>重点元素</th></tr>
+  <tr><td>国风/古风流行</td><td>3-4</td><td>五声音阶、民族乐器、现代编曲</td></tr>
+  <tr><td>戏腔/戏曲摇滚</td><td>2-3</td><td>戏腔唱法、suona、erhu、power metal 融合</td></tr>
+  <tr><td>华语流行抒情</td><td>3-4</td><td>钢琴流行、弦乐、普通话人声</td></tr>
+  <tr><td>中国民歌/民乐</td><td>2-3</td><td>纯民族器乐、五声调式</td></tr>
+  <tr><td>粤语流行</td><td>2</td><td>粤语人声、Cantonese pop 编曲</td></tr>
+  <tr><td>中国风 R&B/Jazz</td><td>2</td><td>民族乐器 + 现代和声</td></tr>
+</table>
+
+<h4>每个示例 JSON 的结构</h4>
+<pre><code>{
+  "title": "示例标题",
+  "style": "Mandarin, chinese pop ballad, guzheng and erhu textures, intimate male vocal, pentatonic melodic character, 80 BPM",
+  "lyrics": "[Verse 1]\n中文歌词...\n\n[Chorus]\n中文歌词...",
+  "cot": "full",
+  "source": { "url": "...", "case_id": "..." }
+}</code></pre>
+
+<h3>路径 D：歌词韵律 + 咬字规则</h3>
+<p><span class="file-ref">crates/music-server/src/assistant.rs:73-86</span></p>
+<p><span class="tag tag-p1">P1</span> 对歌词文本质量有直接提升。</p>
+
+<h4>需要补充的歌词规则</h4>
+<table>
+  <tr><th>类别</th><th>具体规则</th></tr>
+  <tr><td>行字数</td><td>中文歌词每行 7-12 字常见（比英文 4-8 words 密度高）</td></tr>
+  <tr><td>平仄</td><td>主歌平仄交替，副歌可放宽；描述中注明平仄模式</td></tr>
+  <tr><td>押韵（十三辙）</td><td>一七辙（i/ü）、二萧辙（ao/iao）、人辰辙（en/in/un）等；描述中注明韵辙</td></tr>
+  <tr><td>多音字</td><td>标注读音（了 le/liǎo、着 zhe/zhuó、得 dé/de）</td></tr>
+  <tr><td>声调</td><td>注意变调、轻声字；描述中可注明声调走向</td></tr>
+</table>
+
+<h4>需要补充的咬字规则</h4>
+<table>
+  <tr><th>类别</th><th>具体规则</th></tr>
+  <tr><td>多音字处理</td><td>模型需知道每个字在歌词语境中的读音</td></tr>
+  <tr><td>轻声字</td><td>中文轻声字（如"了""着""的"）在歌词中如何处理</td></tr>
+  <tr><td>儿化音</td><td>北方方言儿的处理（可选）</td></tr>
+</table>
+
+<hr>
+
+<!-- ==================== Section 6 ==================== -->
+<h2 id="s6">六、LoRA / LoKr 微调方案（路径 E）——已按源码重写</h2>
+
+<p><span class="tag tag-p1">P1（从 P2 上调）</span> <strong>质变路径</strong>——提示工程做到头了，要质变得让模型真正"学会"中国风编曲。</p>
+
+<div class="fix">
+<p><strong>本节为何重写：</strong>上一版写的是"需要 YuE2 官方训练代码、24GB+ 显卡、云端租 A100、rank 16-64、500-2000 首歌、MERT2 标注"。<strong>这些几乎全部不对。</strong>本项目已经内置了一个原生 C++ 训练器、一整套数据集管线和一个训练页，硬门禁是 <strong>11GB 而不是 24GB</strong>，默认方法是 <strong>LoKr dim 128 而不是 LoRA rank 16-64</strong>，标注链也不是 MERT2。下面全部改按源码与上游文档重写。</p>
+</div>
+
+<h3>6.1 训练器：已内置，不需外部代码</h3>
+<table>
+  <tr><th>项</th><th>实际值</th><th>来源</th></tr>
+  <tr><td>训练器</td><td>HOT-Step-CPP 的 <code>ace-train</code>，发布名 <code>music-train.exe</code></td><td><span class="file-ref">engines/music-train-source.json</span></td></tr>
+  <tr><td>许可证</td><td><strong>MIT</strong>（训练器本身无商用限制）</td><td>同上</td></tr>
+  <tr><td>钉住 commit</td><td><code>a67f6cbaa52b444457704118f7b8c01bf31df567</code></td><td>同上</td></tr>
+  <tr><td>CUDA 架构</td><td><code>75;80;86;89;90;<strong>120a</strong></code> —— <strong>120a 就是 sm_120，即你的 RTX 5070</strong></td><td>同上 <code>cuda_architectures</code></td></tr>
+  <tr><td>显存硬门禁</td><td><code>MIN_VRAM_GB = 11</code>，在 <span class="file-ref">lib.rs:4597</span> 与 <span class="file-ref">:4687</span> 暴露给 UI</td><td><span class="file-ref">crates/music-engine/src/yue_train.rs:22</span></td></tr>
+  <tr><td>默认方法</td><td><strong>LoKr</strong> dim 128 / factor 4 / alpha 256（AR+NAR 对约 213MB）；也支持 <code>lora</code>，rank 1–512</td><td><span class="file-ref">yue_train.rs:175</span></td></tr>
+  <tr><td>解码器裁剪</td><td>60s（<code>1500</code> 帧）——盲测得分与整首歌持平</td><td><span class="file-ref">yue_train.rs:171</span></td></tr>
+</table>
+
+<h3>6.2 训练权重包（5 个文件，约 8.3GB）</h3>
+<p>来自 <code>scragnog/YuE2-GGUF</code> @ <code>eb7de0903bf4dfbd14a2384ae0c0d14150cfa2c7</code>，平铺存放在训练模型目录：</p>
+<table>
+  <tr><th>文件</th><th>用途</th><th>大小</th></tr>
+  <tr><td><code>yue2_3b_int8_convrot.safetensors</code></td><td>INT8 ConvRot 基座（CUDA only 默认）</td><td>3.96GB</td></tr>
+  <tr><td><code>yue2-vae-standard-f32.gguf</code></td><td>VAE 及其编码器</td><td>530MB</td></tr>
+  <tr><td><code>yue2-tok-f16.gguf</code></td><td>语义 tokenizer</td><td>1.21GB</td></tr>
+  <tr><td><code>sheetsage2-f16.gguf</code></td><td>SheetSage2 谱面转写</td><td>1.36GB</td></tr>
+  <tr><td><code>mms-fa-f32.gguf</code></td><td>MMS 强制对齐（歌词时间轴）</td><td>1.26GB</td></tr>
+</table>
+<p class="src">来源：<span class="file-ref">yue_train.rs:40-76</span> <code>TRAINING_FILES</code>。注意：<strong>训练包里没有 MERT2</strong>，上一版的标注工具写错了。</p>
+
+<h3>6.3 数据集格式（源码注释已写明）</h3>
+<p>一个文件夹，每首歌三个文件：</p>
+<pre><code>&lt;stem&gt;.wav          48 kHz WAV
+&lt;stem&gt;.txt          caption: ...
+                    is_instrumental: ...
+                    lyrics: ...        ← lyrics 必须放最后
+&lt;stem&gt;.yue2.txt     单句风格描述，planner 的 prompt
+                    固定顺序：language → genre → vocal →
+                    instruments → mood → production → BPM</code></pre>
+<p class="src">来源：<span class="file-ref">yue_train.rs:10-12</span> 模块文档。另：<code>*.engine.wav</code> 必须删除；响度归一化 -14 LUFS（新 recipe 已关掉）；<strong>少于 10 个文件会警告</strong>。</p>
+
+<div class="callout">
+<p><strong>数据量门槛远低于上一版估计。</strong>上游不是按"数据集多少首"计，而是按 <strong>updates × 每 update 歌曲数</strong> 计：<code>fast</code> 100×4、<code>balanced</code> 200×4、<code>thorough</code> 300×8，各存 10 个检查点。同一首歌会被反复采样。<span class="tag tag-q">推断</span> 因此<strong>起步 20–50 首就能跑通流程</strong>，质量随数据量与风格多样性提升；"500-2000 首"不是入门门槛。上游另有实验性的 Dataset-Calibrated Training：updates × (专辑分钟/45)，限 0.6–2 倍。</p>
+</div>
+
+<h3>6.4 两套 recipe</h3>
+<table>
+  <tr><th></th><th>base-matched（默认，fast/balanced/thorough）</th><th>tuned（旧版，保留可回退）</th></tr>
+  <tr><td>优化器</td><td>AdamW 1e-4，betas 0.9/0.95，weight decay 0.1，cosine 到地板</td><td>Prodigy（自适应步长）</td></tr>
+  <tr><td>停止条件</td><td>固定 updates，<strong>无 KL stop</strong></td><td>KL stop 1.4（20 步均值）</td></tr>
+  <tr><td>歌词时间轴</td><td><strong>无</strong></td><td>有，cursor_weight 0.08</td></tr>
+  <tr><td>planner</td><td>loss 权重 0.25（它生成的 token）</td><td>planner_lr_scale 0.3</td></tr>
+  <tr><td>dropout</td><td>prompt 0.1/0.1/0.1，ABC 0.5</td><td>—</td></tr>
+  <tr><td>每 update 歌曲数</td><td>4（thorough 为 8）</td><td>1</td></tr>
+</table>
+<p class="src">来源：<span class="file-ref">yue_train.rs:105-175</span>。设计意图写在注释里："likeness lives in the renderer, and a planner at the full rate memorises the songs"——相似度住在渲染器里，planner 全速会背歌。</p>
+
+<h3>6.5 标注链（按已内置工具修正）</h3>
+<table>
+  <tr><th>环节</th><th>工具</th><th>说明</th></tr>
+  <tr><td>BPM / 调性 / 响度</td><td>Essentia</td><td>上游训练页内置</td></tr>
+  <tr><td>歌词文本</td><td>Genius</td><td>上游训练页内置</td></tr>
+  <tr><td>ABC 谱面</td><td><strong>SheetSage2</strong>（已在训练包）</td><td>从音频转写旋律+和弦</td></tr>
+  <tr><td>歌词时间轴</td><td><strong>MMS-FA</strong>（已在训练包）</td><td>仅 tuned recipe 用</td></tr>
+  <tr><td>风格 caption</td><td><strong>MOSS-Music-8B-Instruct</strong>（OpenMOSS，Apache-2.0）GGUF，<code>ace-caption.exe</code></td><td>上游提供独立 caption 包</td></tr>
+  <tr><td>单句 YuE2 caption</td><td><strong>需 chat provider（Gemini）改写</strong></td><td><span class="tag tag-x">注意</span> MOSS 单独做不到固定顺序的单句风格行</td></tr>
+</table>
+
+<h3>6.6 Optimise 诊断阶段（本轮新发现，高价值）</h3>
+<div class="callout">
+<p>上游训练器有一个 <strong>Optimise</strong> 阶段：测 <strong>base model loss / Planner CE / Decoder MSE</strong>，<strong>直接量化"这张专辑离 YuE2 已知分布有多远"</strong>，结果存 <code>_hotstep-optimisation.json</code>。20 首歌约 1 分钟（RTX 5090）。</p>
+<p><strong>对本项目的意义：这是路径 H 的核心。</strong>不用先训 LoRA，先拿一批国风歌跑 Optimise，就能拿到一个数字回答"到底差多少、值不值得训"。把主观听感变成可度量依据。</p>
+</div>
+
+<h3>6.7 8GB 显存怎么办（三条路）</h3>
+<table>
+  <tr><th>方案</th><th>做法</th><th>可行性</th></tr>
+  <tr><td>① 量化基座 + 省显存组合</td><td>用 <code>yue2-lm-*.gguf</code> 做基座（<strong>Q4_K_M 约 2GB，首步 loss 与 bf16 相差约 1%</strong>）+ 60s 裁剪 + 关闭检查点预览 + 训练时停引擎</td><td><span class="tag tag-q">存疑</span> 理论上可能压进 8GB，<strong>无 8GB 实测</strong>；且本项目当前会在 11GB 门禁直接拒绝，需先改门禁逻辑</td></tr>
+  <tr><td>② 远程训练 worker（路径 I）</td><td>另一台 PC 装同版本 HOT-Step，设 Worker token，开 TCP 3001；本机 <code>Train multiple</code> → <code>Run on</code> 选 worker；checkpoint 与预览自动同步回本机</td><td><span class="tag tag-v">已验证</span> 上游已支持；<strong>需第二台 11GB+ 显卡的机器</strong>；<code>optimizer.resume</code> 不同步，不能在本机续跑</td></tr>
+  <tr><td>③ 云端 GPU</td><td>租 11GB+ 显存实例跑 <code>music-train</code></td><td>可行，但需把训练器与数据上传，与"本地单机"偏好相左</td></tr>
+</table>
+<p><strong>关键利好：产出的 adapter 在生成时可用于任何基座。</strong>即使用 Q4_K_M 基座训练，得到的 LoKr 也能挂到 Q8_0 基座上推理——训练省显存不牺牲推理质量。</p>
+<p class="src">上游另证："量化基座训练把 MiniMax-Music3 显存底线从 31.4GB 降到约 10GB"——量化基座训练是真实有效的 technique，不是推测。训练<strong>无总时限</strong>，只有 1 小时无输出才判 hung，慢卡可跑完。</p>
+
+<h3>6.8 验收：Blind rungs 盲听</h3>
+<p>上游提供 A/B/C 盲听打分（likeness 相似度 + corruption 损坏度），<code>Use this rung</code> 选定某一档。<strong>建议本项目直接沿用这套验收方式</strong>，而不是只看 loss 曲线。</p>
+
+<h3>6.9 数据集来源建议</h3>
+<ul>
+  <li><strong>CC0 / 明确授权的中文歌曲</strong>——优先，版权干净</li>
+  <li><strong>自建数据集</strong>——用户自己收集+标注（版权需清理）</li>
+  <li><strong>开源数据集</strong>——POP909（华语流行，主要是 MIDI/符号数据，需确认能否转 48kHz 音频）</li>
+  <li><span class="tag tag-x">禁止</span> <strong>不得用 ACE Music 的产出做训练数据</strong>——违反其 Community License §5.3（详见 7.6.4）</li>
+</ul>
+
+<div class="callout warn">
+<p><strong>诚实结论：</strong>路径 E 的<strong>软件门槛已经不存在</strong>（训练器、数据集管线、训练页、验收方式全部已内置），剩下的真实门槛只有两个：<strong>① 11GB 显存 vs 你的 8GB</strong>（三条退路，均未实测）；<strong>② 一批版权干净、标注准确的国风歌曲</strong>。建议先做路径 H 的 Optimise 诊断拿到数字，再决定走①②③哪条。</p>
+</div>
+
+<hr>
+
+<!-- ==================== Section 7 ==================== -->
+<h2 id="s7">七、数据管线方案（路径 F）</h2>
+
+<p><span class="tag tag-p2">P2</span> <strong>长期根本</strong>——如果 YuE2-Studio-CN 要持续产出高质量中文歌曲，数据管线是核心。</p>
+
+<h3>核心思路</h3>
+<p>YuE2 训练数据以 CC0 为主，西方音乐占大头。要让中文歌曲质量持续提升，需要一条<strong>中文歌曲数据采集→标注→训练</strong>的管线。</p>
+
+<h3>管线设计</h3>
+<table>
+  <tr><th>阶段</th><th>内容</th><th>工具/方法</th></tr>
+  <tr><td>1. 采集</td><td>收集中文歌曲（CC0 / 授权 / 自建）</td><td>爬虫 + 人工筛选 + 版权清理</td></tr>
+  <tr><td>2. 标注</td><td>风格 caption + 歌词 + ABC score + 时间轴</td><td><strong>按已内置工具链（见 6.5）</strong>：Essentia（BPM/调性/响度）+ Genius（歌词）+ SheetSage2（ABC）+ MMS-FA（歌词时间轴）+ MOSS-Music-8B（caption）+ Gemini（改写单句风格行）</td></tr>
+  <tr><td>3. 校验</td><td>人工审核标注质量</td><td>人工抽检 + 自动规则校验（sidecar 格式、<code>lyrics:</code> 必须最后、删 <code>*.engine.wav</code>）</td></tr>
+  <tr><td>4. 训练</td><td>LoKr / LoRA</td><td><strong>本项目已内置的 <code>music-train.exe</code></strong>（HOT-Step <code>ace-train</code>，MIT），不是"YuE2 官方训练代码"</td></tr>
+  <tr><td>5. 评测</td><td>听感 + 自动指标</td><td>WildSongBench 中文子集 + <strong>Blind rungs A/B/C 盲听</strong> + <strong>Optimise 分布距离数字</strong></td></tr>
+</table>
+<p class="src">参考实现：腾讯开源的 <strong>SongPrep</strong> 数据生成方案（见 7.7 附）。<span class="tag tag-x">约束</span> 不得用 ACE Music 产出做训练数据（Community License §5.3）。</p>
+
+<h3>与提示工程的协同</h3>
+<p>数据管线产出的风格 caption 和示例可以直接喂给提示工程（A–D），形成正循环：</p>
+<ul>
+  <li>数据管线产出高质量中文歌曲标注 → 补充到 <code>app/examples/</code></li>
+  <li>标注的风格 caption 提炼为 <code>MANDARIN_RULE</code> 的规则</li>
+  <li>标注的流派标签补充到 <code>main_style.txt</code></li>
+  <li>标注的歌词韵律模式补充到 <code>LYRICS_RULES</code></li>
+</ul>
+
+<hr>
+
+<!-- ==================== Section 7.5 ==================== -->
+<h2 id="s7-5">七（补）、外部参考与社区实践</h2>
+
+<h3>7.5.1 咪咕"咕得国风音乐模型"——行业对照</h3>
+<p>2026 年 12 月 5 日，咪咕音乐在成都发布<strong>咕得国风音乐模型（MGC Music）</strong>——首个立足中华传统音乐体系的专用音乐大模型。其核心定位恰好验证了本诊断的问题：</p>
+<blockquote style="background:var(--card-bg);padding:14px 18px;border-radius:6px;border-left:3px solid var(--warn);margin:12px 0;">
+<p>"全球主流音乐生成模型大多建立在西方音乐范式之上：以十二平均律为骨架，以大小调体系为语法，以流行编曲为默认审美。五声音阶的特性音处理、民族调式的旋法逻辑、戏曲声腔的润腔与板式——这些独属于东方的音乐表达，在现有模型中往往难以被精准识别与还原，生成结果容易<strong>像国风</strong>，却难以<strong>是国风</strong>。"</p>
+</blockquote>
+<p>这正是 YuE2-Studio-CN 当前面临的问题。咕得的做法不是"在通用模型上挂风格标签"，而是<strong>"把五声音阶、民族调式、戏曲声腔当成母语来训"</strong>——从底层架构就锚定东方音乐逻辑。</p>
+
+<table>
+  <tr><th>维度</th><th>YuE2（通用模型）</th><th>咕得 MGC（专用模型）</th></tr>
+  <tr><td>音乐范式</td><td>十二平均律 + 大小调体系</td><td>五声音阶 + 民族调式 + 戏曲声腔</td></tr>
+  <tr><td>训练方式</td><td>通用音乐 + 少量中文歌曲</td><td>中华传统音乐体系从头训练</td></tr>
+  <tr><td>五声音阶</td><td>无专门支持，靠模型猜</td><td>原生支持，可指定调式</td></tr>
+  <tr><td>戏曲声腔</td><td>demo 里有但提示不教</td><td>核心能力，润腔+板式可还原</td></tr>
+  <tr><td>民族乐器</td><td>6 个乐器名提到</td><td>可指定乐器+演奏技法</td></tr>
+  <tr><td>评测成绩</td><td>WildSongBench <strong>SongBench mean 6.494</strong>（192 prompts = 94 中文 + 98 英文）</td><td>Artificial Analysis <strong>全球总榜前五、企业榜前四</strong>；17 类流派中 <strong>13 类逼近最优</strong></td></tr>
+</table>
+
+<div class="fix">
+<p><strong>本轮纠正：</strong>上一版写"YuE2 WildSongBench 6.96"与"咕得人声榜国风赛道第五"，两个数字都不对。YuE2 在 WildSongBench 的 <strong>SongBench mean 是 6.494</strong>（Q3O 4.682）；咕得的成绩是<strong>全球总榜前五 / 企业榜前四 / 13-of-17 流派逼近最优</strong>，不是"国风赛道第五"。</p>
+</div>
+
+<h4>接入可行性（本轮新增）</h4>
+<table>
+  <tr><th>渠道</th><th>状态</th><th>对本项目的意义</th></tr>
+  <tr><td>模型权重</td><td><span class="tag tag-x">闭源</span> 未开源</td><td>无法本地部署，无法做 LoRA</td></tr>
+  <tr><td>API</td><td><strong>向合作伙伴开放（B2B）</strong>，无公开自助接入</td><td>路径 J 需先谈商务合作，不是注册就能用</td></tr>
+  <tr><td>普通用户</td><td>咪咕音乐 App 的 AI 写歌入口</td><td>可先人工试用对比听感，作为验收参照</td></tr>
+</table>
+<p class="src">背景：3 月启动、8 个月成型；发起"民族音乐数字化共建倡议"。来源：donews / 澎湃新闻报道。</p>
+
+<div class="callout warn">
+<p><strong>启示：</strong>咕得证明了"像国风"和"是国风"之间的差距需要<strong>从训练数据层面解决</strong>，不是提示工程能弥补的。但对 YuE2-Studio-CN 来说，LoRA 路线（路径 E）正是"在通用模型上注入中国音乐母语"的折中方案——比从头训练一个专用模型成本低得多，比纯提示工程有效得多。</p>
+</div>
+
+<h3>7.5.2 HuggingFace YuE2 LoRA Adapter 生态（2026-12-13 复核）</h3>
+<p><span class="tag tag-v">已核实</span> 本轮重新拉了 HF 的 <code>base_model:adapter:m-a-p/YuE2-3B</code> 列表：<strong>仍是 16 个，仍零个中文专项</strong>。"中文 LoRA 空白"的结论成立。本轮新增的 5 个：</p>
+<table>
+  <tr><th>Adapter</th><th>方向</th><th>更新时间</th></tr>
+  <tr><td>ntc-ai/yue2-particle-sliders</td><td>粒子滑块（音色/风格连续控制）</td><td>24 天前</td></tr>
+  <tr><td>1y1y/YuE2-instrumental-cot-full-loras</td><td>纯音乐 + CoT 全量 LoRA</td><td>27 天前</td></tr>
+  <tr><td>stevensu/YuE2-3B-instrumental-kto-lora</td><td>纯音乐 KTO</td><td>11-08</td></tr>
+  <tr><td>monsterovich/yue2-keygen-music-lora</td><td>Keygen / chiptune</td><td>10-29</td></tr>
+  <tr><td>HaileyStorm/sv-billie-yue2-lora</td><td>特定歌手音色</td><td>09-21</td></tr>
+</table>
+<p>上表之前已存在的代表性条目（模式可复制）：</p>
+
+<table>
+  <tr><th>Adapter</th><th>训练风格</th><th>启示</th></tr>
+  <tr><td>monsterovich/yue2-steps-from-hell</td><td>工业摇滚</td><td>特定流派 LoRA 有效</td></tr>
+  <tr><td>Behailut/Ethio-Music-YuE2</td><td>埃塞俄比亚音乐</td><td>非西方文化音乐 LoRA 模式</td></tr>
+  <tr><td>akbargherbal/arabmaqamrock-yue2-lora</td><td>阿拉伯 Maqam 摇滚</td><td>非西方调式系统 LoRA</td></tr>
+  <tr><td>akbargherbal/quran-pronunciation-yue2-lora</td><td>古兰经发音</td><td>特定语言/文化 LoRA</td></tr>
+  <tr><td>goldhub/Ruach_Studio_LoRAs</td><td>Ruach Studio 出品</td><td>社区工作室在做 LoRA 库</td></tr>
+  <tr><td>atomtanstudio/lora-library</td><td>LoRA 库</td><td>有人在系统性地做 YuE2 LoRA 库</td></tr>
+</table>
+
+<p><strong>关键发现：</strong>社区已经在做"特定文化/流派 LoRA"——埃塞俄比亚音乐、阿拉伯 Maqam、古兰经发音。模式完全可复制到中文歌曲：收集中文歌曲数据 → 自动标注 → 训练 LoRA → 加载使用。<strong>目前没有中文歌曲 LoRA，这是一个空白机会。</strong></p>
+
+<h3>7.5.3 Ruach Studio——<strong>已内置 15 个权重</strong>，不是"外部参考"</h3>
+<div class="fix">
+<p><strong>本轮纠正：</strong>上一版把 Ruach Studio 当成外部参考项目。实际上 <span class="file-ref">config/community-models.json</span>（247 行）里<strong>已经登记了 15 个 Ruach Studio 权重</strong>，全部钉了 SHA-256，在应用里可直接选。这就是<strong>路径 H</strong>。</p>
+</div>
+<table>
+  <tr><th>组</th><th>权重 id</th><th>许可证</th><th>来源仓库 @ revision</th></tr>
+  <tr><td rowspan="2">TW/FW 合并微调<br>（9 个）</td><td><code>rs-tw-2.0x0.75</code>（作者推荐）、<code>rs-tw-2.0x0.9</code></td><td rowspan="2">CC BY-NC-SA 4.0</td><td rowspan="2"><code>goldhub/YuE2-RS-Finetunes</code><br>@ <code>b371be93fe7320c7084813b4f5967a6820756a06</code></td></tr>
+  <tr><td><code>rs-fw-0.7x0.75</code>、<code>1.5x0.75</code>、<code>2.4x0.75</code>、<code>3.4x0.7</code>、<code>3.4x0.75</code>、<code>4.0x0.65</code>、<code>4.0x0.7</code></td></tr>
+  <tr><td>IRA 系列<br>（6 个）</td><td><code>rs-ira</code>、<code>rs-irae</code>（作者首选）、<code>rs-irae-v2</code>、<code>rs-irae-v3</code>、<code>rs-irae-ir</code>、<code>rs-irae-ir-v2</code></td><td>CC BY-NC 4.0</td><td><code>goldhub/YuE2-3B-Ruach_Studio-IRA-Merge</code><br>@ <code>17356b21966375be05fe6c0afe6adb80653177dd</code></td></tr>
+</table>
+<p>每个权重两种量化：<strong>Q8_0 约 3.81GB / Q6_K 约 2.94GB</strong>。命名里的数字是合并系数（如 <code>2.0x0.75</code>），不是版本号。</p>
+<div class="callout warn">
+<p><strong>两个必须区分的概念：</strong>① 上述 15 个都是 <strong>3B 合并权重</strong>（把多个微调按系数混进基座）；② 下文提到的 <strong>YuE2-RS-FTW-4.6B 是增深版</strong>（28→38 层，3.63B→4.64B），<strong>不在内置列表里</strong>。两者不是一回事。</p>
+<p><strong>许可证提醒：</strong>15 个全部是 <strong>CC BY-NC 系（非商用）</strong>。自用无问题；对外分发或商用需先确认授权。这与 0.1 第 5 条的 YuE2 本体商用口径是两件事。</p>
+</div>
+<h4>增深版 4.6B 的多语言实测结论（仍成立）</h4>
+<p>Ruach Studio 基于 YuE2-3B 做"深度生长"：28 层 → 38 层，3.63B → 4.64B 参数，只用三张 RTX 3090 完成训练，原始权重一个比特没丢。其多语言实测结论：</p>
+<blockquote style="background:var(--card-bg);padding:14px 18px;border-radius:6px;border-left:3px solid var(--line);margin:12px 0;">
+<p>"中文和日文在训练数据中占比极低，效果主要继承自基础模型 YuE2-3B。"</p>
+</blockquote>
+<p>这直接印证了本报告的诊断：中文歌曲训练数据不足是模型层面的限制，增深参数量并不能弥补数据分布的偏差。</p>
+
+<h3>7.5.4 社区风格提示词实战技巧</h3>
+<p>多个 CSDN 教程总结了 YuE2 风格提示词（style line）的写法，核心原则：</p>
+
+<table>
+  <tr><th>原则</th><th>说明</th><th>对中文歌曲的启示</th></tr>
+  <tr><td>固定顺序</td><td>language → genre → vocal → instruments → mood → production → BPM</td><td>中文歌曲也要遵循此顺序，"Mandarin" 必须在最前</td></tr>
+  <tr><td>用模型"听得懂"的词</td><td>模型内部有完整的"被教过的词表"</td><td>补中国流派名到词表（路径 B）就是让它"听得懂"</td></tr>
+  <tr><td>越口语化越容易变猜测</td><td>写法越文学化，模型越容易猜偏</td><td>避免"意境悠远"这种抽象描述，用具体乐器名+技法</td></tr>
+  <tr><td>风格行是整条链路起点</td><td>模型原样读入，不会改写/补全/纠错</td><td>写错就是错，没有自动修复——提示质量决定一切</td></tr>
+</table>
+
+<p><span class="tag tag-q">存疑</span> 上一版写"社区教程提到 8GB 显存可跑 YuE2-RS-FTW-4.6B 的 GGUF Q8_0"——<strong>本轮未能从一手来源核实</strong>，且 4.6B 比 3B 大 28%，Q8_0 权重本身就约 4.9GB，加上 KV cache 与解码器后 8GB 很紧。建议当作待验证项，不要当作已知事实。<strong>但"LoRA 推理可本地跑、训练需额外显存"这个定性结论仍成立</strong>（训练门禁 11GB 已核实）。</p>
+
+<h3>7.5.5 Remiqora——用户说的"做得非常好的社区应用"（已找到）</h3>
+<p><span class="tag tag-v">已核实</span> <code>github.com/inikolax/remiqora</code>，MIT，<strong>270 stars / 36 forks</strong>，活跃开发中（自称未稳定）。这就是上一轮用户提到但没找到的那个项目。</p>
+<table>
+  <tr><th>维度</th><th>Remiqora 的做法</th><th>对本项目的启示</th></tr>
+  <tr><td>技术栈</td><td><strong>Vue 3 + FastAPI（Python 后端）</strong></td><td><span class="tag tag-x">不能整块吸收</span> 违反 AGENTS.md"运行时不得引入 Python"</td></tr>
+  <tr><td>四引擎</td><td>YuE2-3B、ACE-Step 1.5、Stable Audio 3、ACE Music V1 Flash；<strong>互斥编排器</strong>（选一个，另一个自动停）</td><td>互斥编排值得借鉴：8GB 显存下两个引擎不能同时驻留</td></tr>
+  <tr><td>推理后端</td><td>YuE2/ACE-Step 走 <strong>audio.cpp，钉在 v0.9.6</strong>；ACE Music 走它自己的 <code>acemusic serve</code>（Python/Transformers/vLLM）</td><td><strong>它也没用 audio.cpp 跑 ACE Music</strong>——侧面印证 0.3 的预编译包门槛</td></tr>
+  <tr><td>LoRA 训练</td><td><strong>只支持 ACE-Step，不支持 YuE2</strong></td><td>本项目的 YuE2 训练器反而比它完整</td></tr>
+  <tr><td>谱面编辑</td><td>Notes 谱编辑器（YuE2 与 ACE Music 共用 ABC）；SheetSage2 从参考曲提取旋律+和弦</td><td>与本项目已有能力重叠</td></tr>
+  <tr><td>AI arranger</td><td>听选中轨，写鼓/贝斯/弦乐/新段落</td><td><strong>值得吸收的功能思路</strong>（不是代码）</td></tr>
+  <tr><td>局部重生成</td><td>从某秒/某小节重生成</td><td>值得吸收</td></tr>
+  <tr><td>提示控制</td><td><code>[Chorus - Full Band]</code> 式编曲注释；<code>Keep my style as written</code> 阻止模型改写描述</td><td><strong>直接可用于路径 A/D</strong>：防止 LLM 把中文风格描述改回西方模板</td></tr>
+  <tr><td>本地 LLM</td><td>Qwen3.5（0.8B/2B/4B，Apache-2.0）写 prompt；Z-Image Turbo 出封面</td><td>本地 prompt 改写思路可借鉴</td></tr>
+</table>
+
+<h4>两个关键实测数据（直接影响路径 G 的判断）</h4>
+<div class="callout">
+<p><strong>① 中文歌词实测（2026-10，Whisper 恢复率，每语言每引擎一首）：ACE-Step <span style="color:var(--warn)">0%</span>，YuE2 <span style="color:var(--accent)">94%</span>。</strong>全语言均值 ACE-Step 54% / YuE2 90%。</p>
+<p><strong>意义：YuE2 的中文咬字并不是短板，短板是编曲风格。</strong>这修正了一个可能的误判——不要为了"中文唱不清楚"去换引擎，YuE2 唱得清楚，只是唱得"不像中国歌"。也意味着<strong>路径 F 里"换 ACE-Step"对中文是倒退</strong>。</p>
+</div>
+<div class="callout warn">
+<p><strong>② ACE Music 只认大调和小调。</strong>Dorian 等调式按大小调送。→ <strong>中国民族调式（宫商角徵羽）无法在谱面 key 字段直接表达</strong>。这是对路径 G 的重要限制：即使 ACE Music 中文歌唱得好，<strong>想精确指定民族调式也做不到</strong>，只能靠风格描述引导。另：风格描述 + 歌词合计 <strong>≤ 4096 字符</strong>。</p>
+</div>
+
+<h3>7.5.6 HOT-Step-CPP——本项目训练器的上游（值得持续跟踪）</h3>
+<p><span class="tag tag-v">已核实</span> <code>github.com/timoncool/HOT-Step-CPP</code>。本项目的 <code>music-train.exe</code> 就是它的 <code>ace-train</code>。其它发现：</p>
+<ul>
+  <li><strong>三模型原生 C++</strong>：ACE-Step 1.5 / MiniMax-Music3 / YuE2，Training Studio 全部可训，无 Python</li>
+  <li><strong>"量化基座训练把 MiniMax-Music3 显存底线从 31.4GB 降到约 10GB"</strong>——量化基座训练是真实 technique（支撑 6.7 ①）</li>
+  <li>Model Manager 有 <strong>Blackwell 优化配置</strong>（对应你的 sm_120）</li>
+  <li><strong>远程训练 worker</strong>（路径 I 的来源）</li>
+  <li><span class="tag tag-x">许可证注意</span> Lua 插件中 MDMAchine 的部分是 <strong>GPLv3，会传染 release</strong>——本项目钉的是 MIT 的 <code>ace-train</code> target，需确认发布物不含 GPLv3 部分</li>
+  <li>致谢：AI-Toolkit 启发 Joint Training；MotherSuperior(kytr.ai) 做了原始 YuE2 encoder；<strong>YuE2 作者商用澄清也在这页</strong>（0.1 第 5 条的来源）</li>
+</ul>
+
+<hr>
+
+<!-- ==================== Section 7.6 ==================== -->
+<h2 id="s7-6">七（续）、ACE Music v1 Flash 补充引擎方案（路径 G）</h2>
+
+<h3>7.6.1 为什么引入 ACE Music v1 Flash（事实已按一手来源重写）</h3>
+<p>2026-12-12，ACE Music 开源了 <strong>ACE Music v1 Flash</strong>。上游：<code>github.com/ACE-Music/ACE-Music-V1-Flash</code>、HF <code>ACE-Music/ACE-Music-V1-Flash</code>、ModelScope <code>acemusic/ACE-Music-V1-Flash</code>、官网 acemusic.ai。</p>
+
+<table>
+  <tr><th>属性</th><th>ACE Music v1 Flash</th><th>YuE2-3B</th></tr>
+  <tr><td>发布日期</td><td>2026-12-12</td><td>2026-09-27</td></tr>
+  <tr><td>语言模型</td><td>Qwen3.5-2B-Base（Apache-2.0），<strong>24 层当 32 层用</strong>：8 prelude + 8 recurrent×2 + 8 coda；DSpark 5 层 drafter</td><td>自研 AR-NAR MoT 3.58B</td></tr>
+  <tr><td>声学部分</td><td>2B DiT + 卷积解码器，30.72s 窗口</td><td>—</td></tr>
+  <tr><td>语言</td><td>30 种（含中文）</td><td>Chinese + English</td></tr>
+  <tr><td>最大时长 / 采样率</td><td>10 分钟 / 48kHz 立体声</td><td>~5 分钟 / 48kHz 立体声</td></tr>
+  <tr><td>ABC 乐谱</td><td>支持（<code>generate_score</code>，先写谱再生成）</td><td>支持（核心特性）</td></tr>
+  <tr><td><strong>调式支持</strong></td><td><span class="tag tag-x">只认大调与小调</span> Dorian 等按大小调送</td><td>—</td></tr>
+  <tr><td>WildSongBench SongBench mean</td><td><strong>6.582</strong>（Q3O 4.791）</td><td>6.494（Q3O 4.682）</td></tr>
+  <tr><td>WildSongBench overall index</td><td>83.28（对比：Mureka 9 为 83.94）</td><td>—</td></tr>
+  <tr><td>Artificial Analysis 榜单</td><td><span class="tag tag-x">榜一不是它</span> 榜一是<strong>托管版 ACE Music v1</strong>；Flash 只声称"在对比的<strong>开放权重模型</strong>里最高"</td><td>—</td></tr>
+  <tr><td>中文训练数据占比</td><td><span class="tag tag-q">未披露</span> 官方未公布语言分布</td><td>占比低（论文 CC0 为主）</td></tr>
+  <tr><td>许可证</td><td>权重 Community License（TimeDomain）；<strong>源码 Apache-2.0</strong></td><td>CC BY-NC 4.0（商用口径见 0.1 第 5 条）</td></tr>
+</table>
+
+<div class="fix">
+<p><strong>两处必须纠正：</strong>① 上一版说"Flash 在 AA 人声榜第一（Elo 1158/1160）超 Suno v6"——<strong>张冠李戴</strong>，那是托管版 v1。② 上一版说"中文是训练数据重要组成（因为基座是 Qwen3.5）"——<strong>无依据推断</strong>，Qwen3.5-2B-Base 只是 LM 骨架，推不出音乐训练数据的中文占比。WildSongBench 的 94 中文 + 98 英文是<strong>评测集</strong>。</p>
+<p><strong>修正后的真实优势：</strong>Flash 在 WildSongBench 上确实<strong>小幅领先 YuE2</strong>（6.582 vs 6.494），且支持 30 语言、最长 10 分钟、有原生 GGUF。但<strong>领先幅度很小，且没有证据表明它在中文国风上显著更好</strong>。引入它的理由应是"多一个可对比的引擎"，而不是"它肯定能解决中文问题"。</p>
+</div>
+
+<h3>7.6.2 audio.cpp 原生 GGUF：包体与显存实测</h3>
+<p><span class="tag tag-v">已核实</span> 仓库 <code>huggingface.co/audio-cpp/ACE-Music-V1-Flash-GGUF</code> @ <code>9ab4e8fcc2805b9525dfe24807c79d0b76e9cf58</code>。audio.cpp 主分支已支持 <code>ace_music</code> family：<strong>纯 C++、自包含 GGUF</strong>（含 LM、loop state、text encoders、DiT、波形解码器、tokenizer、歌词语言分类器），<strong>无 Python 推理进程、无需单独下 VAE</strong>。完全符合 AGENTS.md。</p>
+<table>
+  <tr><th>包</th><th>大小</th><th>状态</th></tr>
+  <tr><td><code>ace-music-v1-flash-q8_0.gguf</code></td><td>6.77GB</td><td>默认，<strong>中文歌必选</strong></td></tr>
+  <tr><td><code>ace-music-v1-flash-q4_0.gguf</code></td><td>4.89GB</td><td><span class="tag tag-q">上传 pending</span></td></tr>
+  <tr><td><code>ace-music-v1-flash-f16.gguf</code></td><td>10.30GB</td><td>超 8GB</td></tr>
+</table>
+
+<h4>显存实测（RTX 5090 / Linux / Debug build / 2026-12-11）</h4>
+<table>
+  <tr><th>配置</th><th>峰值显存</th><th>8GB 可行</th><th>RTF</th></tr>
+  <tr><td>Q8_0 标准 GGML</td><td>9,600 MiB</td><td><span class="tag tag-x">否</span></td><td>0.235</td></tr>
+  <tr><td>Q8_0 + 64 帧 tile</td><td>8,444 MiB</td><td><span class="tag tag-x">否</span></td><td>—</td></tr>
+  <tr><td><strong>Q8_0 + <code>mem_saver=true</code></strong></td><td><strong>6,432 MiB</strong></td><td><span class="tag tag-v">是</span></td><td>—</td></tr>
+  <tr><td>Q8_0 + mem_saver，长歌词 + 最大 loop depth</td><td>6,954 MiB</td><td><span class="tag tag-v">是</span></td><td>—</td></tr>
+  <tr><td>Q4_0 默认</td><td>7,816 MiB</td><td>勉强</td><td>—</td></tr>
+  <tr><td>Q4_0 + mem_saver</td><td>5,122 MiB</td><td><span class="tag tag-v">是</span></td><td>0.249</td></tr>
+  <tr><td>Q8_0 + CPU 文本编码 + tiles</td><td>—</td><td>—</td><td>0.270</td></tr>
+  <tr><td>官方 Python 路径（对比）</td><td>—</td><td>—</td><td>0.577</td></tr>
+</table>
+<div class="callout">
+<p><strong>中文歌必须用 Q8_0 + mem_saver，不能用 Q4_0。</strong>歌词覆盖率实测：<strong>Q4_0 只恢复 6/8 行，Q8_0 恢复 8/8</strong>。Q4_0 虽然省显存，但会吞歌词——对中文歌是致命缺陷。</p>
+<p><code>mem_saver=true</code> = <strong>CPU 跑文本编码器 + decoder tile 上限 64 帧</strong>。标准 GGML decoder <strong>不需要 cuDNN</strong>。代价是速度（RTF 从 0.235 升到约 0.27），但仍比官方 Python 路径（0.577）快一倍。</p>
+<p class="src">注：模型卡明写这些数字"来自初次 port，已过时"，且是 Debug build。Release build 应更快、显存可能不同。<strong>你的 8GB 仍需本机实测。</strong></p>
+</div>
+
+<h4>请求与会话选项（写 adapter 时直接用）</h4>
+<table>
+  <tr><th>类别</th><th>选项</th></tr>
+  <tr><td>请求</td><td><code>lyrics</code>、<code>duration_sec</code>（0.08–600，默认 30）、<code>language</code>（auto/语言码）、<code>num_inference_steps</code>（默认 15）、<code>sampler_mode</code>（ab3/euler，默认 ab3）、<code>loop_depth</code>（1/2/3，默认 2）、<code>generate_score</code>（bool，默认 false）</td></tr>
+  <tr><td>会话</td><td><code>mem_saver</code>、<code>decoder_tile_frames</code>（33–128，默认 128）、<code>exec_plan</code>、各部件 <code>weight_type</code></td></tr>
+  <tr><td>输出</td><td>48kHz 立体声，支持 offline + streaming</td></tr>
+</table>
+
+<h3>7.6.3 硬门槛：不在已发布的预编译包里</h3>
+<div class="callout warn">
+<p><span class="tag tag-x">受阻</span> GGUF 模型卡顶部明写 <strong>"This model is not available in released prebuilts."</strong></p>
+<ul>
+  <li>audio.cpp 最新 release 是 <strong>v0.9.8（2026-12-08）</strong>，release notes <strong>不含 ACE Music</strong></li>
+  <li><code>ace_music</code> 是之后（约 12-11/12-12）才进主分支的</li>
+  <li>本项目下载的是<strong>钉住版本的预编译 server</strong>（见 <span class="file-ref">distribution/components-src/audio-cpp.json</span>）</li>
+</ul>
+<p><strong>所以"今天下载权重就能跑"是错的。</strong>两条路：① <strong>等下一个 audio.cpp release</strong>（被动，时间不可控）；② <strong>自行从源码构建并钉住该构建</strong>（主动，但需维护自建产物与 SHA，且要确认 GPLv3 传染问题）。<strong>这是路径 G 的前置任务，必须先解决。</strong></p>
+<p class="src">侧面佐证：Remiqora（270 stars）也没用 audio.cpp 跑 ACE Music，而是走它自己的 Python <code>acemusic serve</code>。</p>
+</div>
+
+<h3>7.6.4 许可证（已读全文，上一版严重简略）</h3>
+<p>Licensor：<strong>TimeDomain, Inc.</strong>；覆盖 Materials + Model Derivatives；<strong>源码另行 Apache-2.0</strong>。管辖法：<strong>美国 / 加州</strong>。</p>
+<table>
+  <tr><th>条款</th><th>内容</th><th>对本项目的影响</th></tr>
+  <tr><td>Outputs 归属</td><td><strong>Outputs 不是 Model Derivatives</strong>，你拥有产出，官方不主张权利，<strong>单个音频文件无需署名</strong></td><td>生成的歌可自由使用</td></tr>
+  <tr><td>§3 分发与署名</td><td>给接收方协议副本、标注修改文件、NOTICE 原文：<code>"ACE Music v1 Flash is licensed under the ACE Music v1 Flash Community License Agreement, Copyright © 2026 TimeDomain, Inc. All Rights Reserved."</code></td><td>分发时需附</td></tr>
+  <tr><td>§3 署名链接</td><td>任何提供给你和员工以外的人的产品/服务（<strong>商用与否皆然</strong>），须在<strong>创作或播放音乐的界面</strong>（或常驻 header/footer/sidebar）显示 "ACE Music" 链接到 <code>acemusic.ai</code>；about/credits 页、主下载/列表/README 页也要有；<strong>字号不小于普通次要文字、对比色、不被遮挡、不能只在 hover 显示</strong>；无 GUI 的 CLI/API 须在 help/version 输出与文档中显示</td><td><strong>UI 改动义务</strong>：CreatePanel / 播放页 / 关于页都要加</td></tr>
+  <tr><td>§4 商用门槛</td><td><strong>允许商用</strong>。门槛 <strong>USD 500,000</strong> 年毛收入（你+关联方；为另一企业部署/给副本则算该企业营收；只交付 Outputs 或让终端用户用你自己的产品而不给副本则不算）。首次超过须 <strong>30 天内书面通知</strong> <code>support@acemusic.ai</code>，已有使用可续 90 天，之后需另行书面授权；<strong>跨越门槛不算违约</strong>，回落则重新适用</td><td>个人/小团队远低于门槛</td></tr>
+  <tr><td><strong>§4.3 音乐生成服务</strong></td><td>主要目的是从提示/歌词/音频生成音乐的服务（API/SDK/推理托管，<strong>或主要为音乐生成而建的网站或应用</strong>）<strong>无论营收多少都需另行书面授权</strong></td><td><span class="tag tag-x">关键</span> YuE2-Studio-CN 正是这类应用</td></tr>
+  <tr><td><strong>§5.3 训练限制</strong></td><td><strong>禁止用 Licensed Works 或其 Outputs 训练/蒸馏/改进任何其它 AI 模型</strong>（除 Model 及其 Derivatives；检测 AI 音频/水印溯源/反 spoofing 除外）</td><td><span class="tag tag-x">红线</span> 不得用 ACE 产出做 YuE2 LoRA 数据</td></tr>
+  <tr><td>§6 其它</td><td>你拥有修改与 Derivatives；有限商标许可；<strong>IP 诉讼即终止许可</strong>；须 indemnify</td><td>常规</td></tr>
+  <tr><td>Exhibit A（AUP）</td><td>8 条（2026-12-08 修订），含<strong>未经同意不得模仿真实可识别歌手的声音/姓名/形象</strong></td><td>音色克隆功能需加护栏</td></tr>
+  <tr><td>Exhibit B</td><td>LM 派生自 Qwen3.5-2B-Base（Apache-2.0），词表扩了 music tokens</td><td>溯源信息</td></tr>
+</table>
+
+<div class="callout warn">
+<p><strong>§4.3 的三种豁免（逐条对照本项目）：</strong></p>
+<ul>
+  <li>(a) 音乐只是<strong>主业为其它</strong>的产品（游戏/视频编辑器/助手）的一部分 —— <strong>不适用</strong>，本 Studio 主业就是音乐生成</li>
+  <li>(b) 你跑模型、逐次主导生成、<strong>只交付成品</strong>给客户，无自助或自动访问 —— <strong>适用于"你自己用 Studio 做歌交给客户"</strong></li>
+  <li>(c) 免费、非货币化的研究/演示服务，且不呈现为生产服务或 API —— <strong>可能适用于开源 demo</strong></li>
+</ul>
+<p><strong>结论：你自己在本地用，完全没问题</strong>（§3 署名义务只在"提供给你和你员工以外的任何人"时触发）。<strong>一旦把这个 Studio 分发给第三方或做成对外服务，就需要先拿到 TimeDomain 的书面授权。</strong>这是上一版完全没写、但最关键的一条。</p>
+</div>
+
+<h3>7.6.5 与 YuE2 的互补关系（已修正）</h3>
+<table>
+  <tr><th>场景</th><th>推荐引擎</th><th>原因</th></tr>
+  <tr><td>中文歌（国风/戏腔/流行/民歌）</td><td><strong>两者对比试听</strong></td><td>Flash 仅小幅领先（6.582 vs 6.494），<strong>无证据表明中文国风显著更好</strong>；且只认大小调，民族调式无法精确指定</td></tr>
+  <tr><td>英文歌（摇滚/爵士/古典）</td><td>YuE2</td><td>符号规划 + 可编辑乐谱是核心优势</td></tr>
+  <tr><td>需要编辑乐谱/翻唱</td><td>YuE2</td><td>ABC score 编辑是杀手锏</td></tr>
+  <tr><td>长歌（&gt;5 分钟）</td><td><strong>ACE Music</strong></td><td>最长 10 分钟，YuE2 约 5 分钟</td></tr>
+  <tr><td>快速出歌/短视频配乐</td><td>ACE Music</td><td>RTF 0.235–0.27，快于官方 Python 路径</td></tr>
+  <tr><td>需要精确民族调式</td><td><strong>YuE2 + LoRA（路径 E）</strong></td><td>ACE 只认大小调，做不到</td></tr>
+</table>
+<p><span class="tag tag-x">重要</span> <strong>不要为了"中文唱不清楚"去换引擎。</strong>Remiqora 实测：中文歌词 Whisper 恢复率 YuE2 <strong>94%</strong>、ACE-Step <strong>0%</strong>。YuE2 的中文咬字不是短板，短板是编曲风格。</p>
+
+<h3>7.6.6 集成方案（已按源码范式修正）</h3>
+<p>本项目已有 <strong>13 个 audio.cpp adapter</strong>（ace_step / controlfoley / heartmula / magenta / midasheng / minimax_h3 / mulacover / music / soulx / sound_effects / stable_audio / vevo2 / yue2）。<span class="file-ref">audio_cpp_ace_step.rs</span>（102 行）就是模板，每个 adapter 导出：<code>FAMILY</code>、<code>PROFILE</code>、<code>weights()</code>、<code>model_dir()</code>、<code>missing_files()</code>、<code>catalog()</code>、<code>entry()</code>、<code>task()</code>。</p>
+<table>
+  <tr><th>步骤</th><th>内容</th><th>涉及文件</th></tr>
+  <tr><td><strong>0（前置）</strong></td><td><span class="tag tag-x">硬门槛</span> 等 audio.cpp 下个 release 含 <code>ace_music</code>，或自建并钉住该构建</td><td>—</td></tr>
+  <tr><td><strong>0b（前置）</strong></td><td><span class="tag tag-x">决策点</span> 确定自用还是分发；若分发，先取得 TimeDomain 书面授权（§4.3）</td><td>—</td></tr>
+  <tr><td>1</td><td>组件目录加 ACE Music set：HF URL 钉 revision <code>9ab4e8fc…</code> + SHA-256 + 包体大小</td><td><span class="file-ref">distribution/components-src/audio-cpp.json</span></td></tr>
+  <tr><td>2</td><td>新建 adapter，照 <code>audio_cpp_ace_step.rs</code> 范式；<code>entry()</code> 的 <code>session_options</code> 设 <code>mem_saver=true</code>、<code>decoder_tile_frames=64</code></td><td><span class="file-ref">crates/music-server/src/audio_cpp_ace_music.rs</span>（新建）</td></tr>
+  <tr><td>3</td><td>注册引擎：capabilities + install state + cancellation + progress（AGENTS.md 硬要求）</td><td><span class="file-ref">crates/music-server/src/lib.rs</span></td></tr>
+  <tr><td>4</td><td>前端引擎选择器加 ACE Music；<strong>互斥编排</strong>（借鉴 Remiqora：8GB 下两引擎不能同时驻留）</td><td><span class="file-ref">app/components/CreatePanel.tsx</span></td></tr>
+  <tr><td>5</td><td>风格提示词适配：<strong>风格+歌词 ≤ 4096 字符</strong>；<strong>调式只能送大/小调</strong>，民族调式改靠风格描述引导</td><td><span class="file-ref">assistant.rs</span> 或 adapter 内部</td></tr>
+  <tr><td>6</td><td>中文歌词检测 → 提示可选 ACE Music（不强制路由）</td><td><span class="file-ref">CreatePanel.tsx</span></td></tr>
+  <tr><td>7</td><td><strong>署名链接</strong>：创作/播放界面 + 关于页 + README（若分发）</td><td>UI + 文档</td></tr>
+  <tr><td>8</td><td><strong>8GB 本机实测</strong>：Q8_0 + mem_saver，验证显存峰值与中文歌词覆盖率（目标 8/8）</td><td>—</td></tr>
+</table>
+
+<h3>7.6.7 与其它路径的协同（已删除违规条目）</h3>
+<ul>
+  <li><strong>路径 A–D</strong> 继续优化 YuE2 的中文能力——即使有 ACE Music，YuE2 的中文歌也会改善</li>
+  <li><strong>路径 E</strong> 继续做——YuE2 LoRA 是长期方案，且<strong>是唯一能精确控制民族调式的路</strong></li>
+  <li><strong>路径 H</strong> 先做——零成本拿到 Optimise 诊断数字，再决定 G/E 的投入</li>
+  <li>ACE Music 生成的中文歌可作为<strong>路径 C 的示例素材</strong>（提示词参照，不涉及模型训练）</li>
+  <li><span class="tag tag-x">已删除</span> <span class="was">ACE Music 生成的歌可反向标注作为 YuE2 LoRA 训练数据</span> —— <strong>违反 Community License §5.3，不得执行</strong></li>
+</ul>
+
+<div class="callout">
+<p><strong>一句话（修正后）：</strong>ACE Music v1 Flash 是<strong>值得引入的第二引擎</strong>——有原生 C++ GGUF、8GB 可跑（Q8_0 + mem_saver，实测 6.4GB）、WildSongBench 小幅领先 YuE2、支持 10 分钟长歌。但它<strong>不是"今天就能用"</strong>（预编译包门槛），<strong>不是"榜一"</strong>（那是托管版），<strong>不是"中文数据充足"</strong>（未披露），<strong>也不能精确表达民族调式</strong>（只认大小调）。引入它的正确理由是"多一个可对比引擎 + 长歌能力"，而不是"它肯定能解决中文问题"。</p>
+</div>
+
+<hr>
+
+<!-- ==================== Section 7.7 ==================== -->
+<h2 id="s7-7">七（新增）、本轮新增路径 H–K</h2>
+
+<h3>路径 H：先用已内置的社区权重 + Optimise 诊断 <span class="tag tag-p0">P0・零成本</span></h3>
+<p><strong>这是本轮最重要的发现：你不需要先训 LoRA，也不需要先接新引擎，就能把"到底差多少"变成一个数字。</strong></p>
+<table>
+  <tr><th>步骤</th><th>做什么</th><th>成本</th></tr>
+  <tr><td>H1</td><td>在应用里直接选已内置的 15 个 Ruach 权重之一（建议从作者推荐的 <code>rs-tw-2.0x0.75</code> 或 <code>rs-irae</code> 开始），Q6_K 约 2.94GB 更省显存</td><td>仅下载权重，<strong>零代码改动</strong></td></tr>
+  <tr><td>H2</td><td>准备一批国风/戏腔/民歌参考曲（20 首即可），跑训练器的 <strong>Optimise</strong> 阶段</td><td>20 首约 1 分钟（RTX 5090），你的卡会慢些</td></tr>
+  <tr><td>H3</td><td>读 <code>_hotstep-optimisation.json</code> 里的 <strong>base model loss / Planner CE / Decoder MSE</strong>，与一批英文歌的同类数字对比</td><td>得到一个可度量的"分布距离"</td></tr>
+</table>
+<div class="callout">
+<p><strong>为什么先做 H：</strong>① 零新增代码、零新增依赖；② 把主观听感变成客观数字，为 E/G 的投入提供依据；③ 顺便验证 15 个内置权重对中文歌到底有没有改善（它们不是中文专项，但合并可能带来音色/编曲多样性）。</p>
+<p><span class="tag tag-q">待核实</span> 本项目训练页是否已暴露 Optimise 阶段入口（上游有，需查 <span class="file-ref">crates/music-server/src/training.rs</span>）。若未暴露，H2 需少量 UI/服务端改动。</p>
+</div>
+
+<h3>路径 I：远程训练 worker <span class="tag tag-p1">P1・解除 8GB 门槛</span></h3>
+<p><span class="tag tag-v">已核实</span> HOT-Step 内置能力，本项目未接。流程：</p>
+<ol>
+  <li>另一台 PC（<strong>11GB+ 显存</strong>）装<strong>同版本</strong> HOT-Step</li>
+  <li>设 Worker token，开 <strong>TCP 3001</strong></li>
+  <li>本机 <code>Train multiple</code> → <code>Run on</code> 选该 worker</li>
+  <li>checkpoint 与预览<strong>自动同步回本机</strong>（15 秒 / 2 分钟两档）</li>
+</ol>
+<div class="callout warn">
+<p><strong>限制：</strong><code>optimizer.resume</code> <strong>不同步</strong>——不能在本机续跑远程训练。需第二台机器（或租的 GPU 实例）。与"本地单机、无云端"偏好有冲突，需用户决策。</p>
+</div>
+
+<h3>路径 J：咪咕咕得 MGC Music API <span class="tag tag-p2">P2・需商务</span></h3>
+<p>详见 7.5.1。<strong>唯一"是国风"的现成模型</strong>（把五声音阶/民族调式/戏曲声腔当母语训），但<strong>闭源、B2B 合作才有 API、无公开自助接入</strong>。</p>
+<ul>
+  <li><strong>可立即做的：</strong>用咪咕音乐 App 的 AI 写歌入口生成几首国风歌，<strong>作为本项目输出的听感对照基准</strong>（零成本）</li>
+  <li><strong>需商务的：</strong>联系咪咕谈合作伙伴 API；接入后写一个云端 adapter（与现有 OpenRouter provider 范式一致）</li>
+  <li><span class="tag tag-q">未知</span> API 计价、速率限制、数据出境与版权条款均未公开</li>
+</ul>
+
+<h3>路径 K：YingMusic-Singer-Plus <span class="tag tag-p1">P1・已在预编译包里</span></h3>
+<p><span class="tag tag-v">已核实</span> <strong>audio.cpp v0.9.8 已含</strong>（不像 ACE Music 那样受阻）。能力：<strong>zh/en，旋律录音 + 参考音色 → 填新词演唱</strong>。</p>
+<div class="callout">
+<p><strong>对中文问题的独特价值：</strong>它不是"文生歌"，而是"<strong>给定旋律唱新词</strong>"。意味着你可以：① 找一段<strong>真正的国风旋律</strong>（现成民乐/戏曲录音，或自己弹）；② 配上中文歌词；③ 让它唱出来。<strong>绕开了"模型不会写中国旋律"这个根本问题</strong>——旋律由你提供，模型只负责演唱。</p>
+<p><strong>限制：</strong>需旋律录音与参考音色，不是纯文本一键出歌；版权需清理（参考旋律与音色）；<strong>不得模仿真实可识别歌手</strong>（行业通行约束）。</p>
+</div>
+
+<h3>附：腾讯 SongGeneration（路径 F 的参考）</h3>
+<p>2025-06-20 开源，LLM-DiT / LeVo 架构，约 3B。升级版提升英文、支持 4 分钟以上，<strong>并开源了数据生成方案 SongPrep</strong>；与清华联合的 SongGeneration 2 也已发布。</p>
+<p><strong>对本项目的价值不在模型本身</strong>（中文表现未核实，且换引擎成本高），而在 <strong>SongPrep 这套开源数据管线</strong>——可作为路径 F 中文数据采集/标注管线的参考实现。</p>
+
+<hr>
+
+<!-- ==================== Section 8 ==================== -->
+<h2 id="s8">八、优先级路线图（已重排，任务编号改为前缀式）</h2>
+
+<div class="fix">
+<p><strong>本轮修正：</strong>上一版任务编号<strong>重复</strong>（第一阶段并行用 11–17，第三阶段又用 11–15，第四阶段 16–19），无法追踪。现改为<strong>路径前缀式</strong>（H1/A1/C1/G1/E1/F1…）。同时把 <strong>H 提到最前</strong>，把 <strong>G 降为"门槛解除后"</strong>，把 <strong>E 从 P2 上调为 P1</strong>。</p>
+</div>
+
+<h3>第零阶段：零成本诊断与快速改善（0.5–1 天）<span class="tag tag-p0">P0</span></h3>
+<table>
+  <tr><th>编号</th><th>任务</th><th>文件</th><th>工时</th></tr>
+  <tr><td>H1</td><td>试用已内置的 15 个 Ruach 权重（从 <code>rs-tw-2.0x0.75</code> / <code>rs-irae</code> 开始，Q6_K 省显存），对比中文歌听感</td><td>无（配置已在）</td><td>2h</td></tr>
+  <tr><td>H2</td><td>查训练页是否已暴露 <strong>Optimise</strong> 阶段；若未暴露则补上</td><td><span class="file-ref">training.rs</span>、<span class="file-ref">yue_train.rs</span></td><td>2–6h</td></tr>
+  <tr><td>H3</td><td>用 20 首国风参考曲跑 Optimise，读 <code>_hotstep-optimisation.json</code>，与英文歌对比得出"分布距离"</td><td>—</td><td>2h</td></tr>
+  <tr><td>J0</td><td>（零成本）用咪咕音乐 App 生成几首国风歌，作为听感对照基准</td><td>—</td><td>1h</td></tr>
+</table>
+<p><strong>阶段产出：一个数字 + 一组对照音频。</strong>后续投入多少、走 E 还是 G，由这个结果决定。</p>
+
+<h3>第一阶段：提示工程（1–2 周）<span class="tag tag-p0">P0</span></h3>
+<table>
+  <tr><th>编号</th><th>任务</th><th>文件</th><th>工时</th></tr>
+  <tr><td>A1</td><td>扩充 <code>MANDARIN_RULE</code>：五声音阶/戏腔/国风/编曲技法/意境</td><td><span class="file-ref">assistant.rs</span></td><td>4h</td></tr>
+  <tr><td>A2</td><td>补 12 个中国流派到 <code>main_style.txt</code> + <code>genres.zh.txt</code></td><td><span class="file-ref">main_style.txt</span>, <span class="file-ref">genres.zh.txt</span></td><td>2h</td></tr>
+  <tr><td>A3</td><td>补 <code>STYLE_CONTRACT</code> 加中文示例模板</td><td><span class="file-ref">assistant.rs</span></td><td>1h</td></tr>
+  <tr><td>D1</td><td>补 <code>LYRICS_RULES</code> 加中文韵律段（平仄/十三辙/字数）</td><td><span class="file-ref">assistant.rs</span></td><td>3h</td></tr>
+  <tr><td>D2</td><td>补 <code>DICTION_RULE</code> 加中文多音字/轻声规则</td><td><span class="file-ref">assistant.rs</span></td><td>2h</td></tr>
+  <tr><td>D3</td><td><code>LYRIC_LANGUAGES</code> 加粤语选项</td><td><span class="file-ref">CreatePanel.tsx</span></td><td>1h</td></tr>
+  <tr><td>A4</td><td>补 <code>style_suggestions.zh.txt</code> 加更多中文风格短语</td><td><span class="file-ref">style_suggestions.zh.txt</span></td><td>2h</td></tr>
+  <tr><td>A5</td><td>（借鉴 Remiqora）加 <code>Keep my style as written</code> 机制，阻止 LLM 把中文风格描述改回西方模板</td><td><span class="file-ref">assistant.rs</span></td><td>3h</td></tr>
+</table>
+
+<h3>第二阶段：示例库与检索（2–4 周）<span class="tag tag-p1">P1</span></h3>
+<table>
+  <tr><th>编号</th><th>任务</th><th>文件</th><th>工时</th></tr>
+  <tr><td>C1</td><td>新增 15–20 个中文歌曲示例 JSON（国风/戏腔/流行/民歌/粤语）</td><td><span class="file-ref">app/examples/</span></td><td>16h</td></tr>
+  <tr><td>C2</td><td>验证 <code>references_for()</code> 对中文 brief 的匹配效果（当前按英文共享词匹配，中文 brief 匹不到中文参照）</td><td><span class="file-ref">skill.rs:56-59</span></td><td>2h</td></tr>
+  <tr><td>C3</td><td>调整匹配算法：中文字符权重提升 / 双语 brief 处理</td><td><span class="file-ref">skill.rs</span></td><td>4h</td></tr>
+</table>
+
+<h3>第三阶段：ACE Music 集成（<strong>门槛解除后</strong> 1–2 周）<span class="tag tag-p1">P1（从 P0 下调）</span></h3>
+<div class="callout warn">
+<p><strong>不再是"并行立即推进"。</strong>两个前置门槛必须先解决：<strong>G0 预编译包</strong>（等 audio.cpp 下个 release 或自建并钉住）、<strong>G0b 许可证决策</strong>（自用还是分发；分发需 TimeDomain 书面授权）。</p>
+</div>
+<table>
+  <tr><th>编号</th><th>任务</th><th>文件</th><th>工时</th></tr>
+  <tr><td><strong>G0</strong></td><td><span class="tag tag-x">前置</span> 等 audio.cpp 含 <code>ace_music</code> 的 release，或自建并钉住该构建（含 SHA）</td><td>—</td><td>不可控 / 8–16h</td></tr>
+  <tr><td><strong>G0b</strong></td><td><span class="tag tag-x">前置</span> 确定自用 vs 分发；若分发，取得 TimeDomain 书面授权（§4.3）</td><td>—</td><td>商务时间</td></tr>
+  <tr><td>G1</td><td>组件目录加 ACE Music set（HF URL 钉 <code>9ab4e8fc…</code> + SHA-256）</td><td><span class="file-ref">distribution/components-src/audio-cpp.json</span></td><td>2h</td></tr>
+  <tr><td>G2</td><td>新建 adapter，照 <code>audio_cpp_ace_step.rs</code> 范式；<code>session_options</code> 设 <code>mem_saver=true</code> + <code>decoder_tile_frames=64</code></td><td><span class="file-ref">audio_cpp_ace_music.rs</span>（新建）</td><td>16h</td></tr>
+  <tr><td>G3</td><td>注册引擎：capabilities + install state + cancellation + progress</td><td><span class="file-ref">lib.rs</span></td><td>4h</td></tr>
+  <tr><td>G4</td><td>前端引擎选择器 + <strong>互斥编排</strong>（8GB 下两引擎不同时驻留）</td><td><span class="file-ref">CreatePanel.tsx</span></td><td>4h</td></tr>
+  <tr><td>G5</td><td>风格提示词适配：<strong>≤4096 字符</strong>、<strong>只送大/小调</strong>（民族调式靠描述引导）</td><td><span class="file-ref">assistant.rs</span></td><td>4h</td></tr>
+  <tr><td>G6</td><td>中文歌词检测 → 提示可选 ACE Music（不强制路由）</td><td><span class="file-ref">CreatePanel.tsx</span></td><td>2h</td></tr>
+  <tr><td>G7</td><td>署名链接（若分发）：创作/播放界面 + 关于页 + README</td><td>UI + 文档</td><td>3h</td></tr>
+  <tr><td>G8</td><td><strong>8GB 本机实测</strong>：Q8_0 + mem_saver，验证显存峰值与中文歌词覆盖率（目标 8/8）</td><td>—</td><td>3h</td></tr>
+</table>
+
+<h3>第四阶段：LoRA / LoKr 微调（1–3 月）<span class="tag tag-p1">P1（从 P2 上调）</span></h3>
+<p><strong>上调理由：训练器、数据集管线、训练页、验收方式全部已内置</strong>，软件门槛不存在；剩下的只有显存与数据两个真实门槛。</p>
+<table>
+  <tr><th>编号</th><th>任务</th><th>工时</th></tr>
+  <tr><td>E1</td><td>收集版权干净的国风歌曲（<strong>起步 20–50 首即可跑通</strong>，不是 500–2000）</td><td>持续</td></tr>
+  <tr><td>E2</td><td>按内置格式准备 sidecar：<code>&lt;stem&gt;.txt</code>（caption/is_instrumental/lyrics）+ <code>&lt;stem&gt;.yue2.txt</code>（单句风格，固定顺序）；48kHz WAV；删 <code>*.engine.wav</code></td><td>持续</td></tr>
+  <tr><td>E3</td><td>标注：Essentia（BPM/调性）+ Genius（歌词）+ SheetSage2（ABC）+ MOSS-Music（caption）+ <strong>Gemini 改写单句风格行</strong></td><td>持续</td></tr>
+  <tr><td>E4</td><td><strong>解决显存门槛</strong>：① Q4_K_M 基座 + 60s 裁剪 + 关预览 + 停引擎（需先改 11GB 门禁逻辑，<strong>无 8GB 实测</strong>）；或 ② 远程 worker（路径 I）；或 ③ 云端 GPU</td><td>1–2 周</td></tr>
+  <tr><td>E5</td><td>跑 <code>balanced</code> preset（200 updates × 4 首，LoKr dim128/factor4/alpha256），10 个检查点</td><td>1–2 周</td></tr>
+  <tr><td>E6</td><td><strong>Blind rungs A/B/C 盲听验收</strong>（likeness + corruption），<code>Use this rung</code> 选定；加载 adapter 评测</td><td>1 周</td></tr>
+</table>
+
+<h3>第五阶段：数据管线（长期）<span class="tag tag-p2">P2</span></h3>
+<table>
+  <tr><th>编号</th><th>任务</th><th>工时</th></tr>
+  <tr><td>F1</td><td>搭建中文歌曲采集管线（版权清理优先）</td><td>2 周</td></tr>
+  <tr><td>F2</td><td>搭建自动标注管线（<strong>参考腾讯开源的 SongPrep</strong>）</td><td>2 周</td></tr>
+  <tr><td>F3</td><td>建立评测体系（WildSongBench 中文子集 + 人工听感 + Optimise 数字）</td><td>1 周</td></tr>
+  <tr><td>F4</td><td>持续迭代：采集→标注→训练→评测循环</td><td>持续</td></tr>
+</table>
+
+<h3>备选分支（按条件触发）</h3>
+<table>
+  <tr><th>编号</th><th>任务</th><th>触发条件</th></tr>
+  <tr><td>I1–I3</td><td>接远程训练 worker（同版本 HOT-Step + Worker token + TCP 3001 + <code>Run on</code> 选择器）</td><td>E4 选②，且有第二台 11GB+ 机器</td></tr>
+  <tr><td>J1–J2</td><td>谈咪咕合作伙伴 API → 写云端 adapter</td><td>商务谈成，且听感对照（J0）证明显著更好</td></tr>
+  <tr><td>K1–K3</td><td>接 YingMusic-Singer-Plus adapter（<strong>v0.9.8 已含，无预编译门槛</strong>）+ 旋律/音色输入 UI + 版权护栏</td><td>愿意接受"提供旋律而非纯文生歌"的工作流</td></tr>
+</table>
+
+<div class="callout">
+<p><strong>预期效果（修正后，不再夸大）：</strong></p>
+<ul>
+  <li><strong>H 后（最快，0.5–1 天）：</strong>拿到"中文国风离 YuE2 分布有多远"的<strong>可度量数字</strong> + 15 个内置权重的听感对比。不保证音质提升，但<strong>保证决策有据</strong></li>
+  <li><strong>A–D 后：</strong>YuE2 中文歌从"完全不中国"到"有点中国味"——流派能定位、乐器名能出现、歌词韵律基本对</li>
+  <li><strong>C 后：</strong>从"有点中国味"到"勉强能听"——示例锚点让模型有形状参照</li>
+  <li><strong>G 后（门槛解除后）：</strong>多一个可对比引擎 + 10 分钟长歌能力。<strong>不保证中文国风显著更好</strong>（仅小幅领先，且只认大小调）</li>
+  <li><strong>E 后：</strong>从"勉强能听"到"真正中国风"——<strong>唯一能精确控制民族调式的路</strong>，但需先过显存与数据两关</li>
+  <li><strong>K 后（若采用）：</strong>绕开"模型不会写中国旋律"——旋律由你提供，模型只负责中文演唱</li>
+  <li><strong>F 后：</strong>持续产出高质量中文歌，质量不再退化</li>
+</ul>
+</div>
+
+<hr>
+
+<h3>附：涉及文件清单（已补全本轮核实的关键文件）</h3>
+<table>
+  <tr><th>文件</th><th>路径</th><th>改动类型</th></tr>
+  <tr><td>assistant.rs</td><td><span class="file-ref">crates/music-server/src/assistant.rs</span></td><td>MANDARIN_RULE / STYLE_CONTRACT / LYRICS_RULES / DICTION_RULE</td></tr>
+  <tr><td>skill.rs</td><td><span class="file-ref">crates/music-server/src/skill.rs</span></td><td><code>references_for()</code> 匹配算法（:56-59）</td></tr>
+  <tr><td>main_style.txt</td><td><span class="file-ref">app/data/main_style.txt</span></td><td>新增中国流派</td></tr>
+  <tr><td>genres.zh.txt</td><td><span class="file-ref">app/data/genres.zh.txt</span></td><td>新增中文流派释义</td></tr>
+  <tr><td>style_suggestions.zh.txt</td><td><span class="file-ref">app/data/style_suggestions.zh.txt</span></td><td>新增中文风格短语</td></tr>
+  <tr><td>CreatePanel.tsx</td><td><span class="file-ref">app/components/CreatePanel.tsx</span></td><td>LYRIC_LANGUAGES 加粤语 / 引擎选择器 / 互斥编排 / 中文路由提示</td></tr>
+  <tr><td>examples/</td><td><span class="file-ref">app/examples/</span></td><td>新增中文示例 JSON</td></tr>
+  <tr><td><strong>community-models.json</strong></td><td><span class="file-ref">config/community-models.json</span></td><td><strong>已存在，无需改</strong>：15 个 Ruach 权重（路径 H）</td></tr>
+  <tr><td><strong>yue_train.rs</strong></td><td><span class="file-ref">crates/music-engine/src/yue_train.rs</span></td><td><strong>已存在</strong>：947 行；:22 <code>MIN_VRAM_GB=11</code>；:40 <code>TRAINING_FILES</code>；:167 <code>PRESETS</code>。E4 若走①需改门禁逻辑</td></tr>
+  <tr><td><strong>music-train-source.json</strong></td><td><span class="file-ref">engines/music-train-source.json</span></td><td><strong>已存在</strong>：HOT-Step-CPP @ <code>a67f6cba…</code>，MIT，<code>cuda_architectures</code> 含 <code>120a</code></td></tr>
+  <tr><td><strong>training.rs</strong></td><td><span class="file-ref">crates/music-server/src/training.rs</span></td><td>训练页服务端；H2 需查是否已暴露 Optimise 阶段</td></tr>
+  <tr><td><strong>audio-cpp.json</strong></td><td><span class="file-ref">distribution/components-src/audio-cpp.json</span></td><td>G1：加 ACE Music set（HF URL 钉 revision + SHA）</td></tr>
+  <tr><td><strong>audio_cpp_ace_step.rs</strong></td><td><span class="file-ref">crates/music-server/src/audio_cpp_ace_step.rs</span></td><td><strong>只读参考</strong>：102 行，新 adapter 的模板</td></tr>
+  <tr><td>audio_cpp_ace_music.rs</td><td><span class="file-ref">crates/music-server/src/</span>（新建）</td><td>G2：ACE Music adapter</td></tr>
+  <tr><td>lib.rs</td><td><span class="file-ref">crates/music-server/src/lib.rs</span></td><td>G3：注册引擎；:4597 / :4687 已暴露 <code>min_vram_gb</code></td></tr>
+</table>
+
+<h3>附：本轮一手来源清单</h3>
+<table>
+  <tr><th>来源</th><th>核实了什么</th></tr>
+  <tr><td><code>huggingface.co/audio-cpp/ACE-Music-V1-Flash-GGUF</code></td><td>GGUF 包体、显存实测表、mem_saver、歌词覆盖率、"不在预编译包"声明</td></tr>
+  <tr><td><code>huggingface.co/ACE-Music/ACE-Music-V1-Flash</code></td><td>上游模型卡、架构、WildSongBench 成绩、官方"8GB"口径指 Python 路径</td></tr>
+  <tr><td><code>…/ACE-Music-V1-Flash/raw/main/LICENSE</code></td><td><strong>协议全文</strong>：§3 署名、§4 50万美元门槛、§4.3 服务限制、§5.3 训练禁令、AUP、加州法</td></tr>
+  <tr><td><code>raw.githubusercontent.com/0xShug0/audio.cpp/main/docs/models/ace_music.md</code></td><td><strong>family 文档全文</strong>：请求/会话选项、输出格式</td></tr>
+  <tr><td><code>github.com/0xShug0/audio.cpp</code></td><td>v0.9.8 release notes（不含 ACE Music）、166 families 表、YingMusic-Singer-Plus</td></tr>
+  <tr><td><code>raw.githubusercontent.com/timoncool/HOT-Step-CPP/master/docs/user/training/yue2.md</code></td><td><strong>YuE2 训练全文</strong>：Q4_K_M 基座、省显存组合、Optimise、远程 worker、Blind rungs</td></tr>
+  <tr><td><code>github.com/timoncool/HOT-Step-CPP</code></td><td>Credits（YuE2 商用澄清）、量化基座降显存、GPLv3 传染提醒</td></tr>
+  <tr><td><code>github.com/inikolax/remiqora</code></td><td>社区应用：四引擎互斥编排、<strong>中文歌词实测表</strong>、ACE 只认大小调、4096 字符限制</td></tr>
+  <tr><td><code>huggingface.co/models?other=base_model:adapter:m-a-p/YuE2-3B</code></td><td>16 个 adapter，零中文（2026-12-13 复核）</td></tr>
+  <tr><td>donews / 澎湃新闻</td><td>咪咕 MGC Music 发布、AA 总榜前五/企业前四/13-of-17、B2B API</td></tr>
+  <tr><td><strong>本项目源码</strong></td><td><code>community-models.json</code>（15 个权重）、<code>yue_train.rs</code>（11GB/5文件/preset）、<code>music-train-source.json</code>（120a）、<code>audio_cpp_ace_step.rs</code>（adapter 范式）</td></tr>
+</table>
+<p class="src">工具限制：CSDN 返回 521、知乎/百度百科 403，无法抓取；ACE Music 榜单口径纠错文仅有搜索摘要。GitHub / HF / raw.githubusercontent.com 可直接抓取，是本轮最有效的一手来源。</p>
+
+</div>
+</body>
+</html>
