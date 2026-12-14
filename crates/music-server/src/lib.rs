@@ -12026,7 +12026,8 @@ async fn assistant_write_stream(
             "No writing assistant is configured. The manual form does not need one.".into(),
         ));
     }
-    let (system, required) = assistant::instructions(&request);
+    let shape = assistant::answer_shape(config.provider, config.local_base_url.as_deref().unwrap_or(""));
+    let (system, required) = assistant::instructions(&request, shape);
     let system = assistant::with_own_rules(system, request.target, &config.own_rules, config.avoid_words.as_deref());
     let user = assistant::user_message(&request);
     let task = request.target;
@@ -12154,10 +12155,12 @@ async fn assistant_write_stream(
             ),
         };
 
-        // A local llama-server enforces the shape while it samples, so the
+        // A server on this machine enforces the shape while it samples, so the
         // answer cannot come back as prose or as a list where a string belongs.
-        let schema = matches!(config.provider, AssistantProvider::Managed | AssistantProvider::Local)
-            .then(|| assistant::draft_schema(&required));
+        // A hosting service behind the same "local" setting only accepts the
+        // schema: the shape it is given must carry the lyric sheet in arrays -
+        // see `assistant::AnswerShape`.
+        let schema = assistant::schema_for(config.provider, shape, &required);
         // What the model publishes for itself, exactly as the non-streaming
         // path uses it. Passing nothing here meant every streamed request went
         // out with the studio's own temperature on top of models that had
@@ -12349,8 +12352,9 @@ async fn assistant_write_stream(
         match assistant::parse_draft(&whole, &required) {
             Ok(draft) => emit(sender.clone(), serde_json::json!({ "stage": "done", "text": whole, "draft": draft })).await,
             Err(error) => {
-                request_log::unusable("assistant", &model, &error.to_string(), &whole);
-                emit(sender.clone(), serde_json::json!({ "error": error.to_string() })).await;
+                let message = assistant::unreadable_answer(&whole, &error);
+                request_log::unusable("assistant", &model, &message, &whole);
+                emit(sender.clone(), serde_json::json!({ "error": message })).await;
             }
         }
         // The card belongs to whatever runs next unless the user asked for
@@ -12403,16 +12407,19 @@ async fn assistant_sections(
 /// A draft from the assistant, which stays loaded after it: a run of songs
 /// asks it many times and releases it once at the end.
 async fn assistant_draft(state: &AppState, request: &assistant::AssistRequest) -> Result<Value, (StatusCode, Json<ApiError>)> {
-    let (system, required) = assistant::instructions(request);
     let config = state.assistant.read().await.clone();
+    let shape = assistant::answer_shape(config.provider, config.local_base_url.as_deref().unwrap_or(""));
+    let (system, required) = assistant::instructions(request, shape);
     let system = assistant::with_own_rules(system, request.target, &config.own_rules, config.avoid_words.as_deref());
     let user = assistant::user_message(request);
-    let content = assistant_ask(state, &system, &user, Some(assistant::draft_schema(&required)), request.target).await?;
+    let schema = assistant::schema_for(config.provider, shape, &required);
+    let content = assistant_ask(state, &system, &user, schema, request.target).await?;
     let draft = assistant::parse_draft(&content, required).map_err(|error| {
         // The answer, kept: this is the difference between "invalid JSON" and
         // seeing that the model wrote an apology instead of a song.
-        request_log::unusable("assistant", "", &error.to_string(), &content);
-        api_error(StatusCode::BAD_GATEWAY, error.to_string())
+        let message = assistant::unreadable_answer(&content, &error);
+        request_log::unusable("assistant", "", &message, &content);
+        api_error(StatusCode::BAD_GATEWAY, message)
     })?;
     Ok(serde_json::to_value(draft).unwrap_or(Value::Null))
 }
@@ -12520,7 +12527,7 @@ async fn assistant_ask(
                     user,
                     None,
                     None,
-                    schema.filter(|_| matches!(config.provider, AssistantProvider::Managed | AssistantProvider::Local)),
+                    schema,
                 ), target))
                 .timeout(std::time::Duration::from_secs(180))
                 .send()

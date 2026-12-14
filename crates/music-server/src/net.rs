@@ -244,6 +244,13 @@ fn is_local(url: &reqwest::Url) -> bool {
     }
 }
 
+/// The same question asked of a base address the person typed: a server on
+/// this machine (or in this network) samples under a grammar, a hosting service
+/// only accepts the schema. An address that does not parse is not one of ours.
+pub fn is_local_base(base: &str) -> bool {
+    reqwest::Url::parse(base).map(|url| is_local(&url)).unwrap_or(false)
+}
+
 /// The proxy for one request under `settings`, None for straight out.
 fn proxy_for(settings: &ProxySettings, system: &Matcher, url: &reqwest::Url) -> Option<reqwest::Url> {
     if is_local(url) {

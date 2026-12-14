@@ -8,29 +8,33 @@ const appVersion: string = JSON.parse(readFileSync(path.resolve(import.meta.dirn
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
+  // `scripts/run-webui.mjs` sets this when the studio service could not take its
+  // default port, so the page still talks to the service this session started
+  // instead of to whatever else holds 8791.
+  const studio = process.env.YUE_STUDIO_PROXY || 'http://127.0.0.1:8791';
   return {
     server: {
       port: 3791,
       host: '0.0.0.0',
       proxy: {
         '/v1': {
-          target: 'http://127.0.0.1:8791',
+          target: studio,
           changeOrigin: true,
         },
         '/setup': {
-          target: 'http://127.0.0.1:8791',
+          target: studio,
           changeOrigin: true,
         },
         '/engine': {
-          target: 'http://127.0.0.1:8791',
+          target: studio,
           changeOrigin: true,
         },
         '/health': {
-          target: 'http://127.0.0.1:8791',
+          target: studio,
           changeOrigin: true,
         },
         '/mcp': {
-          target: 'http://127.0.0.1:8791',
+          target: studio,
           changeOrigin: true,
         },
         // There is deliberately no proxy for the retired ACE Node service:

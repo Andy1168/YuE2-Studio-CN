@@ -159,17 +159,42 @@ pub struct AssistDraft {
     pub duration_seconds: Option<u32>,
 }
 
+/// How a lyric sheet is asked for. A grammar server keeps a string's line
+/// breaks, so the sheet travels as one string, exactly as upstream asks for it;
+/// a hosted model under `json_schema` writes that string as one run-on line, so
+/// the sheet travels as tagged sections instead (`sectioned_schema`).
+fn sheet_answer(shape: AnswerShape) -> &'static str {
+    match shape {
+        AnswerShape::Structure => {
+            "Answer with ONLY a JSON object with key: sections - one object per section, carrying its English tag on its own and its sung lines, one string per line. Never write the tag inside the text."
+        }
+        _ => "Answer with ONLY a JSON object with key: lyrics.",
+    }
+}
+
+/// The whole song: the same choice as `sheet_answer`, with the rest of the keys.
+fn song_answer(shape: AnswerShape) -> &'static str {
+    match shape {
+        AnswerShape::Structure => {
+            "Answer with ONLY a JSON object with keys: sections (the sheet: one object per section, its English tag on its own and its sung lines, one string per line), style, title, cover_prompt, duration_seconds."
+        }
+        _ => "Answer with ONLY a JSON object with keys: lyrics, style, title, cover_prompt, duration_seconds.",
+    }
+}
+
 /// The system prompt and the JSON keys the answer must carry.
-pub fn instructions(request: &AssistRequest) -> (String, &'static [&'static str]) {
+pub fn instructions(request: &AssistRequest, shape: AnswerShape) -> (String, &'static [&'static str]) {
     let references = references_for(request);
     let notes = craft_notes(request);
+    let sheet = sheet_answer(shape);
+    let song = song_answer(shape);
     match request.target {
         AssistTarget::Lyrics => (
             format!(
                 "You write lyrics for YuE2, a model that turns a style prompt and lyrics into a complete song.\n\
                  Given a lyrics instruction, the current style and a target length, write lyrics coherent with that style.\n\
                  {LYRICS_RULES}{notes}\n\
-                 Answer with ONLY a JSON object with key: lyrics."
+                 {sheet}"
             ),
             &["lyrics"],
         ),
@@ -195,7 +220,7 @@ pub fn instructions(request: &AssistRequest) -> (String, &'static [&'static str]
             format!(
                 "You prepare training data for YuE2, a model that learns songs from their audio and their lyric sheets.\n\
                  {TRANSCRIPT_RULES}\n\
-                 Answer with ONLY a JSON object with key: lyrics."
+                 {sheet}"
             ),
             &["lyrics"],
         ),
@@ -208,7 +233,7 @@ pub fn instructions(request: &AssistRequest) -> (String, &'static [&'static str]
                  1. {LYRICS_RULES}\n\
                  2. {STYLE_CONTRACT}{notes}\n\
                  3-5. {EXTRA}\n\
-                 Answer with ONLY a JSON object with keys: lyrics, style, title, cover_prompt, duration_seconds.\n\
+                 {song}\n\
                  {VALIDATION}{references}"
             ),
             &["lyrics", "style"],
@@ -393,6 +418,24 @@ pub fn user_message(request: &AssistRequest) -> String {
     }
 }
 
+/// What the window says when the answer could not be read.
+///
+/// A provider that refuses inside a 200 writes its reason in prose where the
+/// draft should be - a hosting service's filter answers "The request was
+/// rejected because it was considered high risk". Reporting only "the assistant
+/// returned no JSON object" sends the person looking for a fault in the studio
+/// while the service had already named its own. Whenever the answer carries no
+/// brace at all, it is quoted back; a real draft that merely broke its shape is
+/// not, because quoting a 4 000-character `{` says nothing.
+pub fn unreadable_answer(answer: &str, error: &anyhow::Error) -> String {
+    let said = answer.trim();
+    if said.is_empty() || said.contains('{') {
+        return error.to_string();
+    }
+    let said: String = said.chars().take(240).collect();
+    format!("{error}: the model answered \"{}\"", said.replace(['\r', '\n'], " "))
+}
+
 /// Extracts the answer, tolerating a model that wraps its JSON in prose or a
 /// code fence.
 pub fn parse_draft(content: &str, required: &[&str]) -> Result<AssistDraft> {
@@ -406,16 +449,22 @@ pub fn parse_draft(content: &str, required: &[&str]) -> Result<AssistDraft> {
         format!("the assistant returned invalid JSON. It answered: {sample}")
     })?;
     // A string, or very often an array of lines: both are the same text.
-    let field = |key: &str| -> Option<String> {
-        let text = match value.get(key)? {
+    let as_text = |field: &Value| -> Option<String> {
+        let text = match field {
             Value::String(text) => text.trim().to_owned(),
             Value::Array(items) => items.iter().filter_map(|item| item.as_str()).collect::<Vec<_>>().join("\n").trim().to_owned(),
             _ => return None,
         };
         (!text.is_empty()).then_some(text)
     };
+    let field = |key: &str| value.get(key).and_then(as_text);
+    // The sheet arrives either as tagged sections (`draft_schema`) or, from a
+    // service that ignores the schema, as one string that already holds its
+    // tags and line breaks.
+    let lyrics = field("lyrics").or_else(|| value.get("sections").and_then(lyric_sheet_text));
     for key in required {
-        if field(key).is_none() {
+        let present = if *key == "lyrics" { lyrics.is_some() } else { field(key).is_some() };
+        if !present {
             bail!("the assistant answer is missing '{key}'");
         }
     }
@@ -426,7 +475,7 @@ pub fn parse_draft(content: &str, required: &[&str]) -> Result<AssistDraft> {
         }
     }
     Ok(AssistDraft {
-        lyrics: field("lyrics"),
+        lyrics,
         style: field("style"),
         abc,
         title: field("title"),
@@ -436,6 +485,35 @@ pub fn parse_draft(content: &str, required: &[&str]) -> Result<AssistDraft> {
             .and_then(|value| value.as_u64().or_else(|| value.as_f64().map(|seconds| seconds.round() as u64)).or_else(|| value.as_str().and_then(|text| text.trim().parse().ok())))
             .map(|seconds| seconds.clamp(10, 360) as u32),
     })
+}
+
+/// The lyric sheet read back as text out of the sections the schema asks for:
+/// each section's tag in brackets, its lines under it, a blank line between
+/// sections.
+fn lyric_sheet_text(sections: &Value) -> Option<String> {
+    let blocks: Vec<String> = sections
+        .as_array()?
+        .iter()
+        .filter_map(|section| {
+            let tag = section.get("tag")?.as_str()?.trim().trim_matches(|mark| mark == '[' || mark == ']').trim();
+            if tag.is_empty() {
+                return None;
+            }
+            let lines: Vec<&str> = section
+                .get("lines")?
+                .as_array()?
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::trim)
+                .filter(|line| !line.is_empty())
+                .collect();
+            if lines.is_empty() {
+                return None;
+            }
+            Some(format!("[{tag}]\n{}", lines.join("\n")))
+        })
+        .collect();
+    (!blocks.is_empty()).then(|| blocks.join("\n\n"))
 }
 
 /// The answer's shape as a schema the server can enforce: llama-server turns it
@@ -458,6 +536,107 @@ pub fn draft_schema(required: &[&str]) -> Value {
         "required": required,
         "additionalProperties": false,
     })
+}
+
+/// Whether the answer is shaped by a grammar the server samples under, or by a
+/// structure a hosting service merely accepts. A lyric sheet is where the two
+/// differ: a grammar keeps the line breaks inside a string, a hosted model
+/// under `json_schema` collapses them into one run-on line (measured: one
+/// paragraph, tags and lines melted together). The same hosted request without
+/// any schema keeps the sheet whole but spends 87 s and 5258 characters of
+/// reasoning before writing the first one, so the answer is a structure whose
+/// shape carries the lines instead of a string that carries them.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum AnswerShape {
+    /// The studio's own llama.cpp, LM Studio, Ollama: a grammar.
+    Grammar,
+    /// An OpenAI-compatible service someone typed into the `local` slot.
+    Structure,
+    /// OpenRouter and the agent CLIs: their answers are parsed, not shaped.
+    None,
+}
+
+/// Which of the two this request gets. `local` names a slot, not a place: the
+/// presets the studio offers fill it with a hosted service, and only an address
+/// on this machine (or this network) samples under a grammar.
+pub fn answer_shape(provider: crate::AssistantProvider, base: &str) -> AnswerShape {
+    match provider {
+        crate::AssistantProvider::Managed => AnswerShape::Grammar,
+        crate::AssistantProvider::Local if base.trim().is_empty() || crate::net::is_local_base(base) => AnswerShape::Grammar,
+        crate::AssistantProvider::Local => AnswerShape::Structure,
+        _ => AnswerShape::None,
+    }
+}
+
+/// A lyric sheet as lines in arrays rather than as one string with line breaks:
+/// one object per section, its tag in its own field, one string per sung line.
+fn lyric_sheet_shape() -> Value {
+    serde_json::json!({
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 14,
+        "items": {
+            "type": "object",
+            "properties": {
+                "tag": { "type": "string", "minLength": 2, "maxLength": 40 },
+                "lines": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "items": { "type": "string", "minLength": 1, "maxLength": 120 },
+                },
+            },
+            "required": ["tag", "lines"],
+            "additionalProperties": false,
+        },
+    })
+}
+
+/// The same answer as a structure a hosted service can write under: the lyric
+/// sheet travels as `sections`, and `parse_draft` reads it back as text. Only
+/// the fields `draft_schema` could not carry as strings change; every other
+/// field keeps its ceiling and its name.
+pub fn sectioned_schema(required: &[&str]) -> Value {
+    // the sheet layout asks for boundaries, and that schema is arrays already
+    if required == ["sections"] {
+        return sheet_sections_schema();
+    }
+    let long = serde_json::json!({ "type": "string", "minLength": 20 });
+    let short = |ceiling: u32| serde_json::json!({ "type": "string", "minLength": 3, "maxLength": ceiling });
+    let mut properties = serde_json::json!({
+        "style": short(500),
+        "abc": long,
+        "title": short(80),
+        "cover_prompt": short(300),
+        "duration_seconds": { "type": "number" },
+    });
+    let mut keys: Vec<&str> = Vec::new();
+    for key in required {
+        if *key == "lyrics" {
+            properties["sections"] = lyric_sheet_shape();
+            keys.push("sections");
+        } else {
+            keys.push(key);
+        }
+    }
+    serde_json::json!({
+        "type": "object",
+        "properties": properties,
+        "required": keys,
+        "additionalProperties": false,
+    })
+}
+
+/// The schema a request carries: upstream's own `draft_schema` for a server
+/// that samples under a grammar and for an agent that is told the keys, the
+/// sectioned shape where a hosting service cannot carry a sheet as a string,
+/// and none for OpenRouter, which never takes our schema.
+pub fn schema_for(provider: crate::AssistantProvider, shape: AnswerShape, required: &[&str]) -> Option<Value> {
+    match (provider, shape) {
+        (_, AnswerShape::Structure) => Some(sectioned_schema(required)),
+        (crate::AssistantProvider::OpenRouter, _) => None,
+        _ => Some(draft_schema(required)),
+    }
 }
 
 /// Sampling fitted to the task: laying out a transcript is copying, not
@@ -905,6 +1084,99 @@ mod tests {
     }
 
     #[test]
+    fn a_grammar_server_keeps_the_sheet_as_upstream_asks_for_it() {
+        use crate::AssistantProvider;
+        // the studio's own llama.cpp: a grammar, so a string keeps its breaks
+        assert_eq!(answer_shape(AssistantProvider::Managed, "http://127.0.0.1:8123/v1"), AnswerShape::Grammar);
+        for base in ["http://127.0.0.1:8080/v1", "http://192.168.1.20:1234/v1", ""] {
+            assert_eq!(answer_shape(AssistantProvider::Local, base), AnswerShape::Grammar, "{base} samples under a grammar");
+        }
+        // the schema upstream ships, untouched: the sheet is one string
+        let schema = draft_schema(&["lyrics"]);
+        assert_eq!(schema["required"], serde_json::json!(["lyrics"]));
+        assert_eq!(schema["properties"]["lyrics"]["type"], "string");
+        assert_eq!(schema["properties"]["title"]["maxLength"], 80);
+        assert_eq!(schema["additionalProperties"], serde_json::json!(false));
+    }
+
+    #[test]
+    fn a_hosted_service_gets_the_sheet_as_sections() {
+        use crate::AssistantProvider;
+        for base in ["https://api.xiaomimimo.com/v1", "https://api.deepseek.com/v1"] {
+            assert_eq!(answer_shape(AssistantProvider::Local, base), AnswerShape::Structure, "{base} only accepts the schema");
+        }
+        assert_eq!(answer_shape(AssistantProvider::OpenRouter, "https://openrouter.ai/api/v1"), AnswerShape::None, "OpenRouter never takes our schema");
+        let schema = sectioned_schema(&["lyrics"]);
+        assert_eq!(schema["required"], serde_json::json!(["sections"]), "the sheet travels as sections");
+        assert!(schema["properties"].get("lyrics").is_none(), "no string can carry a line break on a hosted model");
+        let section = &schema["properties"]["sections"]["items"];
+        assert_eq!(section["required"], serde_json::json!(["tag", "lines"]));
+        assert_eq!(section["properties"]["lines"]["items"]["type"], "string", "one sung line is one string");
+        assert_eq!(schema["properties"]["title"]["maxLength"], 80, "every other field keeps its ceiling");
+        // a sheet that already has its lines keeps its own schema, which is
+        // arrays already
+        assert_eq!(sectioned_schema(&["sections"]), sheet_sections_schema());
+        // and the schema a request carries is upstream's everywhere but there
+        assert_eq!(schema_for(AssistantProvider::Managed, AnswerShape::Grammar, &["lyrics"]), Some(draft_schema(&["lyrics"])));
+        assert_eq!(schema_for(AssistantProvider::Local, AnswerShape::Structure, &["lyrics"]), Some(sectioned_schema(&["lyrics"])));
+        assert_eq!(schema_for(AssistantProvider::Agent, AnswerShape::None, &["lyrics"]), Some(draft_schema(&["lyrics"])), "an agent is told the keys it fills");
+        assert_eq!(schema_for(AssistantProvider::OpenRouter, AnswerShape::None, &["lyrics"]), None, "OpenRouter never takes our schema");
+    }
+
+    #[test]
+    fn sectioned_lyrics_read_back_as_the_sheet_yue2_sings() {
+        let answer = r#"{"sections": [{"tag": "Verse 1", "lines": ["暮色落进青石巷", "灯影摇晃旧时光"]}, {"tag": "[Chorus]", "lines": ["月照千山白", " 心随云去来 "]}]}"#;
+        let draft = parse_draft(answer, &["lyrics"]).expect("a sectioned sheet is a sheet");
+        assert_eq!(draft.lyrics.unwrap(), "[Verse 1]\n暮色落进青石巷\n灯影摇晃旧时光\n\n[Chorus]\n月照千山白\n心随云去来");
+        // a service that ignores the schema sends the string upstream expects
+        let one_string = parse_draft(r#"{"lyrics": "[Verse 1]\nline one\nline two"}"#, &["lyrics"]).expect("a string is a sheet");
+        assert_eq!(one_string.lyrics.unwrap(), "[Verse 1]\nline one\nline two");
+        // a sheet with no section in it is not an answer
+        assert!(parse_draft(r#"{"sections": [{"tag": "Verse 1", "lines": []}]}"#, &["lyrics"]).is_err());
+    }
+
+    #[test]
+    fn a_whole_song_answer_carries_its_style_beside_its_sections() {
+        let schema = sectioned_schema(&["lyrics", "style"]);
+        assert_eq!(schema["required"], serde_json::json!(["sections", "style"]), "the sheet and its style, never a lyrics string");
+        let answer = r#"{"sections": [{"tag": "Verse 1", "lines": ["a"]}, {"tag": "Chorus", "lines": ["b"]}], "style": "Mandarin, guofeng", "title": "归人", "duration_seconds": 120}"#;
+        let draft = parse_draft(answer, &["lyrics", "style"]).expect("both halves of the song are there");
+        assert_eq!(draft.lyrics.unwrap(), "[Verse 1]\na\n\n[Chorus]\nb");
+        assert_eq!(draft.style.unwrap(), "Mandarin, guofeng");
+        assert_eq!(draft.duration_seconds, Some(120));
+        // the grammar path asks for the same song under upstream's keys
+        assert_eq!(draft_schema(&["lyrics", "style"])["required"], serde_json::json!(["lyrics", "style"]));
+    }
+
+    #[test]
+    fn a_sectioned_request_says_the_tags_are_fields() {
+        let request: AssistRequest = serde_json::from_str(r#"{"target": "lyrics"}"#).expect("a lyrics request needs nothing else");
+        let (structured, required) = instructions(&request, AnswerShape::Structure);
+        assert_eq!(required, ["lyrics"], "the drafted sheet is still lyrics, whatever the shape");
+        assert!(structured.contains("with key: sections"), "the model is told which key to fill: {structured}");
+        assert!(structured.contains("Never write the tag inside the text"), "the tag is a field, not a line of its own");
+        // and a grammar server is asked for upstream's string, word for word
+        let (plain, _) = instructions(&request, AnswerShape::Grammar);
+        assert!(plain.contains("Answer with ONLY a JSON object with key: lyrics."), "the grammar path is upstream's");
+        assert!(!plain.contains("with key: sections"), "a grammar server is never told to fill sections");
+    }
+
+    #[test]
+    fn a_refusal_is_quoted_and_a_broken_draft_is_not() {
+        let error = anyhow!("the assistant returned no JSON object");
+        let refused = unreadable_answer("The request was rejected because it was considered high risk", &error);
+        assert!(refused.contains("considered high risk"), "the service's own reason reaches the window: {refused}");
+        assert!(refused.starts_with("the assistant returned no JSON object"), "{refused}");
+        // a draft that arrives with a brace but breaks its shape is not quoted
+        let broken = unreadable_answer("{\"lyrics\": ", &error);
+        assert_eq!(broken, "the assistant returned no JSON object");
+        assert_eq!(unreadable_answer("   ", &error), "the assistant returned no JSON object");
+        // one line, however long the refusal was
+        let long = unreadable_answer(&"很抱歉，".repeat(200), &error);
+        assert!(!long.contains('\n'));
+    }
+
+    #[test]
     fn every_target_names_a_length_limit() {
         // Ollama generates without end when a request names none.
         for target in [AssistTarget::All, AssistTarget::Lyrics, AssistTarget::Style, AssistTarget::Score, AssistTarget::Transcript, AssistTarget::Sheet] {
@@ -950,15 +1222,15 @@ mod tests {
 
     #[test]
     fn every_target_declares_the_fields_it_writes() {
-        assert_eq!(instructions(&request(AssistTarget::Lyrics)).1, &["lyrics"]);
-        assert_eq!(instructions(&request(AssistTarget::Style)).1, &["style"]);
-        assert_eq!(instructions(&request(AssistTarget::Score)).1, &["abc"]);
-        assert_eq!(instructions(&request(AssistTarget::All)).1, &["lyrics", "style"]);
+        assert_eq!(instructions(&request(AssistTarget::Lyrics), AnswerShape::Grammar).1, &["lyrics"]);
+        assert_eq!(instructions(&request(AssistTarget::Style), AnswerShape::Grammar).1, &["style"]);
+        assert_eq!(instructions(&request(AssistTarget::Score), AnswerShape::Grammar).1, &["abc"]);
+        assert_eq!(instructions(&request(AssistTarget::All), AnswerShape::Grammar).1, &["lyrics", "style"]);
     }
 
     #[test]
     fn the_style_contract_reaches_the_request_that_goes_out() {
-        let (system, _) = instructions(&request(AssistTarget::All));
+        let (system, _) = instructions(&request(AssistTarget::All), AnswerShape::Grammar);
         assert!(system.contains("verbatim"));
         assert!(system.contains("[Verse 1]"));
         assert!(system.contains("style prompt YuE2 reads"));
@@ -969,7 +1241,7 @@ mod tests {
         let mut metal = request(AssistTarget::All);
         metal.description = "heavy metal song with screamed vocals".into();
         metal.style = String::new();
-        let (system, _) = instructions(&metal);
+        let (system, _) = instructions(&metal, AnswerShape::Grammar);
         assert!(system.contains("Reference requests from the official YuE2 demo"));
         assert!(system.len() < 20_000, "the prompt grew to {} characters", system.len());
     }
@@ -979,7 +1251,7 @@ mod tests {
         let message = user_message(&request(AssistTarget::Score));
         assert!(message.contains("Current score:"));
         assert!(message.contains("K:C"));
-        let (system, _) = instructions(&request(AssistTarget::Score));
+        let (system, _) = instructions(&request(AssistTarget::Score), AnswerShape::Grammar);
         assert!(system.contains("keep every other bar of both voices note for note"));
         assert!(system.contains("Native chord qualities only"));
     }
@@ -1021,7 +1293,7 @@ mod tests {
     fn the_lyrics_follow_the_language_of_the_request() {
         let mut russian = request(AssistTarget::All);
         russian.description = "панк-рок про ёжика в бункере".into();
-        let (system, _) = instructions(&russian);
+        let (system, _) = instructions(&russian, AnswerShape::Grammar);
         assert!(system.contains("language the user wrote their request in"));
         assert!(system.contains("write ё as ё"));
         assert!(!system.contains("combining acute"), "YuE2 has no pronunciation channel");
@@ -1030,7 +1302,7 @@ mod tests {
     #[test]
     fn the_users_rules_for_the_task_and_the_words_to_avoid_come_last() {
         let rules = OwnRules { song: Some("Write about the sea.".into()), style: None, lyrics: Some("  First person, past tense.  ".into()) };
-        let (system, _) = instructions(&request(AssistTarget::Lyrics));
+        let (system, _) = instructions(&request(AssistTarget::Lyrics), AnswerShape::Grammar);
         let prompt = with_own_rules(system.clone(), AssistTarget::Lyrics, &rules, Some("neon\ncity lights, echo"));
         assert!(prompt.starts_with(&system));
         assert!(prompt.contains("THE USER'S OWN RULES") && prompt.contains("First person, past tense.") && !prompt.contains("Write about the sea."));
@@ -1050,46 +1322,46 @@ mod tests {
         // a Chinese studio's autogen falls back to Chinese, not Russian (#198)
         let mut chinese = request(AssistTarget::All);
         chinese.locale = "zh".into();
-        let (system, _) = instructions(&chinese);
+        let (system, _) = instructions(&chinese, AnswerShape::Grammar);
         assert!(system.contains("Mandarin Chinese"));
         assert!(system.contains("does not make clear which language"));
 
         // the lyrics-only wand gets the same fallback
         let lyrics_only = AssistRequest { target: AssistTarget::Lyrics, ..chinese.clone() };
-        assert!(instructions(&lyrics_only).0.contains("Mandarin Chinese"));
+        assert!(instructions(&lyrics_only, AnswerShape::Grammar).0.contains("Mandarin Chinese"));
 
         // no locale, no fallback note
-        assert!(!instructions(&request(AssistTarget::All)).0.contains("does not make clear which language"));
+        assert!(!instructions(&request(AssistTarget::All), AnswerShape::Grammar).0.contains("does not make clear which language"));
 
         // the style and score targets write no fresh lyrics, so no fallback
         let style = AssistRequest { target: AssistTarget::Style, ..chinese.clone() };
-        assert!(!instructions(&style).0.contains("does not make clear which language"));
+        assert!(!instructions(&style, AnswerShape::Grammar).0.contains("does not make clear which language"));
         let score = AssistRequest { target: AssistTarget::Score, ..chinese };
-        assert!(!instructions(&score).0.contains("does not make clear which language"));
+        assert!(!instructions(&score, AnswerShape::Grammar).0.contains("does not make clear which language"));
     }
 
     #[test]
     fn a_chinese_locale_names_mandarin_and_the_chinese_instruments() {
         let mut chinese = request(AssistTarget::All);
         chinese.locale = "zh-CN".into();
-        let system = instructions(&chinese).0;
+        let system = instructions(&chinese, AnswerShape::Grammar).0;
         assert!(system.contains("opens with \"Mandarin\""));
         assert!(system.contains("guzheng"));
         // the style-only wand keeps the Mandarin tag too
         let style = AssistRequest { target: AssistTarget::Style, ..chinese.clone() };
-        assert!(instructions(&style).0.contains("opens with \"Mandarin\""));
+        assert!(instructions(&style, AnswerShape::Grammar).0.contains("opens with \"Mandarin\""));
         // a score edit writes no words, so no note
         let score = AssistRequest { target: AssistTarget::Score, ..chinese };
-        assert!(!instructions(&score).0.contains("guzheng"));
+        assert!(!instructions(&score, AnswerShape::Grammar).0.contains("guzheng"));
         // an English studio is unaffected
-        assert!(!instructions(&request(AssistTarget::All)).0.contains("guzheng"));
+        assert!(!instructions(&request(AssistTarget::All), AnswerShape::Grammar).0.contains("guzheng"));
     }
 
     #[test]
     fn a_chinese_locale_names_the_mode_the_techniques_and_the_rhyme_classes() {
         let mut chinese = request(AssistTarget::All);
         chinese.locale = "zh".into();
-        let system = instructions(&chinese).0;
+        let system = instructions(&chinese, AnswerShape::Grammar).0;
         assert!(system.contains("pentatonic"));
         assert!(system.contains("opera-style vocal delivery"));
         assert!(system.contains("pipa tremolo"));
@@ -1098,12 +1370,12 @@ mod tests {
 
         // a style-only rewrite gets the style half and no lyric rules: it writes no words
         let style = AssistRequest { target: AssistTarget::Style, ..chinese.clone() };
-        let style_system = instructions(&style).0;
+        let style_system = instructions(&style, AnswerShape::Grammar).0;
         assert!(style_system.contains("pentatonic"));
         assert!(!style_system.contains("一七辙"));
 
         // an English studio is told none of it
-        let english = instructions(&request(AssistTarget::All)).0;
+        let english = instructions(&request(AssistTarget::All), AnswerShape::Grammar).0;
         assert!(!english.contains("一七辙"));
         assert!(!english.contains("opera-style vocal delivery"));
     }
@@ -1115,11 +1387,11 @@ mod tests {
 
         let mut cantonese = request(AssistTarget::All);
         cantonese.locale = "yue".into();
-        let system = instructions(&cantonese).0;
+        let system = instructions(&cantonese, AnswerShape::Grammar).0;
         assert!(system.contains("Cantonese"));
         assert!(system.contains("Traditional Chinese characters"));
         assert!(!system.contains("opens with \"Mandarin\""), "Cantonese is not Mandarin");
-        assert!(!instructions(&request(AssistTarget::All)).0.contains("Traditional Chinese characters"));
+        assert!(!instructions(&request(AssistTarget::All), AnswerShape::Grammar).0.contains("Traditional Chinese characters"));
     }
 
     #[test]
@@ -1127,10 +1399,10 @@ mod tests {
         let mut solo = request(AssistTarget::All);
         solo.style = String::new();
         solo.lyrics = String::new();
-        assert!(!instructions(&solo).0.contains("Two voices:"));
+        assert!(!instructions(&solo, AnswerShape::Grammar).0.contains("Two voices:"));
         let mut duet = solo.clone();
         duet.description = "дуэт мужского и женского голоса, поп-баллада".into();
-        let duet_system = instructions(&duet).0;
+        let duet_system = instructions(&duet, AnswerShape::Grammar).0;
         assert!(duet_system.contains("Two voices:"));
         assert!(!duet_system.contains("[Male Vocals]"), "YuE2 has no singer tags");
     }
