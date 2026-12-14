@@ -14,11 +14,12 @@
 //
 // Environment:
 //   YUE_STUDIO_PORT   studio service port (default: 8791, else the next free one)
-//   YUE_STUDIO_DATA_ROOT  data folder (default: %LOCALAPPDATA%\YuE2 Studio)
+//   YUE_STUDIO_DATA_ROOT  data folder (default: the installed app's data folder,
+//                         else %LOCALAPPDATA%\YuE2 Studio)
 //   YUE_ENGINE_BIN    yue-server executable (default: the installed one, if any)
 //   WEBUI_PORT        vite port (default: 3791)
 
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -62,6 +63,18 @@ function installedEngine() {
   const local = process.env.LOCALAPPDATA || process.env.APPDATA;
   if (!local) return null;
   const candidate = path.join(local, 'YuE2 Studio', 'resources', 'yue2-cpp', 'yue-server.exe');
+  return existsSync(candidate) ? candidate : null;
+}
+
+// The desktop shell keeps its data beside the installed executable, so an install
+// holds its weights and library in `%LOCALAPPDATA%\YuE2 Studio\data`. A bare
+// service defaults to the parent folder instead, which hides every downloaded
+// model and the whole library from the Web UI. Point at the folder the installed
+// app actually uses whenever it is there.
+function installedDataRoot() {
+  const local = process.env.LOCALAPPDATA || process.env.APPDATA;
+  if (!local) return null;
+  const candidate = path.join(local, 'YuE2 Studio', 'data');
   return existsSync(candidate) ? candidate : null;
 }
 
@@ -171,7 +184,12 @@ if (reuse) {
   const engine = process.env.YUE_ENGINE_BIN || installedEngine();
   const env = { ...process.env, YUE_STUDIO_PORT: String(studioPort) };
   if (engine) env.YUE_ENGINE_BIN = engine;
+  if (!env.YUE_STUDIO_DATA_ROOT) {
+    const dataRoot = installedDataRoot();
+    if (dataRoot) env.YUE_STUDIO_DATA_ROOT = dataRoot;
+  }
   say(`  ${path.relative(root, binary)} on ${studioPort}${engine ? `, engine ${engine}` : ', engine decided by the service'}`);
+  if (env.YUE_STUDIO_DATA_ROOT) say(`  data ${env.YUE_STUDIO_DATA_ROOT}`);
   start(binary, [], { cwd: root, env }, 'service');
   if (!(await waitFor('the service', `${serviceUrl}/health`, 60))) process.exit(1);
 }
@@ -187,6 +205,10 @@ if (alreadyServing) {
     process.exit(1);
   }
   const env = { ...process.env, YUE_STUDIO_PROXY: serviceUrl };
+  // The page imports app/data/changelog.json, which is generated and never
+  // committed: `npm run dev` builds it through the predev hook, a direct vite
+  // call does not, and the missing import then fails the whole page.
+  execFileSync(process.execPath, [path.join(root, 'scripts', 'changelog.mjs')], { cwd: root, stdio: 'inherit' });
   start(process.execPath, [viteBin, '--port', String(WEBUI_PORT), '--strictPort'], { cwd: appDir, env }, 'vite');
   if (!(await waitFor('the dev server', webuiUrl, 90))) process.exit(1);
 }
