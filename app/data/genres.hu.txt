@@ -33,6 +33,7 @@ bubblegum bass	Bubblegum bass
 bubblegum dance	Bubblegum dance
 cabaret	Kabaré
 cajun	Cajun
+cantopop	kantoni pop
 cape verdean	Zöld-foki zene
 caribbean	Karibi zene
 carnatic	Karnatikus (dél-indiai klasszikus)
@@ -40,6 +41,15 @@ celtic	Kelta zene
 chanson	Sanzon
 chillstep	Chillstep
 chillsynth	Chillsynth
+chinese ballad	kínai ballada
+chinese epic rock	kínai epikus rock
+chinese folk	kínai népzene
+chinese jazz	kínai dzsessz
+chinese opera	kínai opera
+chinese pop	kínai pop
+chinese r&b	kínai R&B
+chinese rock	kínai rock
+chinese traditional	kínai hagyományos zene
 classical	Klasszikus zene
 cloud rap	Cloud rap
 coptic	Kopt zene
@@ -60,6 +70,7 @@ goa trance	Goa trance
 grime	Grime
 griot	Griot (nyugat-afrikai énekmondó)
 grunge	Grunge
+guofeng	guofeng
 hip hop	Hip-hop
 house	House
 hyphy	Hyphy (Bay Area rap)
@@ -75,6 +86,7 @@ mariachi	Mariachi
 math rock	Math rock
 merengue	Merengue
 motown	Motown
+national trend	chaoliu (nemzeti trend)
 new jack swing	New jack swing
 new wave	New wave
 p-funk	P-funk

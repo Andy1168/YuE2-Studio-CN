@@ -94,3 +94,33 @@ it('replays settings changes after a failed manual catalog refresh', async () =>
   expect(options).toContain('New model');
   expect(options).not.toContain('Old model');
 });
+
+it('fills the address of the service the person picks, and asks it for models only once its key is stored', async () => {
+  vi.useFakeTimers();
+  const asked: string[] = [];
+  const fetchSettings = vi.fn(async (url: string, init?: RequestInit) => {
+    asked.push(url);
+    if (init?.method === 'PUT') return Response.json({});
+    return Response.json({ local_base_url: null, local_model: null, local_api_key_set: false });
+  });
+  vi.stubGlobal('fetch', fetchSettings);
+  await mount('local');
+  await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+
+  const provider = host.querySelector<HTMLInputElement>('input[aria-label="assistantProvider"]')!;
+  await act(async () => provider.click());
+  const deepseek = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(option => option.textContent === 'DeepSeek')!;
+  await act(async () => deepseek.click());
+
+  const base = host.querySelector<HTMLInputElement>('input[placeholder="http://127.0.0.1:1234/v1"]')!;
+  expect(base.value).toBe('https://api.deepseek.com/v1');
+  await act(async () => { await vi.advanceTimersByTimeAsync(1200); });
+
+  const writes = fetchSettings.mock.calls.filter(([, init]) => init?.method === 'PUT');
+  expect(writes).toHaveLength(1);
+  expect(JSON.parse(writes[0][1]!.body as string)).toEqual({
+    provider: 'local', local_base_url: 'https://api.deepseek.com/v1', local_model: null,
+  });
+  // a hosted service answers 401 until it has a key, so nothing was asked of it yet
+  expect(asked.some(url => url.startsWith('/v1/assistant/local-models?'))).toBe(false);
+});

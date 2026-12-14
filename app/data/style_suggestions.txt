@@ -49,8 +49,7 @@ catchy chant hook
 cathedral choir swells
 celebratory
 cello
-chinese epic rock
-chinese pop
+chinese percussion
 chinese traditional folk
 chopped vocal hooks
 cinematic
@@ -86,6 +85,7 @@ decelerating
 deep sub-bass
 disco
 distorted guitars
+dizi flutter tongue
 DJ
 double-kick drums
 dramatic
@@ -106,6 +106,7 @@ electro swing
 electronic
 electronic drums
 electronic textures
+elegant restraint
 emotion
 emotional
 emotional and expressive
@@ -115,6 +116,7 @@ energetic
 energetic and joyful
 english
 epic
+erhu vibrato slides
 escalating tension
 ethereal
 eurobeat
@@ -155,6 +157,7 @@ groovy soulful jazz-funk
 growling
 guitar
 guitar solo
+guzheng glissando
 halftime bridge switch
 hammond organ
 happy
@@ -201,6 +204,7 @@ less drum
 light pop
 live vocal style
 lively fiddle
+luo gong
 lush orchestral strings
 lush riffs
 lyrical memorable melody
@@ -239,6 +243,7 @@ new age
 new orleans brass-funk
 nostalgic
 obsessive
+opera-style vocal delivery
 orchestra jazz
 overdriven guitar
 overdriven organ
@@ -247,10 +252,12 @@ palm-muted guitar riff
 palm-muted riffs
 palmas
 peaceful
+pentatonic melodic character
 percussion
 piano
 piano stabs
 pipa
+pipa tremolo
 pizzicato strings
 playful
 playful mandarin duet
@@ -332,6 +339,7 @@ studio quality
 sub-bass
 subtle chorus width
 sung-rap verses in punjabi
+suona-driven chorus
 super eurobeat
 surprise
 sweet vibe

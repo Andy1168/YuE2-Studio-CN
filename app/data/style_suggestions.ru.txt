@@ -49,8 +49,7 @@ catchy chant hook	цепляющий припев-кричалка
 cathedral choir swells	нарастания соборного хора
 celebratory	празднично
 cello	виолончель
-chinese epic rock	китайский эпический рок
-chinese pop	китайский поп
+chinese percussion	китайская перкуссия
 chinese traditional folk	китайская народная музыка
 chopped vocal hooks	нарезанные вокальные хуки
 cinematic	кинематографично
@@ -86,6 +85,7 @@ decelerating	с замедлением
 deep sub-bass	глубокий саб-бас
 disco	диско
 distorted guitars	перегруженные гитары
+dizi flutter tongue	флаттер-язык на дицзы
 DJ	диджей
 double-kick drums	двойная бочка
 dramatic	драматично
@@ -106,6 +106,7 @@ electro swing	электросвинг
 electronic	электроника
 electronic drums	электронные барабаны
 electronic textures	электронные фактуры
+elegant restraint	сдержанная элегантность
 emotion	эмоция
 emotional	эмоционально
 emotional and expressive	эмоционально и выразительно
@@ -115,6 +116,7 @@ energetic	энергично
 energetic and joyful	энергично и радостно
 english	английский язык
 epic	эпично
+erhu vibrato slides	вибрато и глиссандо эрху
 escalating tension	нарастающее напряжение
 ethereal	воздушно, неземно
 eurobeat	евробит
@@ -155,6 +157,7 @@ groovy soulful jazz-funk	грувовый душевный джаз-фанк
 growling	гроулинг
 guitar	гитара
 guitar solo	гитарное соло
+guzheng glissando	глиссандо гучжэна
 halftime bridge switch	переход бриджа в половинный размер
 hammond organ	орган Хаммонд
 happy	радостно
@@ -201,6 +204,7 @@ less drum	меньше барабанов
 light pop	лёгкий поп
 live vocal style	живой вокал
 lively fiddle	живая народная скрипка
+luo gong	гонг ло
 lush orchestral strings	пышные оркестровые струнные
 lush riffs	пышные риффы
 lyrical memorable melody	лиричная запоминающаяся мелодия
@@ -239,6 +243,7 @@ new age	нью-эйдж
 new orleans brass-funk	новоорлеанский брасс-фанк
 nostalgic	ностальгично
 obsessive	навязчиво
+opera-style vocal delivery	вокал в оперном стиле
 orchestra jazz	оркестровый джаз
 overdriven guitar	гитара с овердрайвом
 overdriven organ	орган с овердрайвом
@@ -247,10 +252,12 @@ palm-muted guitar riff	глушёный гитарный рифф
 palm-muted riffs	глушёные риффы
 palmas	пальмас (хлопки фламенко)
 peaceful	умиротворённо
+pentatonic melodic character	пентатоническая мелодия
 percussion	перкуссия
 piano	фортепиано
 piano stabs	короткие аккорды фортепиано
 pipa	пипа
+pipa tremolo	тремоло пипы
 pizzicato strings	струнные пиццикато
 playful	игриво
 playful mandarin duet	игривый дуэт на путунхуа
@@ -332,6 +339,7 @@ studio quality	студийное качество
 sub-bass	саб-бас
 subtle chorus width	лёгкая ширина хоруса
 sung-rap verses in punjabi	напевный рэп на панджаби в куплетах
+suona-driven chorus	припев с солирующей суоной
 super eurobeat	супер евробит
 surprise	сюрприз
 sweet vibe	сладкое настроение

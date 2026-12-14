@@ -33,6 +33,7 @@ bubblegum bass
 bubblegum dance
 cabaret
 cajun
+cantopop
 cape verdean
 caribbean
 carnatic
@@ -40,6 +41,15 @@ celtic
 chanson
 chillstep
 chillsynth
+chinese ballad
+chinese epic rock
+chinese folk
+chinese jazz
+chinese opera
+chinese pop
+chinese r&b
+chinese rock
+chinese traditional
 classical
 cloud rap
 coptic
@@ -60,6 +70,7 @@ goa trance
 grime
 griot
 grunge
+guofeng
 hip hop
 house
 hyphy
@@ -75,6 +86,7 @@ mariachi
 math rock
 merengue
 motown
+national trend
 new jack swing
 new wave
 p-funk

@@ -31,6 +31,29 @@ describe('style suggestions', () => {
     }
   });
 
+  it('reach the Chinese genres from the genre list itself, glossed in Chinese', () => {
+    // The genre list is what the model is positioned by, so a Chinese genre has
+    // to be a genre and not only a loose phrase: the phrases cannot name a genre.
+    const chinese = [
+      'cantopop', 'chinese ballad', 'chinese epic rock', 'chinese folk', 'chinese jazz', 'chinese opera',
+      'chinese pop', 'chinese r&b', 'chinese rock', 'chinese traditional', 'guofeng', 'national trend',
+    ];
+    for (const genre of chinese) {
+      expect(MAIN_STYLES, genre).toContain(genre);
+      expect(genreGloss(genre, 'zh'), genre).toBeTruthy();
+      expect(STYLE_SUGGESTIONS, genre).not.toContain(genre);
+    }
+    expect(genreGloss('guofeng', 'zh')).toBe('国风');
+    expect(genreGloss('cantopop', 'zh')).toBe('粤语流行');
+    expect(genreGloss('chinese opera', 'zh')).toBe('中国戏曲');
+    // the techniques the Chinese rule asks for are one pick away in the phrase list
+    for (const phrase of ['guzheng glissando', 'pipa tremolo', 'erhu vibrato slides', 'dizi flutter tongue',
+      'chinese percussion', 'opera-style vocal delivery', 'pentatonic melodic character', 'suona-driven chorus']) {
+      expect(STYLE_SUGGESTIONS, phrase).toContain(phrase);
+      expect(STYLE_GLOSSES.zh?.get(phrase), phrase).toBeTruthy();
+    }
+  });
+
   it('show the gloss beside the English the model reads, the genres first', () => {
     expect(genreGloss('dubstep', 'zh')).toBe('回响贝斯');
     expect(genreGloss('dubstep', 'en')).toBeUndefined();

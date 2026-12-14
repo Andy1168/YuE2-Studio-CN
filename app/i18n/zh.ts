@@ -62,7 +62,7 @@ export const zh = {
     bf16Source: '源文件（文件或文件夹）',
     bf16Output: '输出目录',
     bf16OutputHint: '将自动创建带 -bf16 后缀的子文件夹。使用 ./ACE-Step-1.5/checkpoints 使其可作为模型使用。',
-    bf16SelectModel: '选择模型...',
+    bf16SelectModel: '选择模型……',
     bf16NoModels: '未找到可转换的模型。所有模型已经是 BF16。',
     bf16Analyze: '分析',
     optional: '可选',
@@ -70,7 +70,7 @@ export const zh = {
     bf16Stop: '停止',
     bf16Progress: '转换进度',
     bf16Done: '转换完成！',
-    bf16Running: '转换中...',
+    bf16Running: '转换中……',
     mergeTitle: '模型合并',
     mergeDescription: '使用加权插值合并两个 ACE-Step 模型。公式：output = (1 - alpha) × Model A + alpha × Model B。需要同时加载两个模型的内存。',
     mergeModelA: '模型 A',
@@ -81,7 +81,7 @@ export const zh = {
     mergeStop: '停止',
     mergeProgress: '合并进度',
     mergeDone: '合并完成！',
-    mergeRunning: '合并中...',
+    mergeRunning: '合并中……',
     mergeMethod: '合并方法',
     mergeMethodWeightedSum: '加权求和',
     mergeMethodAddDiff: '添加差异',
@@ -92,7 +92,7 @@ export const zh = {
     bakeDescription: '将 LoRA 适配器合并到基础模型中，创建永久包含 LoRA 效果的独立模型。推理时无需加载适配器。',
     bakeBaseModel: '基础模型',
     bakeLoraAdapter: 'LoRA 适配器',
-    bakeSelectLora: '选择 LoRA...',
+    bakeSelectLora: '选择 LoRA……',
     bakeNoLoras: '未找到 LoRA 适配器。先训练 LoRA 或将 .safetensors 放入 lora_output/',
     bakeStrength: 'LoRA 强度',
     bakeNoEffect: '关',
@@ -102,7 +102,7 @@ export const zh = {
     bakeStop: '停止',
     bakeProgress: '烘焙进度',
     bakeDone: '烘焙完成！',
-    bakeRunning: '烘焙中...',
+    bakeRunning: '烘焙中……',
 
     // Training page
     modelConfiguration: '模型配置',
@@ -118,7 +118,7 @@ export const zh = {
     exportLora: '导出 LoRA',
     loadLoraForInference: '加载 LoRA 进行推理',
     loadLoraHint: '导出后，使用创建面板中的 LoRA 控件加载训练好的适配器。',
-    initializingModel: '正在初始化模型...',
+    initializingModel: '正在初始化模型……',
     presetDefault: '默认',
     presetDefaultDesc: '所有步骤应用CFG。平衡质量。安全基线。',
     presetCleanVocals: '清晰人声',
@@ -132,7 +132,7 @@ export const zh = {
     presetAdgDesc: '自适应去噪引导——每步自动调整CFG强度。',
 
     saveSample: '保存样本',
-    preprocessing: '预处理中...',
+    preprocessing: '预处理中……',
     toolModelFolder: '模型文件夹',
     toolSingleFile: '单个文件',
     toolType: '类型',
@@ -140,14 +140,14 @@ export const zh = {
     toolFiles: '文件',
     toolSize: '大小',
     toolCancelled: '已被用户取消',
-    toolStarted: '已启动...',
+    toolStarted: '已启动……',
     toolSafetensors: 'safetensors',
     toolSupport: '辅助',
 
     // News & Changelog
     newsSubtitle: '更新和公告',
     changelog: '更新日志',
-    changelogLoading: '正在加载更新日志...',
+    changelogLoading: '正在加载更新日志……',
     changelogLatest: '最新',
     starRepo: '为项目点亮星标以示支持',
     noNewUpdates: '没有新更新',
@@ -169,7 +169,7 @@ export const zh = {
     yourName: '您的名字',
     enterYourName: '请输入您的名字',
     getStarted: '开始使用',
-    gettingStarted: '正在启动...',
+    gettingStarted: '正在启动……',
     yourMusicYourWay: '您的音乐，您的方式。免费创作无限 AI 音乐。',
     usernameMinLength: '用户名至少需要 2 个字符',
     usernameInvalidChars: '用户名只能包含字母、数字、下划线和破折号',
@@ -179,7 +179,7 @@ export const zh = {
     songNotAvailable: '该歌曲已不可用。',
     unableToPlay: '无法播放该歌曲。',
     generationTimedOut: '生成超时',
-    writingLyricsAndStyle: '正在撰写歌词和风格...',
+    writingLyricsAndStyle: '正在撰写歌词和风格……',
     stageWaitingInQueue: '在队列中等待…',
     stageGeneratingTextOpenRouter: '通过 OpenRouter 生成文本…',
     stageOpenRouterConnecting: '正在连接 OpenRouter…',
@@ -193,10 +193,10 @@ export const zh = {
     stageStopping: '正在停止…',
     stageEncodingTrack: '正在编码音频…',
     stageGeneratingCover: '生成封面…',
-    queued: '排队中...',
-    creating: '创建中...',
+    queued: '排队中……',
+    creating: '创建中……',
     untitled: '未命名',
-    starting: '启动中...',
+    starting: '启动中……',
     generationTime: '生成时间',
     undo: '撤销',
     deleteUpload: '删除上传',
@@ -222,7 +222,7 @@ export const zh = {
     flowEditSourceCaptionLabel: '源描述 (原始 prompt)',
     flowEditSourceCaptionPlaceholder: '要morph的源歌曲描述',
     flowEditSourceLyricsLabel: '源歌词 (原始)',
-    flowEditSourceLyricsPlaceholder: '[Verse] 原始歌词...',
+    flowEditSourceLyricsPlaceholder: '[Verse] 原始歌词……',
     flowEditNMinLabel: 'n_min',
     flowEditNMaxLabel: 'n_max',
     flowEditNAvgLabel: 'n_avg',
@@ -242,7 +242,7 @@ export const zh = {
     renameSong: '重命名歌曲',
     editBanner: '编辑横幅',
     closeDrawer: '关闭面板',
-    orPasteVideoUrl: '或粘贴视频链接...',
+    orPasteVideoUrl: '或粘贴视频链接……',
     eqTitle: "均衡器",
     eqOn: "开",
     eqOff: "关",
@@ -382,7 +382,7 @@ export const zh = {
     intensity: '强度',
     renderVideo: '渲染视频 (MP4)',
     encoderReady: '编码器就绪',
-    offlineRendering: '离线渲染 - 比实时更快。',
+    offlineRendering: '离线渲染，比实时更快。',
     selectCenterImage: '选择中心图片',
     selectBackground: '选择背景',
     noPhotosFound: '未找到照片。请尝试其他搜索词。',
@@ -438,9 +438,9 @@ export const zh = {
     connected: '已连接',
     disconnected: '已断开',
     backendOff: '后端关闭',
-    gradioStarting: 'Gradio 启动中...',
-    modelLoading: '加载模型...',
-    modelUnloading: '卸载中...',
+    gradioStarting: 'Gradio 启动中……',
+    modelLoading: '加载模型……',
+    modelUnloading: '卸载中……',
     hide: '隐藏',
     steps: '步',
     modelDescTurbo: '4B，快速',
@@ -489,7 +489,7 @@ export const zh = {
     collapsePlayer: '收起播放器',
 
     // Placeholders
-    searchPlaceholder: '搜索...',
+    searchPlaceholder: '搜索……',
 
     // Settings
     language: '语言',
@@ -528,7 +528,7 @@ export const zh = {
 
     // CreatePanel - LoRA
     loraPath: 'LoRA 路径',
-    loraPathPlaceholder: '输入 LoRA 模型路径...',
+    loraPathPlaceholder: '输入 LoRA 模型路径……',
     browseFiles: '浏览文件',
     loraLoaded: 'LoRA 已加载',
     loraUnloaded: 'LoRA 未加载',
@@ -547,7 +547,7 @@ export const zh = {
     sources: '来源',
 
     // CreatePanel - Lyrics
-    lyricsPlaceholder: '在此输入歌词...',
+    lyricsPlaceholder: '在此输入歌词……',
     leaveLyricsEmpty: '留空表示纯音乐，或使用下方开关',
     vocal: '人声',
     instrumental: '纯音乐',
@@ -649,7 +649,7 @@ export const zh = {
     topP: 'Top-P',
     lmNegativePrompt: 'LM 负面提示词',
     noUserInput: '无用户输入',
-    thingsToAvoid: '要避免的内容...',
+    thingsToAvoid: '要避免的内容……',
     useWhenCfgScaleGreater: '当 LM CFG 强度 > 1.0 时使用',
     lmTopK: 'LM Top-K',
     lmTopP: 'LM Top-P',
@@ -725,7 +725,7 @@ export const zh = {
     lmModelHint: '控制用于歌词/风格增强的 LLM。如不存在将自动下载。',
 
     // CreatePanel - Transcription
-    transcribing: '转录中...',
+    transcribing: '转录中……',
     transcribingWithWhisper: '正在使用 Whisper 转录…',
 
     // CreatePanel - Library Tabs
@@ -737,15 +737,15 @@ export const zh = {
 
     // CreatePanel - Actions
     generate: '生成',
-    generating: '生成中...',
+    generating: '生成中……',
     createButton: '创建',
     formatLyrics: '标注段落标签（歌词不变）',
-    formatting: '格式化中...',
+    formatting: '格式化中……',
     clearAll: '清空全部',
 
     // Simple Mode
     describeYourSong: '描述你的歌曲',
-    songDescriptionPlaceholder: '一首关于夏日和朋友冒险的快乐流行歌曲...',
+    songDescriptionPlaceholder: '一首关于夏日和朋友冒险的快乐流行歌曲……',
     quickSettings: '快速设置',
     key: '调式',
     time: '拍号',
@@ -762,7 +762,7 @@ export const zh = {
     videoRenderFailed: '视频渲染失败。请重试。',
 
     // SongList / Filters
-    searchYourSongs: '搜索你的歌曲...',
+    searchYourSongs: '搜索你的歌曲……',
     filters: '筛选',
     sortBy: '排序',
     sortNewest: '最新优先',
@@ -859,7 +859,7 @@ export const zh = {
 
     // User Profile
     back: '返回',
-    loadingProfile: '加载中...',
+    loadingProfile: '加载中……',
     userNotFound: '用户不存在',
     goBack: '返回',
     likes: '喜欢',
@@ -877,10 +877,10 @@ export const zh = {
     clickToUploadBanner: '点击上传横幅',
     bannerFormats: '推荐尺寸：1500x500px • JPG、PNG、WebP、GIF • 最大 5MB',
     bio: '个人简介',
-    bioPlaceholder: '介绍一下你自己...',
-    uploadingAvatar: '上传头像中...',
-    uploadingBanner: '上传横幅中...',
-    saving: '保存中...',
+    bioPlaceholder: '介绍一下你自己……',
+    uploadingAvatar: '上传头像中……',
+    uploadingBanner: '上传横幅中……',
+    saving: '保存中……',
     saveChanges: '保存更改',
 
     // Playlist Modals
@@ -888,7 +888,7 @@ export const zh = {
     playlistName: '名称',
     playlistNamePlaceholder: '我的超棒播放列表',
     playlistDescription: '描述',
-    descriptionPlaceholder: '编程时的氛围音乐...',
+    descriptionPlaceholder: '编程时的氛围音乐……',
     addToPlaylist: '添加到播放列表',
     createNewPlaylist: '创建新播放列表',
     noExistingPlaylists: '暂无播放列表。',
@@ -946,7 +946,7 @@ export const zh = {
     anonymous: '匿名用户',
 
     // PlaylistDetail
-    loadingPlaylist: '加载播放列表中...',
+    loadingPlaylist: '加载播放列表中……',
     playlistNotFound: '播放列表未找到',
     deletePlaylistConfirm: '确定要删除这个播放列表吗？',
     artist: '艺术家',
@@ -957,7 +957,7 @@ export const zh = {
     unknown: '未知',
 
     // SongProfile
-    loadingSong: '加载歌曲中...',
+    loadingSong: '加载歌曲中……',
     songNotFound: '歌曲未找到',
     similar: '相似',
     by: '由',
@@ -981,10 +981,10 @@ export const zh = {
     referenceModalDescription: '基于参考音轨创作歌曲',
     coverModalDescription: '将现有音轨转换为新版本',
     uploadAudio: '上传音频',
-    uploadingAudio: '上传中...',
+    uploadingAudio: '上传中……',
     audioFormats: 'MP3、WAV、FLAC',
     mine: '我的',
-    loadingTracks: '加载中...',
+    loadingTracks: '加载中……',
     noTracksYet: '暂无音轨',
     uploadAudioFilesAsReferences: '上传音频文件作为参考',
 
@@ -1044,19 +1044,19 @@ export const zh = {
     openInNewTab: '在新标签页打开',
 
     // Training Status Messages
-    scanning: '扫描中...',
-    autoLabeling: '自动标注中...',
-    savingDataset: '保存中...',
-    loadingDataset: '加载中...',
-    startingTraining: '启动中...',
+    scanning: '扫描中……',
+    autoLabeling: '自动标注中……',
+    savingDataset: '保存中……',
+    loadingDataset: '加载中……',
+    startingTraining: '启动中……',
     error: '错误',
     datasetInfo: '数据集：{name}，样本数：{samples}，已标注：{labeled}',
-    trainingStep: '步骤 {step} - 损失：{loss}',
+    trainingStep: '步骤 {step}，损失：{loss}',
     editSample: '编辑样本',
     caption: '描述',
     genre: '风格',
     promptOverride: '提示词覆盖',
-    musicDescription: '音乐描述...',
+    musicDescription: '音乐描述……',
     overrideGlobalRatio: '覆盖此样本的全局比例',
     editableUsedForTraining: '可编辑，用于训练',
     useGlobalRatio: '使用全局比例',
@@ -1064,7 +1064,7 @@ export const zh = {
 
     // Hints (title tooltips)
     hintLoadRandom: '加载随机描述',
-    hintAiFormat: 'AI格式化 - 增强风格并自动填充参数',
+    hintAiFormat: 'AI 格式化：增强风格并自动填充参数',
     hintBatchVariations: '单次运行中创建多个变体。变体越多，总时间越长。',
     hintInferenceSteps: '更多步骤通常提高质量，但会减慢生成速度。',
     hintGuidanceScale: '模型遵循提示的强度。越高越严格，越低越自由。',
@@ -1101,7 +1101,7 @@ export const zh = {
     hintFormatCaption: '使用AI格式化器生成的格式化描述。',
     hintGetScores: '返回评分器输出用于诊断。',
     hintGetLrcLyrics: '在可用时返回同步歌词（LRC）输出。',
-    connectingToServer: '正在连接服务器...',
+    connectingToServer: '正在连接服务器……',
 
     // OpenRouter LM Provider
     'lmProvider.useOpenRouter': '使用 OpenRouter',
@@ -1343,7 +1343,7 @@ export const zh = {
     coverLookProblem: '最近一张照片获取失败：{reason}。在能获取之前，这些曲目使用图案。',
     stemsTitle: '分离为分轨',
     restoreTitle: '压缩后修复',
-    restorePurpose: 'Apollo 去除曲目中的 MP3 压缩痕迹（工具 - 压缩后修复）。',
+    restorePurpose: 'Apollo 去除曲目中的 MP3 压缩痕迹（工具：压缩后修复）。',
     restoreFrom: '修复什么',
     restoreFromSong: '上面选中的曲目',
     restoreFromFile: '文件',
@@ -1699,7 +1699,7 @@ export const zh = {
     assistantAvoidWords: '避免使用的词',
     assistantAvoidWordsLoad: '从 .txt 载入',
     assistantAvoidWordsPlaceholder: '每行一个或用逗号分隔：霓虹, 城市灯火, 回声',
-    assistantLocal: '本地服务器',
+    assistantLocal: '兼容 OpenAI 的服务',
     assistantAgent: '智能体 (MCP)',
     assistantCli: '智能体 (CLI)',
     cliIntro: '用您自己的 CLI 智能体代替本地模型写作：Claude Code、Codex、opencode、agy、Muse Code。运行费用计入您在该 CLI 的账户。',
@@ -1795,8 +1795,10 @@ export const zh = {
     assistantHint: '可选。Music3 无需语言模型——其自带 LM 输出音频码，表单可手写。文本模型只用于起草描述与歌词。',
     setUpAssistant: '设置助手',
     assistantBaseUrl: '基础 URL',
+    assistantProvider: '服务商',
+    assistantProviderCustom: '自定义地址',
     assistantModel: '模型名称',
-    assistantLocalHint: '任何兼容 OpenAI 的服务器：llama.cpp 的 llama-server、LM Studio 或 Ollama。不会自动下载或启动任何东西。',
+    assistantLocalHint: '任何兼容 OpenAI 的接口，本地或云端都行：llama.cpp 的 llama-server、LM Studio、Ollama，或填自己的密钥接 DeepSeek、硅基流动等服务商。不会自动下载或启动任何东西。',
     assistantOpenRouterHint: '使用上方“提供方”中的 OpenRouter 密钥。对 OpenRouter 的请求会从该账户计费。',
     assistantPickModel: '选择文本模型',
     assistantSaved: '已保存',

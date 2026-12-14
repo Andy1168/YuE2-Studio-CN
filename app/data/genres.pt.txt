@@ -33,6 +33,7 @@ bubblegum bass	bubblegum bass (eletrónica aguda e açucarada)
 bubblegum dance	bubblegum dance (eurodance leve)
 cabaret	cabaré
 cajun	música cajun
+cantopop	pop cantonês
 cape verdean	música de Cabo Verde
 caribbean	música das Caraíbas
 carnatic	música carnática (clássica do sul da Índia)
@@ -40,6 +41,15 @@ celtic	música celta
 chanson	chanson francesa
 chillstep	chillstep
 chillsynth	chillsynth
+chinese ballad	balada em mandarim
+chinese epic rock	rock épico chinês
+chinese folk	folk chinês
+chinese jazz	jazz em mandarim
+chinese opera	ópera chinesa
+chinese pop	pop em mandarim
+chinese r&b	R&B em mandarim
+chinese rock	rock chinês
+chinese traditional	música tradicional chinesa
 classical	música clássica
 cloud rap	cloud rap
 coptic	música copta
@@ -60,6 +70,7 @@ goa trance	goa trance
 grime	grime
 griot	música dos griots (África Ocidental)
 grunge	grunge
+guofeng	guofeng (estilo tradicional chinês)
 hip hop	hip hop
 house	house
 hyphy	hyphy (rap da Baía de São Francisco)
@@ -75,6 +86,7 @@ mariachi	mariachi
 math rock	math rock
 merengue	merengue
 motown	Motown
+national trend	chaoliu (tendência nacional)
 new jack swing	new jack swing
 new wave	new wave
 p-funk	p-funk

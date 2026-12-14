@@ -49,8 +49,7 @@ catchy chant hook	抓耳的口号式副歌
 cathedral choir swells	大教堂合唱渐强
 celebratory	欢庆
 cello	大提琴
-chinese epic rock	中国史诗摇滚
-chinese pop	华语流行
+chinese percussion	中国打击乐
 chinese traditional folk	中国传统民乐
 chopped vocal hooks	切片人声钩子
 cinematic	电影感
@@ -86,6 +85,7 @@ decelerating	逐渐减速
 deep sub-bass	深沉的超低音
 disco	迪斯科
 distorted guitars	失真吉他
+dizi flutter tongue	竹笛花舌
 DJ	DJ 打碟
 double-kick drums	双踩底鼓
 dramatic	戏剧性
@@ -106,6 +106,7 @@ electro swing	电子摇摆
 electronic	电子
 electronic drums	电子鼓
 electronic textures	电子质感
+elegant restraint	含蓄克制
 emotion	情感
 emotional	情绪饱满
 emotional and expressive	情感丰富、富有表现力
@@ -115,6 +116,7 @@ energetic	充满活力
 energetic and joyful	活力而欢快
 english	英语
 epic	史诗
+erhu vibrato slides	二胡揉弦滑音
 escalating tension	不断升级的紧张感
 ethereal	空灵
 eurobeat	欧陆节拍
@@ -155,6 +157,7 @@ groovy soulful jazz-funk	律动感灵魂爵士放克
 growling	低吼
 guitar	吉他
 guitar solo	吉他独奏
+guzheng glissando	古筝刮奏
 halftime bridge switch	桥段切换为半拍
 hammond organ	哈蒙德风琴
 happy	快乐
@@ -201,6 +204,7 @@ less drum	少用鼓
 light pop	轻流行
 live vocal style	现场演唱风格
 lively fiddle	轻快的民间小提琴
+luo gong	小锣
 lush orchestral strings	饱满的管弦乐弦乐
 lush riffs	饱满的重复乐句
 lyrical memorable melody	抒情而易记的旋律
@@ -239,6 +243,7 @@ new age	新世纪
 new orleans brass-funk	新奥尔良铜管放克
 nostalgic	怀旧
 obsessive	执迷
+opera-style vocal delivery	戏腔唱法
 orchestra jazz	管弦乐爵士
 overdriven guitar	过载吉他
 overdriven organ	过载风琴
@@ -247,10 +252,12 @@ palm-muted guitar riff	闷音吉他重复乐句
 palm-muted riffs	闷音重复乐句
 palmas	弗拉门戈拍手
 peaceful	平和
+pentatonic melodic character	五声音阶旋律
 percussion	打击乐
 piano	钢琴
 piano stabs	钢琴短促和弦
 pipa	琵琶
+pipa tremolo	琵琶轮指
 pizzicato strings	拨弦弦乐
 playful	俏皮
 playful mandarin duet	俏皮的普通话二重唱
@@ -332,6 +339,7 @@ studio quality	录音室品质
 sub-bass	超低音
 subtle chorus width	细微的合唱宽度效果
 sung-rap verses in punjabi	旁遮普语唱说主歌
+suona-driven chorus	唢呐领奏副歌
 super eurobeat	超级欧陆节拍
 surprise	惊喜
 sweet vibe	甜美氛围

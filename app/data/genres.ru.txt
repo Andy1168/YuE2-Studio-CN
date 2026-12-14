@@ -33,6 +33,7 @@ bubblegum bass	бабблгам-басс
 bubblegum dance	бабблгам-дэнс
 cabaret	кабаре
 cajun	каджун
+cantopop	кантопоп
 cape verdean	музыка Кабо-Верде
 caribbean	карибская музыка
 carnatic	карнатическая (южноиндийская классика)
@@ -40,6 +41,15 @@ celtic	кельтская музыка
 chanson	французский шансон
 chillstep	чиллстеп
 chillsynth	чиллсинт
+chinese ballad	китайская баллада
+chinese epic rock	китайский эпический рок
+chinese folk	китайский фолк
+chinese jazz	китайский джаз
+chinese opera	китайская опера
+chinese pop	китайский поп
+chinese r&b	китайский R&B
+chinese rock	китайский рок
+chinese traditional	китайская традиционная музыка
 classical	классика
 cloud rap	клауд-рэп
 coptic	коптская музыка
@@ -60,6 +70,7 @@ goa trance	гоа-транс
 grime	грайм
 griot	гриот (западноафриканские сказители)
 grunge	гранж
+guofeng	гофэн
 hip hop	хип-хоп
 house	хаус
 hyphy	хайфи (рэп Залива)
@@ -75,6 +86,7 @@ mariachi	мариачи
 math rock	мат-рок
 merengue	меренге
 motown	мотаун
+national trend	чаолю (национальный тренд)
 new jack swing	нью-джек-свинг
 new wave	нью-вейв
 p-funk	пи-фанк

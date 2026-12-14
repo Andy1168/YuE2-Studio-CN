@@ -50,8 +50,26 @@ Two voices: describe both singers in the style ("male and female duet, warm bari
 /// A Mandarin song keeps the engine's English tag vocabulary while everything
 /// the person reads stays Chinese: the style opens with the vocal language the
 /// engine plans for, so "Mandarin" is never left to the model to infer.
+///
+/// The tags after the language are where a Chinese song is won or lost. The
+/// engine was trained mostly on Western material, so a style that names only
+/// the vocal language comes back as a Western arrangement with Chinese words
+/// over it; the instrument names alone do not carry the mode, the technique or
+/// the genre.
 const MANDARIN_RULE: &str = r#"
-Mandarin: when the song is sung in Mandarin Chinese, the style opens with "Mandarin" and names Chinese instruments the way the engine's tags spell them (guzheng, erhu, dizi, pipa, suona, guqin); the sung lines stay in Chinese characters with no pinyin and no translation, and the section tags stay English."#;
+Mandarin: when the song is sung in Mandarin Chinese, the style opens with "Mandarin" and names Chinese instruments the way the engine's tags spell them (guzheng, erhu, dizi, pipa, suona, guqin); the sung lines stay in Chinese characters with no pinyin and no translation, and the section tags stay English.
+A Chinese song is not a Western arrangement with Chinese words over it, so spend the style's descriptors on what makes it Chinese. Give the melody its pentatonic character ("pentatonic melodic character", "Chinese pentatonic scale") instead of leaving the mode to a Western scale. Name the technique where it carries the sound ("guzheng glissando", "pipa tremolo", "erhu vibrato slides", "dizi flutter tongue"), and keep the percussion Chinese where the song has percussion ("Chinese percussion", "tanggu drum", "luo gong"). For a national-trend or opera-flavoured song the genre words are "guofeng", "Chinese folk ballad", "Chinese opera" or "national trend", the delivery is "opera-style vocal delivery" or "shaqiang vocal", and the chorus is often "suona-driven". Say a Chinese mood as an image the arrangement can carry, never as a Chinese idiom the engine has no tag for: "poetic imagery", "mountain-water calm", "elegant restraint"."#;
+
+/// How a Chinese lyric line is built. The engine sings one character to a
+/// syllable and plans the melody over the text, so the line lengths and the
+/// rhyme class decide whether the tune fits the words at all.
+const MANDARIN_LYRICS_RULE: &str = r#"
+Chinese lines: one character is one sung syllable, so a line of 7 to 12 characters is a breath, not a crowd - keep neighbouring lines within about two characters of each other, and let a chorus line carry its hook in 5 to 8. Rhyme the last character of each line and hold one rhyme class through a section: 一七辙 (i, ü), 二萧辙 (ao, iao) and 人辰辙 (en, in, un, ün) carry most Chinese choruses. Let the tones shape the tune: alternate 平 and 仄 between neighbouring lines in a verse, and keep the same pattern where a chorus repeats, so the words keep the melody they were written for. Read a character with several readings as the one the line means (了 le or liǎo, 着 zhe or zhuó, 得 de or dé, 长 cháng or zhǎng). Particles such as 了, 着, 的 and 得 fall on short notes, never on the long ones. Write no pinyin and no tone marks, and never repeat a character to stretch a note."#;
+
+/// Cantonese is written in Traditional characters and sung with its own words;
+/// Mandarin written out in Traditional characters is not a Cantonese lyric.
+const CANTONESE_RULE: &str = r#"
+Cantonese: when the song is sung in Cantonese, the style names "Cantonese" as its language, keeps the Chinese instrument and technique tags above where they fit, and the sung lines are written in Traditional Chinese characters, in the Cantonese that is actually sung - Cantonese function words and word order, one rhyme held through a section - not Mandarin with a few Cantonese words mixed in."#;
 
 /// The score YuE2 writes and reads back: ABC notation in the layout of its
 /// planning stage and of SheetSage2's transcriptions.
@@ -256,6 +274,14 @@ fn craft_notes(request: &AssistRequest) -> String {
         && matches!(request.target, AssistTarget::All | AssistTarget::Lyrics | AssistTarget::Style)
     {
         notes.push_str(MANDARIN_RULE);
+        if matches!(request.target, AssistTarget::All | AssistTarget::Lyrics) {
+            notes.push_str(MANDARIN_LYRICS_RULE);
+        }
+    }
+    if language == Some("Cantonese")
+        && matches!(request.target, AssistTarget::All | AssistTarget::Lyrics | AssistTarget::Style)
+    {
+        notes.push_str(CANTONESE_RULE);
     }
     if wants_two_voices(request) {
         notes.push_str(DUET_RULE);
@@ -265,13 +291,15 @@ fn craft_notes(request: &AssistRequest) -> String {
 
 /// The lyrics language a locale names, for the fallback note. The frontend
 /// sends the studio's UI locale ("en", "ru", "zh", "ja", "ko", "pt") or the text
-/// language the user chose; a region suffix ("zh-CN") is ignored.
+/// language the user chose ("yue" for Cantonese); a region suffix ("zh-CN") is
+/// ignored.
 fn locale_language(locale: &str) -> Option<&'static str> {
     let code = locale.split(['-', '_']).next().unwrap_or("").trim().to_lowercase();
     Some(match code.as_str() {
         "en" => "English",
         "ru" => "Russian",
         "zh" => "Mandarin Chinese",
+        "yue" => "Cantonese",
         "ja" => "Japanese",
         "ko" => "Korean",
         "pt" => "Portuguese",
@@ -1055,6 +1083,43 @@ mod tests {
         assert!(!instructions(&score).0.contains("guzheng"));
         // an English studio is unaffected
         assert!(!instructions(&request(AssistTarget::All)).0.contains("guzheng"));
+    }
+
+    #[test]
+    fn a_chinese_locale_names_the_mode_the_techniques_and_the_rhyme_classes() {
+        let mut chinese = request(AssistTarget::All);
+        chinese.locale = "zh".into();
+        let system = instructions(&chinese).0;
+        assert!(system.contains("pentatonic"));
+        assert!(system.contains("opera-style vocal delivery"));
+        assert!(system.contains("pipa tremolo"));
+        assert!(system.contains("一七辙"));
+        assert!(system.contains("fall on short notes"));
+
+        // a style-only rewrite gets the style half and no lyric rules: it writes no words
+        let style = AssistRequest { target: AssistTarget::Style, ..chinese.clone() };
+        let style_system = instructions(&style).0;
+        assert!(style_system.contains("pentatonic"));
+        assert!(!style_system.contains("一七辙"));
+
+        // an English studio is told none of it
+        let english = instructions(&request(AssistTarget::All)).0;
+        assert!(!english.contains("一七辙"));
+        assert!(!english.contains("opera-style vocal delivery"));
+    }
+
+    #[test]
+    fn cantonese_is_named_and_keeps_its_own_words() {
+        assert_eq!(locale_language("yue"), Some("Cantonese"));
+        assert_eq!(locale_language("yue-HK"), Some("Cantonese"));
+
+        let mut cantonese = request(AssistTarget::All);
+        cantonese.locale = "yue".into();
+        let system = instructions(&cantonese).0;
+        assert!(system.contains("Cantonese"));
+        assert!(system.contains("Traditional Chinese characters"));
+        assert!(!system.contains("opens with \"Mandarin\""), "Cantonese is not Mandarin");
+        assert!(!instructions(&request(AssistTarget::All)).0.contains("Traditional Chinese characters"));
     }
 
     #[test]

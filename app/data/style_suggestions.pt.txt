@@ -49,8 +49,7 @@ catchy chant hook	refrão cantado em coro que fica no ouvido
 cathedral choir swells	crescendos de coro de catedral
 celebratory	festivo
 cello	violoncelo
-chinese epic rock	rock épico chinês
-chinese pop	pop chinês
+chinese percussion	percussão chinesa
 chinese traditional folk	folclore tradicional chinês
 chopped vocal hooks	ganchos de voz recortada
 cinematic	cinematográfico
@@ -86,6 +85,7 @@ decelerating	a abrandar
 deep sub-bass	sub-grave profundo
 disco	disco
 distorted guitars	guitarras distorcidas
+dizi flutter tongue	flauta dizi com flutter tongue
 DJ	DJ
 double-kick drums	bateria de bombo duplo
 dramatic	dramático
@@ -106,6 +106,7 @@ electro swing	electro swing
 electronic	eletrónico
 electronic drums	bateria eletrónica
 electronic textures	texturas eletrónicas
+elegant restraint	contenção elegante
 emotion	emoção
 emotional	emotivo
 emotional and expressive	emotivo e expressivo
@@ -115,6 +116,7 @@ energetic	enérgico
 energetic and joyful	enérgico e alegre
 english	inglês
 epic	épico
+erhu vibrato slides	vibrato e glissando de erhu
 escalating tension	tensão crescente
 ethereal	etéreo
 eurobeat	eurobeat
@@ -155,6 +157,7 @@ groovy soulful jazz-funk	jazz-funk com groove e alma
 growling	voz rosnada
 guitar	guitarra
 guitar solo	solo de guitarra
+guzheng glissando	glissando de guzheng
 halftime bridge switch	ponte que passa a meio-tempo
 hammond organ	órgão Hammond
 happy	alegre
@@ -201,6 +204,7 @@ less drum	menos bateria
 light pop	pop ligeiro
 live vocal style	estilo de voz ao vivo
 lively fiddle	rabeca animada
+luo gong	gongo luo
 lush orchestral strings	cordas orquestrais exuberantes
 lush riffs	riffs exuberantes
 lyrical memorable melody	melodia lírica e memorável
@@ -239,6 +243,7 @@ new age	new age
 new orleans brass-funk	brass-funk de Nova Orleães
 nostalgic	nostálgico
 obsessive	obsessivo
+opera-style vocal delivery	canto ao estilo de ópera chinesa
 orchestra jazz	jazz de orquestra
 overdriven guitar	guitarra em overdrive
 overdriven organ	órgão em overdrive
@@ -247,10 +252,12 @@ palm-muted guitar riff	riff de guitarra abafada com a palma
 palm-muted riffs	riffs abafados com a palma
 palmas	palmas (flamenco)
 peaceful	tranquilo
+pentatonic melodic character	melodia pentatônica
 percussion	percussão
 piano	piano
 piano stabs	golpes de piano
 pipa	pipa (alaúde chinês)
+pipa tremolo	tremolo de pipa
 pizzicato strings	cordas em pizzicato
 playful	brincalhão
 playful mandarin duet	dueto brincalhão em mandarim
@@ -332,6 +339,7 @@ studio quality	qualidade de estúdio
 sub-bass	sub-grave
 subtle chorus width	largura subtil de chorus
 sung-rap verses in punjabi	estrofes de rap cantado em punjabi
+suona-driven chorus	refrão conduzido por suona
 super eurobeat	super eurobeat
 surprise	surpresa
 sweet vibe	ambiente doce

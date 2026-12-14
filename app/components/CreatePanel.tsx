@@ -567,6 +567,7 @@ const linkedMusicPreferences = 'studio.createLinkedMusicEngines';
 // "Automatic", which falls back to the studio's UI locale (#198).
 const LYRIC_LANGUAGES: { code: string; native: string; name: string }[] = [
   { code: 'zh', native: '中文', name: 'Mandarin' },
+  { code: 'yue', native: '粵語', name: 'Cantonese' },
   { code: 'en', native: 'English', name: 'English' },
   { code: 'ru', native: 'Русский', name: 'Russian' },
   { code: 'ja', native: '日本語', name: 'Japanese' },

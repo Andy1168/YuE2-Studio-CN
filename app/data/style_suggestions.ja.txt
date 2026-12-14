@@ -49,8 +49,7 @@ catchy chant hook	キャッチーな掛け声のフック
 cathedral choir swells	大聖堂の合唱の高まり
 celebratory	お祝いムード
 cello	チェロ
-chinese epic rock	中国の壮大なロック
-chinese pop	中国ポップス
+chinese percussion	中国打楽器
 chinese traditional folk	中国伝統民謡
 chopped vocal hooks	チョップしたボーカルフック
 cinematic	映画的
@@ -86,6 +85,7 @@ decelerating	だんだん遅く
 deep sub-bass	深いサブベース
 disco	ディスコ
 distorted guitars	歪んだギター
+dizi flutter tongue	笛のフラッタータンギング
 DJ	DJ
 double-kick drums	ツーバスのドラム
 dramatic	ドラマチック
@@ -106,6 +106,7 @@ electro swing	エレクトロスウィング
 electronic	エレクトロニック
 electronic drums	電子ドラム
 electronic textures	電子的な質感
+elegant restraint	端正で控えめ
 emotion	感情
 emotional	エモーショナル
 emotional and expressive	感情豊かで表現力がある
@@ -115,6 +116,7 @@ energetic	エネルギッシュ
 energetic and joyful	エネルギッシュで楽しい
 english	英語
 epic	壮大
+erhu vibrato slides	二胡のビブラートとグリッサンド
 escalating tension	高まる緊張感
 ethereal	幻想的
 eurobeat	ユーロビート
@@ -155,6 +157,7 @@ groovy soulful jazz-funk	グルーヴィーでソウルフルなジャズファ�
 growling	グロウル
 guitar	ギター
 guitar solo	ギターソロ
+guzheng glissando	古箏のグリッサンド
 halftime bridge switch	ブリッジでハーフタイムに切り替え
 hammond organ	ハモンドオルガン
 happy	楽しい
@@ -201,6 +204,7 @@ less drum	ドラム控えめ
 light pop	ライトポップ
 live vocal style	ライブ風のボーカル
 lively fiddle	軽快なフィドル
+luo gong	小鑼（シャオルオ）
 lush orchestral strings	豊かなオーケストラのストリングス
 lush riffs	豊かなリフ
 lyrical memorable melody	叙情的で覚えやすいメロディ
@@ -239,6 +243,7 @@ new age	ニューエイジ
 new orleans brass-funk	ニューオーリンズのブラスファンク
 nostalgic	ノスタルジック
 obsessive	執着的
+opera-style vocal delivery	戯曲風の唱法
 orchestra jazz	オーケストラジャズ
 overdriven guitar	オーバードライブのギター
 overdriven organ	オーバードライブのオルガン
@@ -247,10 +252,12 @@ palm-muted guitar riff	ブリッジミュートのギターリフ
 palm-muted riffs	ブリッジミュートのリフ
 palmas	パルマ（フラメンコの手拍子）
 peaceful	穏やか
+pentatonic melodic character	五音音階の旋律
 percussion	パーカッション
 piano	ピアノ
 piano stabs	ピアノの短いコード
 pipa	琵琶（ピーパー）
+pipa tremolo	琵琶のトレモロ
 pizzicato strings	ピチカートのストリングス
 playful	遊び心のある
 playful mandarin duet	遊び心のある普通話のデュエット
@@ -332,6 +339,7 @@ studio quality	スタジオ品質
 sub-bass	サブベース
 subtle chorus width	控えめなコーラスの広がり
 sung-rap verses in punjabi	パンジャブ語の歌うようなラップのヴァース
+suona-driven chorus	スオナ主導のサビ
 super eurobeat	スーパーユーロビート
 surprise	サプライズ
 sweet vibe	甘い雰囲気

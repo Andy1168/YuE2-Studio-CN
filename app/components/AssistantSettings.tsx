@@ -7,6 +7,7 @@ import { useI18n } from '../context/I18nContext';
 import { AgentPanel } from './AgentPanel';
 import { CliAgentPanel } from './CliAgentPanel';
 import Combobox from './kit/Combobox';
+import { Select } from './kit/Select';
 import { loadNativeOpenRouterCatalog, refreshNativeOpenRouterCatalog, type NativeOpenRouterModel } from '../services/nativeOpenRouter';
 
 /**
@@ -41,6 +42,22 @@ interface AssistantStatus {
 
 const INPUT =
   FIELD_CONTROL;
+
+/**
+ * Hosted services that speak the OpenAI chat API and are reachable from the
+ * mainland without a foreign card: the address is all a preset fills in, the
+ * key stays the user's own. Hand-typing one of these was the only way in, and
+ * nobody guessed that the field labelled "local server" took them.
+ */
+const PROVIDERS: { id: string; label: string; baseUrl: string }[] = [
+  { id: 'deepseek', label: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1' },
+  { id: 'siliconflow', label: '硅基流动 SiliconFlow', baseUrl: 'https://api.siliconflow.cn/v1' },
+  { id: 'zhipu', label: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4' },
+  { id: 'dashscope', label: '通义千问 DashScope', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1' },
+  { id: 'moonshot', label: '月之暗面 Kimi', baseUrl: 'https://api.moonshot.cn/v1' },
+  { id: 'ark', label: '火山方舟 Ark', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3' },
+  { id: 'custom', label: '', baseUrl: '' },
+];
 
 export const AssistantExtras: React.FC<{ engine: string }> = ({ engine }) => {
   const { t } = useI18n();
@@ -115,9 +132,21 @@ export const AssistantExtras: React.FC<{ engine: string }> = ({ engine }) => {
     setManagedPath(status.managed_path ?? '');
   }, [status]);
 
+  // Read from the address itself, so the picker shows what is saved rather than
+  // a choice made once and remembered here.
+  const providerId = PROVIDERS.find(provider => provider.baseUrl && provider.baseUrl === localBaseUrl.trim())?.id ?? 'custom';
+
   const editLocalSettings = () => {
     localSettingsEdited.current = true;
     setLocalSavePending(true);
+  };
+
+  const chooseProvider = (id: string) => {
+    const provider = PROVIDERS.find(candidate => candidate.id === id);
+    if (!provider || !provider.baseUrl || provider.baseUrl === localBaseUrl.trim()) return;
+    setLocalBaseUrl(provider.baseUrl);
+    setLocalModels([]);
+    editLocalSettings();
   };
 
   const changeLocalModel = (model: string) => {
@@ -171,13 +200,17 @@ export const AssistantExtras: React.FC<{ engine: string }> = ({ engine }) => {
   // waiting out its timeout on a connection the save behind it needed.
   useEffect(() => {
     if (engine !== 'local' || !localBaseUrl.trim()) return;
+    // A hosted service answers 401 until its key arrives, so asking first would
+    // greet a fresh choice with an error the person cannot act on yet. The key
+    // button asks again once it is stored.
+    if (PROVIDERS.some(provider => provider.baseUrl === localBaseUrl.trim()) && !localKeySet) return;
     const run = new AbortController();
     const timer = window.setTimeout(() => void fetchLocalModels(localBaseUrl, run.signal), 600);
     return () => {
       window.clearTimeout(timer);
       run.abort();
     };
-  }, [engine, fetchLocalModels, localBaseUrl]);
+  }, [engine, fetchLocalModels, localBaseUrl, localKeySet]);
 
   // The key of a server that asks for one (an OpenAI-compatible proxy, a
   // hosted llama.cpp). Stored by the service like the OpenRouter key and never
@@ -298,6 +331,17 @@ export const AssistantExtras: React.FC<{ engine: string }> = ({ engine }) => {
 
       {engine === 'local' && (
         <div className="space-y-2">
+          <Select<string>
+            label={t('assistantProvider')}
+            value={providerId}
+            onChange={chooseProvider}
+            className="block"
+            inputClassName={INPUT}
+            options={[
+              ...PROVIDERS.filter(provider => provider.baseUrl).map(provider => ({ value: provider.id, label: provider.label })),
+              { value: 'custom', label: t('assistantProviderCustom') },
+            ]}
+          />
           <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400">{t('assistantBaseUrl')}</label>
           <input
             value={localBaseUrl}

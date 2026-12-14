@@ -33,6 +33,7 @@ bubblegum bass	버블검 베이스
 bubblegum dance	버블검 댄스
 cabaret	카바레
 cajun	케이준
+cantopop	광둥어 팝
 cape verdean	카보베르데 음악
 caribbean	카리브 음악
 carnatic	카르나틱 (남인도 고전)
@@ -40,6 +41,15 @@ celtic	켈틱
 chanson	샹송
 chillstep	칠스텝
 chillsynth	칠신스
+chinese ballad	중국어 발라드
+chinese epic rock	중국 에픽 록
+chinese folk	중국 민요
+chinese jazz	중국어 재즈
+chinese opera	중국 희곡
+chinese pop	중국어 팝
+chinese r&b	중국어 R&B
+chinese rock	중국 록
+chinese traditional	중국 전통 음악
 classical	클래식
 cloud rap	클라우드 랩
 coptic	콥트 음악
@@ -60,6 +70,7 @@ goa trance	고아 트랜스
 grime	그라임
 griot	그리오 (서아프리카 이야기꾼)
 grunge	그런지
+guofeng	궈펑(국풍)
 hip hop	힙합
 house	하우스
 hyphy	하이피 (베이 에어리어 랩)
@@ -75,6 +86,7 @@ mariachi	마리아치
 math rock	매스 록
 merengue	메렝게
 motown	모타운
+national trend	차오류(국조)
 new jack swing	뉴 잭 스윙
 new wave	뉴 웨이브
 p-funk	P펑크

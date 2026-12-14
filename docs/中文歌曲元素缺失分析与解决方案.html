@@ -191,8 +191,11 @@
 
 <div class="callout warn">
 <p><strong>这是上一版完全没写、但最关键的一条。</strong>ACE Music Community License §4.3：把模型作为"<strong>主要目的是从提示词/歌词/音频生成音乐</strong>"的服务提供给他人（API、SDK、推理/托管服务，<strong>或主要为此而建的网站或应用</strong>），<strong>无论营收多少都需要 TimeDomain 另行书面授权</strong>。YuE2-Studio-CN 正是"主要为音乐生成而建的应用"。</p>
-<p>豁免只有三种：(a) 音乐只是<strong>主业为其它</strong>的产品（游戏/视频编辑器/助手）的一部分；(b) 你自己跑模型、逐次主导生成、<strong>只交付成品</strong>给客户，无自助或自动访问；(c) 免费、非货币化的研究/演示服务，且不呈现为生产服务或 API。</p>
-<p><strong>结论：你自己在本地用，完全没问题</strong>（§3 署名义务只在"提供给你和你员工以外的任何人"时触发）。<strong>一旦把这个 Studio 分发给第三方或做成对外服务，就需要先拿到 TimeDomain 的书面授权。</strong></p>
+<p><strong>但这把门槛只挡"分发/对外服务"，不挡"自用"。</strong>下面分两条线说清楚：</p>
+<ul>
+<li><strong>自用线（本地跑、不分发）：</strong>完全没问题。§3 署名义务只在"提供给你和你员工以外的任何人"时触发；你自己在本地生成、自己听，不触发任何条款。唯一前置是门槛一（预编译包），自建构建即可解除。</li>
+<li><strong>分发线（分发给第三方或做成对外服务）：</strong>必须先取得 TimeDomain 书面授权（§4.3），否则不能集成。豁免只有三种：(a) 音乐只是主业为其它产品的一部分；(b) 你跑模型、逐次主导生成、只交付成品给客户；(c) 免费非货币化研究/演示且不呈现为生产服务。</li>
+</ul>
 </div>
 
 <h3>0.5 本轮新增的四条路径</h3>
@@ -332,7 +335,7 @@ We train MERT2, SheetSage2-AR, and YuE2 primarily on <strong>CC0 music and synth
 
 <div class="callout">
 <p><strong>核心判断（本轮修订）：</strong>提示工程（A–D）能把"不伦不类"改善到"勉强能听"，但变不成"纯正中国风"。要质变得上 LoRA/LoKr（E），数据管线（F）是长期根本。</p>
-<p><strong>两处顺序调整：</strong>① <strong>H 应当最先做</strong>——零新增代码、零新增下载，还能用 Optimise 阶段把"中文国风离 YuE2 已知分布有多远"变成可度量数字，为后续投入提供依据。② <strong>G 不再是"今天下载就能跑"</strong>——audio.cpp 主分支虽已支持 <code>ace_music</code>，但尚未进入任何已发布预编译包，本项目下载的是钉住版本的预编译 server，必须等下个 release 或自建并钉住；同时许可证 §4.3 对"主要为音乐生成而建的应用"要求另行书面授权，需先做决策。</p>
+<p><strong>两处顺序调整：</strong>① <strong>H 应当最先做</strong>——零新增代码、零新增下载，还能用 Optimise 阶段把"中文国风离 YuE2 已知分布有多远"变成可度量数字，为后续投入提供依据。② <strong>G 拆成两条线</strong>——<strong>自用线</strong>可立即推进（自建 audio.cpp 构建解除预编译门槛，许可证不触发）；<strong>分发线</strong>需先取得 TimeDomain 书面授权（§4.3）再集成。不再一刀切"门槛解除后再说"。</p>
 </div>
 
 <!-- ==================== Section 5 ==================== -->
@@ -765,15 +768,16 @@ We train MERT2, SheetSage2-AR, and YuE2 primarily on <strong>CC0 music and synth
   <tr><td>输出</td><td>48kHz 立体声，支持 offline + streaming</td></tr>
 </table>
 
-<h3>7.6.3 硬门槛：不在已发布的预编译包里</h3>
+<h3>7.6.3 硬门槛：不在已发布的预编译包里（仅挡自用线，分发线另需授权）</h3>
 <div class="callout warn">
-<p><span class="tag tag-x">受阻</span> GGUF 模型卡顶部明写 <strong>"This model is not available in released prebuilts."</strong></p>
+<p><span class="tag tag-x">自用线门槛</span> GGUF 模型卡顶部明写 <strong>"This model is not available in released prebuilts."</strong></p>
 <ul>
-  <li>audio.cpp 最新 release 是 <strong>v0.9.8（2026-12-08）</strong>，release notes <strong>不含 ACE Music</strong></li>
-  <li><code>ace_music</code> 是之后（约 12-11/12-12）才进主分支的</li>
-  <li>本项目下载的是<strong>钉住版本的预编译 server</strong>（见 <span class="file-ref">distribution/components-src/audio-cpp.json</span>）</li>
+<li>audio.cpp 最新 release 是 <strong>v0.9.8（2026-12-08）</strong>，release notes <strong>不含 ACE Music</strong></li>
+<li><code>ace_music</code> 是之后（约 12-11/12-12）才进主分支的</li>
+<li>本项目下载的是<strong>钉住版本的预编译 server</strong>（见 <span class="file-ref">distribution/components-src/audio-cpp.json</span>）</li>
 </ul>
-<p><strong>所以"今天下载权重就能跑"是错的。</strong>两条路：① <strong>等下一个 audio.cpp release</strong>（被动，时间不可控）；② <strong>自行从源码构建并钉住该构建</strong>（主动，但需维护自建产物与 SHA，且要确认 GPLv3 传染问题）。<strong>这是路径 G 的前置任务，必须先解决。</strong></p>
+<p><strong>解除方式（自用线）：</strong>自行从 audio.cpp 源码构建并钉住该构建（含 SHA-256），即可绕过预编译包限制。这不是被动等待——自建构建是主动且可控的。预计 8–16h（含调试与钉 SHA）。</p>
+<p><strong>分发线另需：</strong>在自用线基础上，还须先取得 TimeDomain 书面授权（§4.3，见 0.4）。</p>
 <p class="src">侧面佐证：Remiqora（270 stars）也没用 audio.cpp 跑 ACE Music，而是走它自己的 Python <code>acemusic serve</code>。</p>
 </div>
 
@@ -818,16 +822,16 @@ We train MERT2, SheetSage2-AR, and YuE2 primarily on <strong>CC0 music and synth
 <p>本项目已有 <strong>13 个 audio.cpp adapter</strong>（ace_step / controlfoley / heartmula / magenta / midasheng / minimax_h3 / mulacover / music / soulx / sound_effects / stable_audio / vevo2 / yue2）。<span class="file-ref">audio_cpp_ace_step.rs</span>（102 行）就是模板，每个 adapter 导出：<code>FAMILY</code>、<code>PROFILE</code>、<code>weights()</code>、<code>model_dir()</code>、<code>missing_files()</code>、<code>catalog()</code>、<code>entry()</code>、<code>task()</code>。</p>
 <table>
   <tr><th>步骤</th><th>内容</th><th>涉及文件</th></tr>
-  <tr><td><strong>0（前置）</strong></td><td><span class="tag tag-x">硬门槛</span> 等 audio.cpp 下个 release 含 <code>ace_music</code>，或自建并钉住该构建</td><td>—</td></tr>
-  <tr><td><strong>0b（前置）</strong></td><td><span class="tag tag-x">决策点</span> 确定自用还是分发；若分发，先取得 TimeDomain 书面授权（§4.3）</td><td>—</td></tr>
-  <tr><td>1</td><td>组件目录加 ACE Music set：HF URL 钉 revision <code>9ab4e8fc…</code> + SHA-256 + 包体大小</td><td><span class="file-ref">distribution/components-src/audio-cpp.json</span></td></tr>
-  <tr><td>2</td><td>新建 adapter，照 <code>audio_cpp_ace_step.rs</code> 范式；<code>entry()</code> 的 <code>session_options</code> 设 <code>mem_saver=true</code>、<code>decoder_tile_frames=64</code></td><td><span class="file-ref">crates/music-server/src/audio_cpp_ace_music.rs</span>（新建）</td></tr>
-  <tr><td>3</td><td>注册引擎：capabilities + install state + cancellation + progress（AGENTS.md 硬要求）</td><td><span class="file-ref">crates/music-server/src/lib.rs</span></td></tr>
-  <tr><td>4</td><td>前端引擎选择器加 ACE Music；<strong>互斥编排</strong>（借鉴 Remiqora：8GB 下两引擎不能同时驻留）</td><td><span class="file-ref">app/components/CreatePanel.tsx</span></td></tr>
-  <tr><td>5</td><td>风格提示词适配：<strong>风格+歌词 ≤ 4096 字符</strong>；<strong>调式只能送大/小调</strong>，民族调式改靠风格描述引导</td><td><span class="file-ref">assistant.rs</span> 或 adapter 内部</td></tr>
-  <tr><td>6</td><td>中文歌词检测 → 提示可选 ACE Music（不强制路由）</td><td><span class="file-ref">CreatePanel.tsx</span></td></tr>
-  <tr><td>7</td><td><strong>署名链接</strong>：创作/播放界面 + 关于页 + README（若分发）</td><td>UI + 文档</td></tr>
-  <tr><td>8</td><td><strong>8GB 本机实测</strong>：Q8_0 + mem_saver，验证显存峰值与中文歌词覆盖率（目标 8/8）</td><td>—</td></tr>
+  <tr><td><strong>0（自用线前置）</strong></td><td>从 audio.cpp 源码构建含 <code>ace_music</code> 的 server，钉住该构建（含 SHA-256）</td><td>—</td><td>8–16h</td></tr>
+  <tr><td><strong>0b（分发线前置）</strong></td><td><span class="tag tag-x">仅分发线</span> 取得 TimeDomain 书面授权（§4.3）；自用线跳过</td><td>—</td><td>商务时间</td></tr>
+  <tr><td><strong>1</strong></td><td>组件目录加 ACE Music set：HF URL 钉 revision <code>9ab4e8fc…</code> + SHA-256 + 包体大小</td><td><span class="file-ref">distribution/components-src/audio-cpp.json</span></td><td>2h</td></tr>
+  <tr><td><strong>2</strong></td><td>新建 adapter，照 <code>audio_cpp_ace_step.rs</code> 范式；<code>entry()</code> 的 <code>session_options</code> 设 <code>mem_saver=true</code>、<code>decoder_tile_frames=64</code></td><td><span class="file-ref">crates/music-server/src/audio_cpp_ace_music.rs</span>（新建）</td><td>16h</td></tr>
+  <tr><td><strong>3</strong></td><td>注册引擎：capabilities + install state + cancellation + progress（AGENTS.md 硬要求）</td><td><span class="file-ref">crates/music-server/src/lib.rs</span></td><td>4h</td></tr>
+  <tr><td><strong>4</strong></td><td>前端引擎选择器加 ACE Music；<strong>互斥编排</strong>（借鉴 Remiqora：8GB 下两引擎不能同时驻留）</td><td><span class="file-ref">app/components/CreatePanel.tsx</span></td><td>4h</td></tr>
+  <tr><td><strong>5</strong></td><td>风格提示词适配：<strong>风格+歌词 ≤ 4096 字符</strong>；<strong>调式只能送大/小调</strong>，民族调式改靠风格描述引导</td><td><span class="file-ref">assistant.rs</span> 或 adapter 内部</td><td>4h</td></tr>
+  <tr><td><strong>6</strong></td><td>中文歌词检测 → 提示可选 ACE Music（不强制路由）</td><td><span class="file-ref">CreatePanel.tsx</span></td><td>2h</td></tr>
+  <tr><td><strong>7</strong></td><td><strong>署名链接</strong>（仅分发线）：创作/播放界面 + 关于页 + README</td><td>UI + 文档</td><td>3h</td></tr>
+  <tr><td><strong>8</strong></td><td><strong>8GB 本机实测</strong>：Q8_0 + mem_saver，验证显存峰值与中文歌词覆盖率（目标 8/8）</td><td>—</td><td>3h</td></tr>
 </table>
 
 <h3>7.6.7 与其它路径的协同（已删除违规条目）</h3>
@@ -932,21 +936,25 @@ We train MERT2, SheetSage2-AR, and YuE2 primarily on <strong>CC0 music and synth
   <tr><td>C3</td><td>调整匹配算法：中文字符权重提升 / 双语 brief 处理</td><td><span class="file-ref">skill.rs</span></td><td>4h</td></tr>
 </table>
 
-<h3>第三阶段：ACE Music 集成（<strong>门槛解除后</strong> 1–2 周）<span class="tag tag-p1">P1（从 P0 下调）</span></h3>
-<div class="callout warn">
-<p><strong>不再是"并行立即推进"。</strong>两个前置门槛必须先解决：<strong>G0 预编译包</strong>（等 audio.cpp 下个 release 或自建并钉住）、<strong>G0b 许可证决策</strong>（自用还是分发；分发需 TimeDomain 书面授权）。</p>
+<h3>第三阶段：ACE Music 集成（自用线 1–2 周；分发线另需授权）<span class="tag tag-p1">P1</span></h3>
+<div class="callout">
+<p><strong>拆成两条线，不再一刀切：</strong></p>
+<ul>
+<li><strong>自用线</strong>：前置仅 G0（自建 audio.cpp 构建，8–16h），解除后立即推进 G1–G6、G8。许可证不触发。</li>
+<li><strong>分发线</strong>：在自用线基础上，另需 G0b（TimeDomain 书面授权），且 G7 署名链接必须做。</li>
+</ul>
 </div>
 <table>
   <tr><th>编号</th><th>任务</th><th>文件</th><th>工时</th></tr>
-  <tr><td><strong>G0</strong></td><td><span class="tag tag-x">前置</span> 等 audio.cpp 含 <code>ace_music</code> 的 release，或自建并钉住该构建（含 SHA）</td><td>—</td><td>不可控 / 8–16h</td></tr>
-  <tr><td><strong>G0b</strong></td><td><span class="tag tag-x">前置</span> 确定自用 vs 分发；若分发，取得 TimeDomain 书面授权（§4.3）</td><td>—</td><td>商务时间</td></tr>
+  <tr><td><strong>G0</strong></td><td><span class="tag tag-x">自用线前置</span> 从 audio.cpp 源码构建含 <code>ace_music</code> 的 server，钉住该构建（含 SHA-256）</td><td>—</td><td>8–16h</td></tr>
+  <tr><td><strong>G0b</strong></td><td><span class="tag tag-x">仅分发线</span> 取得 TimeDomain 书面授权（§4.3）；自用线跳过</td><td>—</td><td>商务时间</td></tr>
   <tr><td>G1</td><td>组件目录加 ACE Music set（HF URL 钉 <code>9ab4e8fc…</code> + SHA-256）</td><td><span class="file-ref">distribution/components-src/audio-cpp.json</span></td><td>2h</td></tr>
   <tr><td>G2</td><td>新建 adapter，照 <code>audio_cpp_ace_step.rs</code> 范式；<code>session_options</code> 设 <code>mem_saver=true</code> + <code>decoder_tile_frames=64</code></td><td><span class="file-ref">audio_cpp_ace_music.rs</span>（新建）</td><td>16h</td></tr>
   <tr><td>G3</td><td>注册引擎：capabilities + install state + cancellation + progress</td><td><span class="file-ref">lib.rs</span></td><td>4h</td></tr>
   <tr><td>G4</td><td>前端引擎选择器 + <strong>互斥编排</strong>（8GB 下两引擎不同时驻留）</td><td><span class="file-ref">CreatePanel.tsx</span></td><td>4h</td></tr>
   <tr><td>G5</td><td>风格提示词适配：<strong>≤4096 字符</strong>、<strong>只送大/小调</strong>（民族调式靠描述引导）</td><td><span class="file-ref">assistant.rs</span></td><td>4h</td></tr>
   <tr><td>G6</td><td>中文歌词检测 → 提示可选 ACE Music（不强制路由）</td><td><span class="file-ref">CreatePanel.tsx</span></td><td>2h</td></tr>
-  <tr><td>G7</td><td>署名链接（若分发）：创作/播放界面 + 关于页 + README</td><td>UI + 文档</td><td>3h</td></tr>
+  <tr><td>G7</td><td><strong>署名链接</strong>（仅分发线）：创作/播放界面 + 关于页 + README</td><td>UI + 文档</td><td>3h</td></tr>
   <tr><td>G8</td><td><strong>8GB 本机实测</strong>：Q8_0 + mem_saver，验证显存峰值与中文歌词覆盖率（目标 8/8）</td><td>—</td><td>3h</td></tr>
 </table>
 
@@ -985,7 +993,7 @@ We train MERT2, SheetSage2-AR, and YuE2 primarily on <strong>CC0 music and synth
   <li><strong>H 后（最快，0.5–1 天）：</strong>拿到"中文国风离 YuE2 分布有多远"的<strong>可度量数字</strong> + 15 个内置权重的听感对比。不保证音质提升，但<strong>保证决策有据</strong></li>
   <li><strong>A–D 后：</strong>YuE2 中文歌从"完全不中国"到"有点中国味"——流派能定位、乐器名能出现、歌词韵律基本对</li>
   <li><strong>C 后：</strong>从"有点中国味"到"勉强能听"——示例锚点让模型有形状参照</li>
-  <li><strong>G 后（门槛解除后）：</strong>多一个可对比引擎 + 10 分钟长歌能力。<strong>不保证中文国风显著更好</strong>（仅小幅领先，且只认大小调）</li>
+  <li><strong>G 后（自用线，门槛解除后）：</strong>多一个可对比引擎 + 10 分钟长歌能力。<strong>不保证中文国风显著更好</strong>（仅小幅领先，且只认大小调）</li>
   <li><strong>E 后：</strong>从"勉强能听"到"真正中国风"——<strong>唯一能精确控制民族调式的路</strong>，但需先过显存与数据两关</li>
   <li><strong>K 后（若采用）：</strong>绕开"模型不会写中国旋律"——旋律由你提供，模型只负责中文演唱</li>
   <li><strong>F 后：</strong>持续产出高质量中文歌，质量不再退化</li>

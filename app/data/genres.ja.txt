@@ -33,6 +33,7 @@ bubblegum bass	バブルガム・ベース
 bubblegum dance	バブルガム・ダンス
 cabaret	キャバレー
 cajun	ケイジャン
+cantopop	広東語ポップス
 cape verdean	カーボベルデ音楽
 caribbean	カリブ音楽
 carnatic	カルナータカ音楽（南インド古典）
@@ -40,6 +41,15 @@ celtic	ケルト音楽
 chanson	シャンソン
 chillstep	チルステップ
 chillsynth	チルシンセ
+chinese ballad	中国語バラード
+chinese epic rock	中国エピックロック
+chinese folk	中国民謡
+chinese jazz	中国語ジャズ
+chinese opera	中国戯曲
+chinese pop	中国語ポップス
+chinese r&b	中国語R&B
+chinese rock	中国ロック
+chinese traditional	中国伝統音楽
 classical	クラシック
 cloud rap	クラウド・ラップ
 coptic	コプト音楽
@@ -60,6 +70,7 @@ goa trance	ゴア・トランス
 grime	グライム
 griot	グリオ（西アフリカの語り部）
 grunge	グランジ
+guofeng	国風
 hip hop	ヒップホップ
 house	ハウス
 hyphy	ハイフィー（ベイエリア・ラップ）
@@ -75,6 +86,7 @@ mariachi	マリアッチ
 math rock	マスロック
 merengue	メレンゲ
 motown	モータウン
+national trend	国潮（ナショナルトレンド）
 new jack swing	ニュー・ジャック・スウィング
 new wave	ニュー・ウェイヴ
 p-funk	Pファンク

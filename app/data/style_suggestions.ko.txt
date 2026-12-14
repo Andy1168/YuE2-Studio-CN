@@ -49,8 +49,7 @@ catchy chant hook	귀에 꽂히는 구호 훅
 cathedral choir swells	대성당 합창의 고조
 celebratory	축제 같은
 cello	첼로
-chinese epic rock	중국 서사 록
-chinese pop	중국 팝
+chinese percussion	중국 타악기
 chinese traditional folk	중국 전통 민속 음악
 chopped vocal hooks	잘게 자른 보컬 훅
 cinematic	영화 같은
@@ -86,6 +85,7 @@ decelerating	점점 느려지는
 deep sub-bass	깊은 서브 베이스
 disco	디스코
 distorted guitars	디스토션 기타
+dizi flutter tongue	디쯔 플러터 텅잉
 DJ	DJ
 double-kick drums	더블 킥 드럼
 dramatic	극적인
@@ -106,6 +106,7 @@ electro swing	일렉트로 스윙
 electronic	일렉트로닉
 electronic drums	전자 드럼
 electronic textures	전자적 질감
+elegant restraint	절제된 우아함
 emotion	감정
 emotional	감성적인
 emotional and expressive	감성적이고 표현력 있는
@@ -115,6 +116,7 @@ energetic	에너지 넘치는
 energetic and joyful	활기차고 즐거운
 english	영어
 epic	장대한
+erhu vibrato slides	얼후 비브라토 슬라이드
 escalating tension	고조되는 긴장감
 ethereal	천상의, 몽환적인
 eurobeat	유로비트
@@ -155,6 +157,7 @@ groovy soulful jazz-funk	그루비하고 소울풀한 재즈 펑크
 growling	그로울링
 guitar	기타
 guitar solo	기타 솔로
+guzheng glissando	구정 글리산도
 halftime bridge switch	브리지에서 하프타임 전환
 hammond organ	해먼드 오르간
 happy	행복한
@@ -201,6 +204,7 @@ less drum	드럼 적게
 light pop	라이트 팝
 live vocal style	라이브 보컬 스타일
 lively fiddle	경쾌한 피들
+luo gong	소라(작은 징)
 lush orchestral strings	풍성한 오케스트라 현악
 lush riffs	풍성한 리프
 lyrical memorable melody	서정적이고 기억에 남는 멜로디
@@ -239,6 +243,7 @@ new age	뉴에이지
 new orleans brass-funk	뉴올리언스 브라스 펑크
 nostalgic	향수를 불러일으키는
 obsessive	집착하는
+opera-style vocal delivery	희곡풍 창법
 orchestra jazz	오케스트라 재즈
 overdriven guitar	오버드라이브 기타
 overdriven organ	오버드라이브 오르간
@@ -247,10 +252,12 @@ palm-muted guitar riff	팜뮤트 기타 리프
 palm-muted riffs	팜뮤트 리프
 palmas	팔마스 (플라멩코 손뼉)
 peaceful	평화로운
+pentatonic melodic character	5음 음계 선율
 percussion	퍼커션
 piano	피아노
 piano stabs	피아노 스탭
 pipa	비파
+pipa tremolo	비파 트레몰로
 pizzicato strings	피치카토 현악
 playful	장난스러운
 playful mandarin duet	장난스러운 중국어 듀엣
@@ -332,6 +339,7 @@ studio quality	스튜디오 품질
 sub-bass	서브 베이스
 subtle chorus width	은은한 코러스 폭
 sung-rap verses in punjabi	펀자브어 싱잉 랩 벌스
+suona-driven chorus	수오나 주도의 후렴
 super eurobeat	슈퍼 유로비트
 surprise	놀라움
 sweet vibe	달콤한 분위기

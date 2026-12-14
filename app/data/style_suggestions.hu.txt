@@ -49,8 +49,7 @@ catchy chant hook	fülbemászó kántáló refrén
 cathedral choir swells	katedrális kórus hullámai
 celebratory	ünnepélyes
 cello	cselló
-chinese epic rock	kínai epikus rock
-chinese pop	kínai pop
+chinese percussion	kínai ütőhangszerek
 chinese traditional folk	hagyományos kínai népzene
 chopped vocal hooks	szabdalt vokálmotívumok
 cinematic	filmszerű
@@ -86,6 +85,7 @@ decelerating	lassuló
 deep sub-bass	mély szubbasszus
 disco	diszkó
 distorted guitars	torzított gitárok
+dizi flutter tongue	dizi pergetett nyelvvel
 DJ	DJ
 double-kick drums	duplázós lábdob
 dramatic	drámai
@@ -106,6 +106,7 @@ electro swing	electro swing
 electronic	elektronikus
 electronic drums	elektronikus dobok
 electronic textures	elektronikus textúrák
+elegant restraint	elegáns visszafogottság
 emotion	érzelem
 emotional	érzelmes
 emotional and expressive	érzelmes és kifejező
@@ -115,6 +116,7 @@ energetic	energikus
 energetic and joyful	energikus és vidám
 english	angol nyelvű
 epic	epikus
+erhu vibrato slides	erhu vibrato és glissando
 escalating tension	fokozódó feszültség
 ethereal	éterien légies
 eurobeat	eurobeat
@@ -155,6 +157,7 @@ groovy soulful jazz-funk	lüktető, soulos jazz-funk
 growling	hörgő
 guitar	gitár
 guitar solo	gitárszóló
+guzheng glissando	gucseng glissando
 halftime bridge switch	felezett tempójú átvezetés
 hammond organ	Hammond-orgona
 happy	vidám
@@ -201,6 +204,7 @@ less drum	visszafogott dob
 light pop	könnyed pop
 live vocal style	élő hatású énekstílus
 lively fiddle	élénk népi hegedű
+luo gong	luo gong
 lush orchestral strings	gazdag nagyzenekari vonósok
 lush riffs	telt riffek
 lyrical memorable melody	lírai, emlékezetes dallam
@@ -239,6 +243,7 @@ new age	new age
 new orleans brass-funk	New Orleans-i rézfúvós funk
 nostalgic	nosztalgikus
 obsessive	megszállott, hipnotikus
+opera-style vocal delivery	operai stílusú ének
 orchestra jazz	nagyzenekari jazz
 overdriven guitar	túlvezérelt gitár
 overdriven organ	túlvezérelt orgona
@@ -247,10 +252,12 @@ palm-muted guitar riff	tenyérrel tompított gitárriff
 palm-muted riffs	tenyérrel tompított riffek
 palmas	palmas (flamenco taps)
 peaceful	békés
+pentatonic melodic character	pentaton dallam
 percussion	ütőhangszerek
 piano	zongora
 piano stabs	szaggatott zongoraakkordok
 pipa	pipa (kínai lant)
+pipa tremolo	pipa tremolo
 pizzicato strings	pizzicato vonósok
 playful	játékos
 playful mandarin duet	játékos mandarin duett
@@ -332,6 +339,7 @@ studio quality	stúdióminőség
 sub-bass	szubbasszus
 subtle chorus width	finom kórus-szélesség
 sung-rap verses in punjabi	pandzsábi dallamos rap verzék
+suona-driven chorus	szuonával vezetett refrén
 super eurobeat	super eurobeat
 surprise	meglepetés
 sweet vibe	édes hangulat

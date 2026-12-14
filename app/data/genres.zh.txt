@@ -33,6 +33,7 @@ bubblegum bass	泡泡糖贝斯
 bubblegum dance	泡泡糖舞曲
 cabaret	卡巴莱
 cajun	卡津音乐
+cantopop	粤语流行
 cape verdean	佛得角音乐
 caribbean	加勒比风
 carnatic	卡纳提克（南印度古典）
@@ -40,6 +41,15 @@ celtic	凯尔特
 chanson	法国香颂
 chillstep	舒缓回响贝斯
 chillsynth	舒缓合成器
+chinese ballad	华语抒情
+chinese epic rock	中国史诗摇滚
+chinese folk	中国民歌
+chinese jazz	华语爵士
+chinese opera	中国戏曲
+chinese pop	华语流行
+chinese r&b	华语节奏布鲁斯
+chinese rock	中国摇滚
+chinese traditional	中国传统音乐
 classical	古典
 cloud rap	云说唱
 coptic	科普特音乐
@@ -60,6 +70,7 @@ goa trance	果阿恍惚
 grime	污垢说唱（Grime）
 griot	格里奥（西非说唱诗人）
 grunge	垃圾摇滚
+guofeng	国风
 hip hop	嘻哈
 house	浩室
 hyphy	海菲（湾区说唱）
@@ -75,6 +86,7 @@ mariachi	墨西哥流浪乐队
 math rock	数学摇滚
 merengue	梅伦格
 motown	摩城
+national trend	国潮
 new jack swing	新杰克摇摆
 new wave	新浪潮
 p-funk	P 放克
