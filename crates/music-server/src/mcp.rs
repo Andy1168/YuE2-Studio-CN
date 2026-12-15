@@ -566,6 +566,7 @@ const JOURNAL: &[(&str, &str, &str)] = &[
     ("dataset_song_delete", "updated", "dataset"),
     ("dataset_take_as_is", "updated", "dataset"),
     ("dataset_delete", "deleted", "dataset"),
+    ("dataset_diagnostics_measure", "started", "dataset"),
     ("dataset_prepare", "started", "preparation"),
     ("dataset_prepare_train_after", "updated", "preparation"),
     ("dataset_prepare_cancel", "cancelled", "preparation"),
@@ -3457,6 +3458,12 @@ fn tools() -> &'static [Tool] {
                 call: |args| get(format!("/v1/training/datasets/{}/diagnostics", segment(&text(args, "dataset_id")?))),
             },
             Tool {
+                name: "dataset_diagnostics_measure",
+                description: "Measure a dataset against the frozen YuE2 base without training: the trainer prepares its songs and scores each one's planner CE and decoder MSE. Needs the graphics card to itself; the pass runs in the background, so read dataset_diagnostics_get for its status and the numbers when it is done. A reading, not a gate: it never decides whether training may start.",
+                schema: || id_only("dataset_id", "dataset id"),
+                call: |args| post(format!("/v1/training/datasets/{}/diagnostics", segment(&text(args, "dataset_id")?)), json!({})),
+            },
+            Tool {
                 name: "training_pack_install",
                 description: "Download the standard trainer and its weights. With base_id, install a separate base listed by detailed training_status.",
                 schema: || object(json!({ "base_id": { "type": "string" } }), &[]),
@@ -5257,5 +5264,18 @@ mod tests {
         assert_eq!((tool.schema)()["required"], json!(["dataset_id"]));
         assert_eq!(annotations(tool.name)["readOnlyHint"], true, "a measurement never starts a run");
         assert!(SKILL.contains("`dataset_diagnostics_get`"), "the skill tells an agent about the reading");
+    }
+
+    #[test]
+    fn the_measurement_starts_from_the_training_page_and_is_not_a_training_gate() {
+        let tool = tools().iter().find(|tool| tool.name == "dataset_diagnostics_measure").expect("the training page can start a measurement");
+        let call = (tool.call)(&json!({ "dataset_id": "cn album" })).unwrap();
+        assert_eq!(call.method, Method::POST);
+        assert_eq!(call.path, "/v1/training/datasets/cn%20album/diagnostics");
+        assert_eq!((tool.schema)()["required"], json!(["dataset_id"]));
+        assert_eq!(annotations(tool.name)["readOnlyHint"], false, "starting a pass changes what the studio is doing");
+        assert!(SKILL.contains("`dataset_diagnostics_measure`"), "the skill tells an agent how to start a pass");
+        assert!(SKILL.contains("not a gate"), "the skill says the reading never decides whether training may start");
+        assert_eq!(journal_facts(tool.name, &json!({ "dataset_id": "cn album" })), Some(("started", "dataset")));
     }
 }

@@ -201,6 +201,47 @@ export function importDataset(files: File[]): Promise<Dataset> {
 
 export const revealDataset = (id: string) => call<void>(`/v1/training/datasets/${id}/reveal`, { method: 'POST' });
 
+/** The frozen base model's no-training measurement of an album. */
+export interface DiagnosticStatus {
+  dataset_id: string;
+  state: 'running' | 'done' | 'failed';
+  stage: string | null;
+  started_at: number;
+  finished_at: number | null;
+  error: string | null;
+}
+
+export interface DiagnosticItem {
+  id: string;
+  ar_ce: number;
+  nar_mse: number;
+  ar_tokens: number | null;
+  window: number | null;
+}
+
+export interface DiagnosticReport {
+  /** Most unfamiliar planner first. */
+  items: DiagnosticItem[];
+  summary: {
+    items: number;
+    ar_ce_mean: number | null;
+    nar_mse_mean: number | null;
+    ar_targets: string | null;
+  };
+}
+
+export interface DatasetDiagnostics {
+  dataset_id: string;
+  stage: string;
+  file: string;
+  status: DiagnosticStatus | null;
+  report: DiagnosticReport | null;
+}
+
+/** 404 until a pass has been started; after that the status is always there. */
+export const fetchDatasetDiagnostics = (id: string) => call<DatasetDiagnostics>(`/v1/training/datasets/${id}/diagnostics`, { headers: SELF_READ });
+export const measureDataset = (id: string) => call<DiagnosticStatus>(`/v1/training/datasets/${id}/diagnostics`, { method: 'POST' });
+
 export const updateItem = (id: string, item: string, patch: Partial<Pick<DatasetItem, 'title' | 'artist' | 'style' | 'lyrics' | 'instrumental'>>) =>
   call<Dataset>(`/v1/training/datasets/${id}/items/${item}`, json('PATCH', patch));
 export const deleteItem = (id: string, item: string) => call<Dataset>(`/v1/training/datasets/${id}/items/${item}`, { method: 'DELETE' });

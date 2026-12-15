@@ -439,6 +439,30 @@ pub struct CardHooks {
     pub give_back: Box<dyn FnOnce() -> futures_util::future::BoxFuture<'static, ()> + Send>,
 }
 
+/// How the no-training measurement of a dataset stands. A reading, not a run:
+/// it never decides whether training may start.
+const DIAGNOSTIC_STATUS: &str = "status.json";
+const DIAGNOSTIC_LOG: &str = "diagnostic.log";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DiagnosticState {
+    Running,
+    Done,
+    Failed,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DiagnosticStatus {
+    pub dataset_id: String,
+    pub state: DiagnosticState,
+    /// The trainer stage at work, latest first in the log.
+    pub stage: Option<String>,
+    pub started_at: u64,
+    pub finished_at: Option<u64>,
+    pub error: Option<String>,
+}
+
 pub struct Training {
     root: PathBuf,
     engine: String,
@@ -454,6 +478,8 @@ pub struct Training {
     step_stages: std::sync::Mutex<yue_train::StepStages>,
     /// The trainer said its card has no BF16 for the ConvRot8 layers and took the F32 path, several times slower.
     f32_path: std::sync::atomic::AtomicBool,
+    /// The dataset whose no-training measurement is going now, if any.
+    diagnostics: tokio::sync::Mutex<Option<String>>,
 }
 
 /// How a training run ended, for whoever counts finished work: `Ok` done, `Err` the reason, and whether it was stopped.
@@ -888,6 +914,7 @@ impl Training {
             ended: std::sync::OnceLock::new(),
             step_stages: std::sync::Mutex::new(yue_train::StepStages::default()),
             f32_path: std::sync::atomic::AtomicBool::new(false),
+            diagnostics: tokio::sync::Mutex::new(None),
         };
         training.remove_older_trainers();
         training
@@ -1320,6 +1347,182 @@ impl Training {
             bail!("{} has no song measurements", path.display());
         }
         Ok(report)
+    }
+
+    /// What the pass scores against: the installed stock ConvRot. A run
+    /// verifies this checkpoint's SHA-256 before writing an adapter; a
+    /// measurement writes nothing the base could corrupt, so hashing several
+    /// GB on the click would only keep the training page waiting with no
+    /// status to show. The pack's install record and the file itself are enough.
+    fn diagnostic_checkpoint(&self) -> Result<PathBuf> {
+        let asset = Self::training_base_asset(STOCK_BASE)?;
+        if !self.installed(asset) {
+            bail!("Install the YuE2 training base `{}` before measuring.", asset.label);
+        }
+        let checkpoint = self.root.join(asset.relative_path);
+        if !checkpoint.is_file() {
+            bail!("the YuE2 training base is missing: {}", checkpoint.display());
+        }
+        Ok(checkpoint)
+    }
+
+    /// The pass's own bookkeeping, beside its JSONL. Kept on disk so the
+    /// training page can read where the measurement stands after a restart.
+    fn diagnostic_status_file(dir: &Path) -> PathBuf {
+        dir.join(DIAGNOSTIC_STATUS)
+    }
+
+    pub fn diagnostic_status(&self, id: &str) -> Option<DiagnosticStatus> {
+        let path = Self::diagnostic_status_file(&self.diagnostics_dir(id).ok()?);
+        let mut status: DiagnosticStatus = read_json(&path)?;
+        // A pass writes `running` before it spawns and rewrites the file when it
+        // ends. Kill the service mid-pass and that file outlives its process:
+        // the training page would poll forever with "measure" disabled. Only a
+        // pass in this process holds the slot, so an empty slot proves the file
+        // is stale. Close it as failed so the user can measure again.
+        if status.state == DiagnosticState::Running {
+            if let Ok(slot) = self.diagnostics.try_lock() {
+                if slot.is_none() {
+                    status.state = DiagnosticState::Failed;
+                    status.stage = None;
+                    status.error = Some("the measurement was interrupted before it finished; measure again".into());
+                    status.finished_at = Some(crate::unix_millis());
+                    let _ = write_json(&path, &status);
+                }
+            }
+        }
+        Some(status)
+    }
+
+    /// Whether a measurement has the card now. Unlike `active_run`, a pass is
+    /// not a run, so every other holder of the card has to ask separately.
+    pub async fn diagnostic_running(&self) -> bool {
+        self.diagnostics.lock().await.is_some()
+    }
+
+    /// Starts one no-training measurement of a prepared-capable dataset: the
+    /// trainer's preparation stages, then `--eval-base-loss` on the frozen
+    /// base. The card is read only by those stages; unlike [`Training::start`]
+    /// this writes no adapter, checkpoint, optimizer state or run record.
+    /// `tokenizer` and `companion` are the generation models the service has
+    /// selected, exactly the pair a training run would use.
+    pub async fn measure_dataset(self: &Arc<Self>, id: &str, tokenizer: PathBuf, companion: PathBuf) -> Result<DiagnosticStatus> {
+        let dataset = self.dataset(id)?;
+        if dataset.items.is_empty() {
+            bail!("the dataset has no songs yet");
+        }
+        if self.active_run().await.is_some() {
+            bail!("a training run is already going; measure once it ends");
+        }
+        let mut busy = self.diagnostics.lock().await;
+        if busy.is_some() {
+            bail!("a diagnostic pass is already going");
+        }
+        let (trainer, _) = self.select_trainer(None, None, false).await?;
+        let checkpoint = self.diagnostic_checkpoint()?;
+        let gpu = crate::cached_engine_gpu().map_err(anyhow::Error::msg)?;
+        let uuid = gpu.require_cuda()?.uuid.clone();
+        let audio = self.write_sidecars(&dataset)?;
+        let dir = self.diagnostics_dir(id)?;
+        fs::create_dir_all(&dir)?;
+        // The trainer insists on creating its output and prepared folders
+        // itself. Clear those from an earlier pass (the cache is deliberately
+        // kept so a re-measure reuses the latents, codes and scores), and do
+        // not leave a stale reading behind while the new one is in progress.
+        for folder in [yue_train::DIAGNOSTIC_OUTPUT_DIR, "prepared"] {
+            let old = dir.join(folder);
+            if old.exists() {
+                fs::remove_dir_all(&old)?;
+            }
+        }
+        let _ = fs::remove_file(dir.join(yue_train::BASE_LOSS_FILE));
+        let mut recipe = yue_train::Recipe::default();
+        recipe.lyric_timing = false;
+        let inputs = yue_train::TrainingInputs {
+            audio,
+            models: self.models_dir(),
+            checkpoint,
+            tokenizer,
+            companion,
+            run: dir.clone(),
+            vocals: self.vocals_dir(id)?,
+            trigger: dataset.trigger.clone(),
+            recipe,
+        };
+        let stages = yue_train::diagnostic_stages(&inputs);
+        let status = DiagnosticStatus {
+            dataset_id: id.to_owned(),
+            state: DiagnosticState::Running,
+            stage: None,
+            started_at: crate::unix_millis(),
+            finished_at: None,
+            error: None,
+        };
+        write_json(&Self::diagnostic_status_file(&dir), &status)?;
+        *busy = Some(id.to_owned());
+        drop(busy);
+        let training = Arc::clone(self);
+        let dataset_id = id.to_owned();
+        let libraries = crate::engine_bundle_root();
+        let running = status.clone();
+        tokio::spawn(async move {
+            let outcome = training.run_diagnostic(&dataset_id, &trainer, &uuid, &libraries, &dir, stages).await;
+            let mut done = running;
+            done.state = if outcome.is_ok() { DiagnosticState::Done } else { DiagnosticState::Failed };
+            done.error = outcome.as_ref().err().map(|error| format!("{error:#}"));
+            done.stage = None;
+            done.finished_at = Some(crate::unix_millis());
+            let _ = write_json(&Self::diagnostic_status_file(&dir), &done);
+            *training.diagnostics.lock().await = None;
+        });
+        Ok(status)
+    }
+
+    async fn run_diagnostic(&self, id: &str, trainer: &Path, uuid: &str, libraries: &Path, dir: &Path, stages: Vec<yue_train::TrainingStage>) -> Result<()> {
+        use std::io::Write;
+        let log_path = dir.join(DIAGNOSTIC_LOG);
+        fs::write(&log_path, b"")?;
+        for stage in stages {
+            if let Some(mut status) = self.diagnostic_status(id) {
+                status.stage = Some(stage.id.to_owned());
+                write_json(&Self::diagnostic_status_file(dir), &status)?;
+            }
+            let mut log = fs::OpenOptions::new().create(true).append(true).open(&log_path)?;
+            writeln!(log, "==== {}", stage.id)?;
+            music_core::process::runtime_beside(trainer);
+            let mut command = tokio::process::Command::new(trainer);
+            if let Some(path) = music_core::process::own_libraries_first(trainer) {
+                command.env("LD_LIBRARY_PATH", path);
+            }
+            let mut paths = vec![libraries.to_path_buf()];
+            paths.extend(std::env::var_os("PATH").iter().flat_map(std::env::split_paths));
+            if let Ok(path) = std::env::join_paths(paths) {
+                command.env("PATH", path);
+            }
+            dub_core::proc::outside_appimage(command.as_std_mut());
+            music_engine::yue_server::apply_child_gpu(command.as_std_mut(), music_engine::yue_server::ChildGpu::Cuda(uuid));
+            command.env("GGML_BACKEND", "CUDA0");
+            command
+                .args(&stage.args)
+                .current_dir(dir)
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::piped())
+                .kill_on_drop(true);
+            #[cfg(windows)]
+            command.creation_flags(0x0800_0000);
+            let output = command.output().await.with_context(|| format!("start {} for {}", trainer.display(), stage.id))?;
+            log.write_all(&output.stdout)?;
+            log.write_all(&output.stderr)?;
+            if !output.status.success() {
+                let tail = String::from_utf8_lossy(&output.stderr);
+                bail!("{} failed ({}): {}", stage.id, output.status, tail.trim().chars().rev().take(600).collect::<String>().chars().rev().collect::<String>());
+            }
+        }
+        let measured = dir.join(yue_train::DIAGNOSTIC_OUTPUT_DIR).join(yue_train::BASE_LOSS_FILE);
+        fs::copy(&measured, dir.join(yue_train::BASE_LOSS_FILE))
+            .with_context(|| format!("the diagnostic wrote no {}", measured.display()))?;
+        Ok(())
     }
 
     fn save_dataset(&self, dataset: &Dataset) -> Result<()> {
@@ -2630,6 +2833,48 @@ pub fn plain_lyrics(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn interrupted_status(id: &str, training: &Training) -> PathBuf {
+        let dir = training.diagnostics_dir(id).unwrap();
+        fs::create_dir_all(&dir).unwrap();
+        write_json(&Training::diagnostic_status_file(&dir), &DiagnosticStatus {
+            dataset_id: id.into(),
+            state: DiagnosticState::Running,
+            stage: Some("scores".into()),
+            started_at: 123,
+            finished_at: None,
+            error: None,
+        }).unwrap();
+        Training::diagnostic_status_file(&dir)
+    }
+
+    #[test]
+    fn an_interrupted_measurement_stops_reading_as_running_after_a_restart() {
+        let root = tempfile::tempdir().unwrap();
+        let training = Training::new(root.path(), "yue2");
+        let path = interrupted_status("album", &training);
+        let read = training.diagnostic_status("album").unwrap();
+        assert_eq!(read.state, DiagnosticState::Failed);
+        assert_eq!(read.stage, None);
+        assert!(read.error.unwrap().contains("interrupted"));
+        // Persisted, so the page does not resurrect the stale "running" on its next poll.
+        let again: DiagnosticStatus = read_json(&path).unwrap();
+        assert_eq!(again.state, DiagnosticState::Failed);
+        assert!(again.finished_at.is_some());
+    }
+
+    #[test]
+    fn a_live_measurement_is_not_mistaken_for_an_interrupted_one() {
+        let root = tempfile::tempdir().unwrap();
+        let training = Training::new(root.path(), "yue2");
+        let path = interrupted_status("album", &training);
+        *training.diagnostics.try_lock().unwrap() = Some("album".into());
+        let read = training.diagnostic_status("album").unwrap();
+        assert_eq!(read.state, DiagnosticState::Running);
+        assert_eq!(read.stage.as_deref(), Some("scores"));
+        let on_disk: DiagnosticStatus = read_json(&path).unwrap();
+        assert_eq!(on_disk.state, DiagnosticState::Running);
+    }
 
     #[test]
     fn independently_installed_bases_do_not_share_the_stock_path() {

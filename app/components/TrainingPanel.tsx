@@ -30,6 +30,7 @@ import { HotStepSa3Training, sa3TrainingText } from './HotStepSa3Training';
 import {
   Dataset,
   DatasetItem,
+  type DatasetDiagnostics,
   FieldCondition,
   PickedFile,
   PrepareRequest,
@@ -52,6 +53,8 @@ import {
   deleteRun,
   describeItem,
   fetchTraining,
+  fetchDatasetDiagnostics,
+  measureDataset,
   downloadSize,
   importDataset,
   installCheckpoint,
@@ -752,6 +755,74 @@ const SongsStep: React.FC<{
   );
 };
 
+/** The frozen base's reading of this album, started from the training page.
+ *  A measurement needs the card to itself, so it is disabled while anything
+ *  else uses it; the pass itself runs on the service and is polled here. */
+const DatasetDiagnosticsCard: React.FC<{ datasetId: string; busy: boolean; onError: (message: string) => void }> = ({ datasetId, busy, onError }) => {
+  const { language } = useI18n();
+  const words = trainingPanelStrings[language as keyof typeof trainingPanelStrings] ?? trainingPanelStrings.en;
+  const [reading, setReading] = useState<DatasetDiagnostics | null>(null);
+  const [starting, setStarting] = useState(false);
+  const load = useCallback(async () => {
+    try {
+      setReading(await fetchDatasetDiagnostics(datasetId));
+    } catch (problem) {
+      // 404 is the service saying this album has never been measured
+      if ((problem as { status?: number })?.status === 404) setReading(null);
+      else onError(errorText(problem));
+    }
+  }, [datasetId, onError]);
+  useEffect(() => { void load(); }, [load]);
+  const running = reading?.status?.state === 'running';
+  useEffect(() => (running ? poll(load, 1500) : undefined), [running, load]);
+  const measure = async () => {
+    setStarting(true);
+    try {
+      await measureDataset(datasetId);
+      await load();
+    } catch (problem) {
+      onError(errorText(problem));
+    } finally {
+      setStarting(false);
+    }
+  };
+  const status = reading?.status ?? null;
+  const report = reading?.report ?? null;
+  const number = (value: number | null) => value === null ? '—' : value.toFixed(3);
+  return (
+    <section className={CARD} data-testid="dataset-diagnostics">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className={LABEL}>{words.diagnosticsTitle}</p>
+          <p className={HINT}>{words.diagnosticsIntro}</p>
+        </div>
+        <button type="button" className={OUTLINE} disabled={busy || running || starting} onClick={() => void measure()}>
+          {running || starting ? <Loader2 size={14} className="animate-spin" /> : <Cpu size={14} />}
+          {report ? words.diagnosticsRemeasure : words.diagnosticsMeasure}
+        </button>
+      </div>
+      {status?.state === 'running' && <p className={`${HINT} mt-2`}>{words.diagnosticsRunning.replace('{stage}', status.stage ?? '')}</p>}
+      {status?.state === 'failed' && <div className="mt-2"><ErrorNote compact text={words.diagnosticsFailed.replace('{error}', status.error ?? '')} /></div>}
+      {!report && status?.state !== 'running' && status?.state !== 'failed' && <p className={`${HINT} mt-2`}>{words.diagnosticsEmpty}</p>}
+      {report && <>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div><p className={LABEL}>{words.diagnosticsPlanner}</p><p className="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-white">{number(report.summary.ar_ce_mean)}</p></div>
+          <div><p className={LABEL}>{words.diagnosticsDecoder}</p><p className="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-white">{number(report.summary.nar_mse_mean)}</p></div>
+        </div>
+        <p className={`${LABEL} mt-3`}>{words.diagnosticsUnfamiliar} · {report.summary.items}</p>
+        <ul className="mt-1 space-y-1">
+          {report.items.slice(0, 5).map(item => (
+            <li key={item.id} className="flex flex-wrap justify-between gap-2 text-xs text-zinc-700 dark:text-zinc-200">
+              <span className="truncate">{item.id}</span>
+              <span className="text-zinc-500">CE {item.ar_ce.toFixed(3)} · MSE {item.nar_mse.toFixed(3)}</span>
+            </li>
+          ))}
+        </ul>
+      </>}
+    </section>
+  );
+};
+
 /** Step two: what will be trained, checked, and the button that starts it. */
 const TrainStep: React.FC<{ state: TrainingState; recipe: Recipe; setRecipe: (recipe: Recipe) => void; baseId: string; setBaseId: (id: string) => void; dataset: Dataset; job: PrepareStatus | null; onBack: () => void; onStarted: () => void; onChanged: (dataset: Dataset) => void; onRefresh: () => void; onError: (message: string) => void; ownModelFile: string | null }> = ({ state, recipe, setRecipe, baseId, setBaseId, dataset, job, onBack, onStarted, onChanged, onRefresh, onError, ownModelFile }) => {
   const { t, tt, songs } = useStrings();
@@ -899,6 +970,7 @@ const TrainStep: React.FC<{ state: TrainingState; recipe: Recipe; setRecipe: (re
         </button>
         {advanced && <RecipeForm recipe={recipe} defaults={state.recipe_defaults} fields={state.recipe_fields} onChange={setRecipe} except={['stop']} />}
       </section>
+      <DatasetDiagnosticsCard datasetId={dataset.id} busy={Boolean(state.active || preparing)} onError={onError} />
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white/90 p-3 dark:border-white/10 dark:bg-zinc-950/90">
         <button type="button" onClick={onBack} className={OUTLINE}><ChevronLeft size={14} />{t('trainingBackSongs')}</button>
         <div className="flex items-center gap-3">

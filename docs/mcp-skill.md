@@ -265,13 +265,17 @@ ConvRot and decoder companion are recorded by SHA-256. Place a matching custom
 ConvRot Safetensors in `training_own_base_folder` and select its generation
 GGUF in Settings before training it. The installed LoRA shows which base fits
 the selected generation model. Use `training_base: true` with
-`training_pack_cancel` to stop a base download. Once the album has a prepared
-set, `dataset_diagnostics_get` reads the frozen base model's measurement of
-it: planner CE and decoder MSE per song, most unfamiliar first, plus the album
-means, from the trainer's no-training pass. It is a reading, not a gate or a
-training run - use it to see how far the album is from what YuE2 already knows
-before committing to a run. Compare albums of a similar style: dense music
-reads higher.
+`training_pack_cancel` to stop a base download. To see how far an album is
+from what YuE2 already knows before committing to a run,
+`dataset_diagnostics_measure` asks for its no-training measurement: the
+trainer prepares the songs and scores the frozen base's planner CE and decoder
+MSE per item. It needs the graphics card to itself, so it is refused while a
+song renders, songs are prepared or a run trains. It answers a `status` and
+runs in the background; `dataset_diagnostics_get` reads that status, then the
+per-song numbers (most unfamiliar first) and the album means when it is done,
+or a 404 before a pass has ever been started. It is a reading, not a gate and
+not a training run: no adapter, optimizer state or checkpoint is written.
+Compare albums of a similar style: dense music reads higher.
 
 For HeartMuLa adapter training, use `hotstep_heartmula_training_status`,
 `hotstep_heartmula_training_install` and `hotstep_heartmula_training_start`.

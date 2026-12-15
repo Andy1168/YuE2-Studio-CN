@@ -668,6 +668,30 @@ pub fn base_loss_report(text: &str) -> BaseLossReport {
     report
 }
 
+/// A prepared `dataset.json`, the shape the joint trainer scores. Kept beside
+/// [`training_stages`], whose prepare stage writes exactly this file.
+pub const PREPARED_DATASET: &str = "prepared/dataset.json";
+/// Where the diagnostic writes its JSONL. The trainer asks for a folder it may
+/// create itself, so this is separate from the preparation folders.
+pub const DIAGNOSTIC_OUTPUT_DIR: &str = "measurement";
+
+/// The no-training pass the training page can start for a dataset: exactly the
+/// preparation stages a run would do, then the frozen base's measurement in
+/// place of `train`. Lyric alignment and every training argument are dropped,
+/// so an 8 GB card can read a dataset it could not train on.
+pub fn diagnostic_stages(inputs: &TrainingInputs) -> Vec<TrainingStage> {
+    let mut stages = training_stages(inputs);
+    stages.retain(|stage| stage.id != "train" && stage.id != "align");
+    stages.push(base_loss_stage(
+        &inputs.checkpoint,
+        &inputs.companion,
+        &inputs.run.join(PREPARED_DATASET),
+        &inputs.run.join(DIAGNOSTIC_OUTPUT_DIR),
+        inputs.recipe.seed,
+    ));
+    stages
+}
+
 /// The two sidecars a song needs beside its audio.
 pub fn sidecars(style: &str, lyrics: &str, instrumental: bool) -> [(&'static str, String); 2] {
     let style = style.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -1082,6 +1106,28 @@ mod tests {
         assert!(args.iter().any(|arg| arg == "--eval-base-loss"), "the pass must ask for the frozen base measurement");
         for training_only in ["--steps", "--save-every", "--optimizer", "--resume", "--grad-accum", "--lr"] {
             assert!(!args.iter().any(|arg| arg == training_only), "{training_only} would start a run");
+        }
+    }
+
+    #[test]
+    fn the_diagnostic_pass_prepares_the_album_then_measures_instead_of_training() {
+        let inputs = TrainingInputs {
+            audio: "a".into(), models: "m".into(), checkpoint: "base.safetensors".into(),
+            tokenizer: "t.gguf".into(), companion: "c.safetensors".into(), run: "r".into(),
+            vocals: "v".into(), trigger: String::new(),
+            recipe: Recipe { lyric_timing: false, seed: 42, ..Recipe::default() },
+        };
+        let stages = diagnostic_stages(&inputs);
+        assert_eq!(stages.iter().map(|stage| stage.id).collect::<Vec<_>>(), ["latents", "codes", "scores", "prepare", DIAGNOSTIC_STAGE]);
+        let last: Vec<String> = stages.last().unwrap().args.iter().map(|arg| arg.to_string_lossy().into_owned()).collect();
+        let dataset = Path::new("r").join(PREPARED_DATASET).display().to_string();
+        let output = Path::new("r").join(DIAGNOSTIC_OUTPUT_DIR).display().to_string();
+        for pair in [["--dataset", dataset.as_str()], ["--output", output.as_str()], ["--seed", "42"]] {
+            assert!(last.windows(2).any(|window| window == pair), "{pair:?}");
+        }
+        assert!(last.iter().any(|arg| arg == "--eval-base-loss"));
+        for stage in &stages {
+            assert_ne!(stage.id, "train", "a diagnostic must never start a run");
         }
     }
 

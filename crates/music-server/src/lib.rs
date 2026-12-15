@@ -2091,7 +2091,7 @@ pub async fn serve_on_port(port: u16) -> anyhow::Result<()> {
         .route("/v1/training/datasets/{id}/items/{item}/audio", get(training_item_audio))
         .route("/v1/training/datasets/{id}/items/{item}/describe", post(prepare::describe_dataset_item))
         .route("/v1/training/datasets/{id}/prepare", post(prepare::start))
-        .route("/v1/training/datasets/{id}/diagnostics", get(dataset_diagnostics))
+        .route("/v1/training/datasets/{id}/diagnostics", get(dataset_diagnostics).post(measure_dataset_diagnostics))
         .route("/v1/lyrics/find", post(find_lyrics))
         .route("/v1/lyrics/syllables", post(lyric_syllables))
         // a clip of a long song is more than the router's 256 MB
@@ -4987,14 +4987,29 @@ async fn read_training_dataset(
 /// `--eval-base-loss` pass. A reading, not a gate: it never decides whether a
 /// run may start, and a dataset that has not been measured says so.
 async fn dataset_diagnostics(State(state): State<AppState>, Path(id): Path<String>) -> Result<Json<Value>, (StatusCode, Json<ApiError>)> {
-    let report = state.training.base_loss_report(&id)
-        .map_err(|error| api_error(StatusCode::NOT_FOUND, format!("{error:#}")))?;
+    let status = state.training.diagnostic_status(&id);
+    let report = state.training.base_loss_report(&id);
+    if report.is_err() && status.is_none() {
+        return Err(api_error(StatusCode::NOT_FOUND, format!("{:#}", report.err().unwrap())));
+    }
     Ok(Json(serde_json::json!({
         "dataset_id": id,
         "stage": music_engine::yue_train::DIAGNOSTIC_STAGE,
         "file": music_engine::yue_train::BASE_LOSS_FILE,
-        "report": report,
+        "status": status,
+        "report": report.ok(),
     })))
+}
+
+/// Starts the trainer's no-training measurement for one dataset. The card is
+/// read by the preparation stages and the frozen base pass, so it is refused
+/// while a song renders or a run trains; the status is then polled with GET.
+async fn measure_dataset_diagnostics(State(state): State<AppState>, Path(id): Path<String>) -> Result<Json<Value>, (StatusCode, Json<ApiError>)> {
+    card_free_for_training(&state).await.map_err(|reason| api_error(StatusCode::CONFLICT, reason))?;
+    let models = set_engine_models(&state).await.map_err(|reason| api_error(StatusCode::CONFLICT, reason))?;
+    let status = state.training.measure_dataset(&id, models.backbone, models.companion).await
+        .map_err(|error| api_error(StatusCode::CONFLICT, format!("{error:#}")))?;
+    Ok(Json(serde_json::to_value(status).map_err(|error| api_error(StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?))
 }
 
 fn training_dataset_view(mut dataset: training::Dataset, query: ReadTrainingDataset) -> anyhow::Result<Value> {
@@ -5379,6 +5394,9 @@ fn hotstep_trainer_uses_cuda12_on_eligible_windows_cards_only() {
 async fn card_free_of_training(state: &AppState, what: &str) -> Result<(), (StatusCode, Json<ApiError>)> {
     if state.training.active_run().await.is_some() {
         return Err(card_busy_training(what));
+    }
+    if state.training.diagnostic_running().await {
+        return Err(typed_coded_error(StatusCode::CONFLICT, "card_busy_diagnostic", format!("a dataset is being measured on the card; {what} once it finishes")));
     }
     evict_kept_models(state, &format!("to {what}")).await;
     Ok(())
@@ -15075,6 +15093,11 @@ async fn dispatch_music_job(state: AppState, mut request: CreateMusicJobRequest,
     state.minimax.stop().await;
     if state.training.active_run().await.is_some() {
         return (StatusCode::CONFLICT, Json(failed_request_job(request, engine_id, SongError::TrainingOnCard)));
+    }
+    // the diagnostic pass loads the VAE, SheetSage2 and the frozen base one
+    // after another; a song beside it would squeeze both on an 8 GB card
+    if state.training.diagnostic_running().await {
+        return (StatusCode::CONFLICT, Json(failed_request_job(request, engine_id, "A dataset is being measured on the card; start this song once the measurement finishes.")));
     }
     let backing = match request.backing_song_id.as_deref() {
         Some(id) => match backing_source(&state, id) {
