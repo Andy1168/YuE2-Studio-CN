@@ -362,12 +362,15 @@ Local score, sampling and LoRA controls apply to local generation.
   `outside_bonus` brings in chords outside the key. Ignored with a given `abc`.
 - `writing_examples` returns the official M-A-P requests closest to your idea - match
   their shape and density.
+- For a Mandarin or Cantonese song, `writing_guide` topic `chinese` adds the Chinese
+  instrument tags, pentatonic mode, rhyme classes, diction and the rule that keeps a
+  style the user already wrote.
 
 ## Recipes
 
 **A song from an idea**
 
-1. `writing_guide` topic `song`, `writing_examples` with the genre and mood.
+1. `writing_guide` topic `song` (plus `chinese` for a Mandarin or Cantonese song), `writing_examples` with the genre and mood.
 2. Write the style and lyrics yourself.
 3. `song_create` (with `title` and `cover_prompt`), then `studio_wait` with its `job_id`.
 4. `player_play` with the new song's id to let the user hear it; `ui_screenshot` shows it.

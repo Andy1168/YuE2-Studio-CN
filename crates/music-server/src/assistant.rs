@@ -104,6 +104,7 @@ pub const GUIDE_TOPICS: &[(&str, &str)] = &[
     ("score", "editing an ABC score in YuE2's dialect"),
     ("transcript", "turning recognised words into a lyric sheet"),
     ("sections", "marking the sections of a published lyric sheet without changing a word"),
+    ("chinese", "the extra rules for a Mandarin or Cantonese song: instruments, pentatonic mode, rhyme classes, diction and keeping a written style"),
 ];
 
 /// The rules the studio's own assistant is prompted with, as a guide for an
@@ -114,6 +115,7 @@ pub fn writing_guide(topic: &str) -> Option<String> {
         "song" => format!("{STYLE_CONTRACT}\n\n{LYRICS_RULES}{DICTION_RULE}{DUET_RULE}\n\n{EXTRA}\n\n{VALIDATION}"),
         "style" => format!("For a new song:\n{STYLE_CONTRACT}\n\nFor a dataset song, from what MOSS heard (its heard note: genre, caption, bpm):\n{}", crate::listen::YUE2_SYSTEM_PROMPT),
         "lyrics" => format!("{LYRICS_RULES}{DICTION_RULE}{DUET_RULE}"),
+        "chinese" => format!("Read this together with the song and lyrics guides, and only for a song sung in Mandarin or Cantonese:{MANDARIN_RULE}{MANDARIN_LYRICS_RULE}{CANTONESE_RULE}{KEEP_WRITTEN_STYLE_RULE}"),
         "score" => SCORE_CONTRACT.to_string(),
         "transcript" => TRANSCRIPT_RULES.to_string(),
         "sections" => SHEET_SECTIONS_PROMPT.to_string(),
@@ -383,7 +385,7 @@ fn chinese_song(request: &AssistRequest, chosen: Option<&'static str>) -> (bool,
     let brief = format!("{} {} {} {}", request.description, request.instruction, request.style, request.lyrics).to_lowercase();
     let cantonese = ["粤语", "广东话", "廣東話", "cantonese", "cantopop"].iter().any(|cue| brief.contains(cue));
     let chinese = cantonese
-        || brief.chars().any(|c| matches!(c as u32, 0x3400..=0x4DBF | 0x4E00..=0x9FFF | 0xF900..=0xFAFF))
+        || brief.chars().any(is_han)
         || CHINESE_STYLE_WORDS.iter().any(|word| brief.contains(word));
     (chinese, cantonese)
 }
@@ -579,11 +581,56 @@ const STYLE_LANGUAGE_NAMES: &[&str] = &[
     "Taiwanese", "Hokkien", "Spanish", "French", "German", "Portuguese",
 ];
 
+/// Chinese words are not tags YuE2 reads under [Tags]. A small local model
+/// lifts them from a Chinese brief into the style even when the rules forbid
+/// it, so spell the ones the engine knows and drop the descriptors it cannot.
+const STYLE_TAGS_CN: &[(&str, &str)] = &[
+    ("江南水乡", "poetic imagery"), ("中国风", "guofeng"), ("中国鼓", "Chinese percussion"),
+    ("五声音阶", "Chinese pentatonic scale"), ("戏腔", "opera-style vocal delivery"),
+    ("民族唱法", "Chinese folk vocal"), ("沙腔", "shaqiang vocal"), ("锣鼓", "Chinese percussion"),
+    ("堂鼓", "tanggu drum"), ("古筝", "guzheng"), ("竹笛", "dizi"), ("笛子", "dizi"),
+    ("二胡", "erhu"), ("琵琶", "pipa"), ("唢呐", "suona"), ("古琴", "guqin"),
+    ("国风", "guofeng"), ("女声", "female vocal"), ("男声", "male vocal"),
+    ("水乡", "poetic imagery"), ("江南", "poetic imagery"), ("山水", "mountain-water calm"),
+    ("和", " and "), ("与", " and "), ("、", " and "),
+];
+
+fn is_han(c: char) -> bool {
+    matches!(c as u32, 0x3400..=0x4DBF | 0x4E00..=0x9FFF | 0xF900..=0xFAFF)
+}
+
+fn english_descriptors(style: &str) -> String {
+    if !style.chars().any(is_han) {
+        return style.to_string();
+    }
+    let parts: Vec<String> = style
+        .split(',')
+        .filter_map(|part| {
+            let part = part.trim();
+            if part.is_empty() {
+                return None;
+            }
+            if !part.chars().any(is_han) {
+                return Some(part.to_string());
+            }
+            let mut tag = part.to_string();
+            for (han, english) in STYLE_TAGS_CN {
+                tag = tag.replace(han, english);
+            }
+            (!tag.chars().any(is_han)).then(|| tag.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|tag| !tag.is_empty())
+        })
+        .collect();
+    parts.join(", ")
+}
+
 /// A small local model copies the Mandarin example from the style contract even
-/// when another vocal language was chosen. Correct the leading language instead
-/// of asking again: only a style that already opens with a language name is
-/// touched, so a style written without one is never rewritten.
+/// when another vocal language was chosen, and puts words from a Chinese brief
+/// into the style. Correct both in the answer instead of asking again: only a
+/// style that already opens with a language name has that name touched.
 pub fn align_style_language(draft: &mut AssistDraft, chosen: Option<&str>) {
+    if let Some(style) = draft.style.as_mut() {
+        *style = english_descriptors(style);
+    }
     let Some(chosen) = chosen else { return };
     let Some(style) = draft.style.as_mut() else { return };
     let Some((first, rest)) = style.split_once(',') else { return };
@@ -1720,5 +1767,58 @@ mod tests {
         let schema = draft_schema(&["abc"]);
         assert_eq!(schema["properties"]["abc"]["minLength"], 20);
         assert_eq!(schema["required"][0], "abc");
+    }
+
+    #[test]
+    fn the_chinese_guide_carries_every_rule_the_studio_s_assistant_gets() {
+        let guide = writing_guide("chinese").expect("a chinese guide");
+        assert!(guide.contains("guzheng, erhu, dizi, pipa, suona, guqin"));
+        assert!(guide.contains("一七辙"));
+        assert!(guide.contains("Traditional Chinese characters"));
+        assert!(guide.contains("Keep my style as written"));
+        assert!(guide.contains("song and lyrics guides"));
+        assert!(GUIDE_TOPICS.iter().any(|(topic, _)| *topic == "chinese"));
+        assert!(!guide.contains("score: the complete revised ABC score"));
+        assert!(!guide.contains("The vocal language the request names wins"));
+    }
+
+    #[test]
+    fn chinese_rules_stay_out_of_the_language_neutral_guides() {
+        for topic in ["song", "style", "lyrics", "score", "transcript", "sections"] {
+            let guide = writing_guide(topic).unwrap();
+            assert!(!guide.contains("一七辙"), "{topic} gained the Chinese rhyme classes");
+            assert!(!guide.contains("Keep my style as written"), "{topic} gained the Chinese style rule");
+        }
+    }
+
+    #[test]
+    fn chinese_words_in_a_written_style_become_the_engine_s_tags() {
+        let style = "Mandarin, guofeng national trend ballad, expressive female vocal,古筝和笛子, soft strings, Chinese pentatonic melody, poetic imagery, elegant restraint, 68 BPM";
+        let answer = serde_json::json!({ "style": style, "lyrics": "[Verse 1]\n江畔月色" }).to_string();
+        let mut draft = parse_draft(&answer, &["style", "lyrics"]).unwrap();
+        align_style_language(&mut draft, None);
+        let fixed = draft.style.as_deref().unwrap();
+        assert!(!fixed.chars().any(is_han), "the style still has Chinese characters: {fixed}");
+        assert!(fixed.contains("guzheng and dizi"), "{fixed}");
+        assert!(fixed.starts_with("Mandarin, "));
+        assert!(fixed.ends_with("68 BPM"));
+        assert_eq!(draft.lyrics.as_deref(), Some("[Verse 1]\n江畔月色"));
+
+        let with_unknown = serde_json::json!({ "style": "Mandarin, 古筝, 雨落在青石板上, 76 BPM", "lyrics": "[Verse 1]\n月色" }).to_string();
+        let mut draft = parse_draft(&with_unknown, &["style", "lyrics"]).unwrap();
+        align_style_language(&mut draft, Some("Cantonese"));
+        let fixed = draft.style.as_deref().unwrap();
+        assert_eq!(fixed, "Cantonese, guzheng, 76 BPM");
+    }
+
+    #[test]
+    fn a_style_already_written_in_english_keeps_its_descriptors() {
+        let style = "Mandarin, guofeng, guzheng glissando, 76 BPM";
+        let answer = serde_json::json!({ "style": style, "lyrics": "[Verse 1]\n月色" }).to_string();
+        let mut draft = parse_draft(&answer, &["style", "lyrics"]).unwrap();
+        align_style_language(&mut draft, None);
+        assert_eq!(draft.style.as_deref(), Some(style));
+        align_style_language(&mut draft, Some("English"));
+        assert_eq!(draft.style.as_deref(), Some("English, guofeng, guzheng glissando, 76 BPM"));
     }
 }

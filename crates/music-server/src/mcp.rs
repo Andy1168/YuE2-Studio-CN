@@ -2107,8 +2107,8 @@ fn tools() -> &'static [Tool] {
             // ---------------------------------------------------------------- how to write for the model
             Tool {
                 name: "writing_guide",
-                description: "How YuE2 wants to be written for - the rules the studio's own assistant follows. Read it before writing a style, lyrics or a score yourself. topic: song, style, lyrics, score, transcript, sections; none lists them.",
-                schema: || object(json!({ "topic": { "type": "string", "enum": ["song", "style", "lyrics", "score", "transcript", "sections"] } }), &[]),
+                description: "How YuE2 wants to be written for - the rules the studio's own assistant follows. Read it before writing a style, lyrics or a score yourself. topic: song, style, lyrics, score, transcript, sections; chinese adds the Mandarin/Cantonese rules for a Chinese song (read it with song and lyrics); none lists them.",
+                schema: || object(json!({ "topic": { "type": "string", "enum": ["song", "style", "lyrics", "score", "transcript", "sections", "chinese"] } }), &[]),
                 call: |args| get(format!("/v1/writing/guide?topic={}", segment(args.get("topic").and_then(Value::as_str).unwrap_or_default()))),
             },
             Tool {
@@ -4173,7 +4173,7 @@ pub async fn handle(headers: HeaderMap, body: axum::body::Bytes) -> Response {
             let idea = params.get("arguments").and_then(|arguments| arguments.get("idea")).and_then(Value::as_str).unwrap_or_default();
             let text = match name {
                 "studio" => Some(SKILL.to_string()),
-                "write_song" => crate::assistant::writing_guide("song").map(|guide| format!("{guide}\n\nWrite a song about: {idea}\nFind the closest official examples with writing_examples, write the style and lyrics by the rules above, then song_create and studio_wait.")),
+                "write_song" => crate::assistant::writing_guide("song").map(|guide| format!("{guide}\n\nWrite a song about: {idea}\nFor a Mandarin or Cantonese song also read writing_guide topic chinese. Find the closest official examples with writing_examples, write the style and lyrics by the rules above, then song_create and studio_wait.")),
                 _ => None,
             };
             match text {
@@ -4319,7 +4319,7 @@ fn moment(text: &str, end: bool) -> Result<i64, String> {
 }
 
 /// What an agent is told when it connects.
-const INSTRUCTIONS: &str = "You drive YuE2 Studio on this computer. Every tool runs the same code as a button of the studio, the user sees what you do in its window, and every change a tool makes - all but the window's own controls - is written into its Activity journal. Start with studio_status. Long work (songs, stems, karaoke, dataset preparation, training) is a job: start it, then studio_wait instead of polling. The graphics card runs one heavy job at a time; while a LoRA trains no song is made. Look ids up instead of guessing them: library_songs_list, training_status, dataset_get, lora_list, models_status. Before writing for the model yourself read writing_guide and writing_examples. When the user has made you the studio's writing assistant, answer its requests: assistant_requests_wait, then assistant_request_answer. The whole guide is the resource studio://skill (prompt 'studio').";
+const INSTRUCTIONS: &str = "You drive YuE2 Studio on this computer. Every tool runs the same code as a button of the studio, the user sees what you do in its window, and every change a tool makes - all but the window's own controls - is written into its Activity journal. Start with studio_status. Long work (songs, stems, karaoke, dataset preparation, training) is a job: start it, then studio_wait instead of polling. The graphics card runs one heavy job at a time; while a LoRA trains no song is made. Look ids up instead of guessing them: library_songs_list, training_status, dataset_get, lora_list, models_status. Before writing for the model yourself read writing_guide and writing_examples; for a Mandarin or Cantonese song also read writing_guide topic chinese. When the user has made you the studio's writing assistant, answer its requests: assistant_requests_wait, then assistant_request_answer. The whole guide is the resource studio://skill (prompt 'studio').";
 
 #[cfg(test)]
 mod tests {
@@ -5214,5 +5214,31 @@ mod tests {
         assert_eq!(list["result"]["tools"].as_array().unwrap().len(), tools().len());
         let unknown = reply(json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "nope" } })).await;
         assert_eq!(unknown["error"]["code"], -32602);
+    }
+
+    #[tokio::test]
+    async fn a_chinese_song_is_pointed_at_its_own_writing_guide() {
+        let reply = |body: Value| async move {
+            let response = handle(HeaderMap::new(), axum::body::Bytes::from(body.to_string())).await;
+            let bytes = axum::body::to_bytes(response.into_body(), 1 << 22).await.unwrap();
+            serde_json::from_slice::<Value>(&bytes).unwrap()
+        };
+        let hello = reply(json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18" } })).await;
+        assert!(hello["result"]["instructions"].as_str().unwrap().contains("writing_guide topic chinese"));
+
+        let list = reply(json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" })).await;
+        let guide = list["result"]["tools"].as_array().unwrap().iter().find(|tool| tool["name"] == "writing_guide").unwrap();
+        assert!(guide["inputSchema"]["properties"]["topic"]["enum"].as_array().unwrap().contains(&json!("chinese")));
+        assert!(guide["description"].as_str().unwrap().contains("chinese"));
+
+        let resources = reply(json!({ "jsonrpc": "2.0", "id": 3, "method": "resources/list" })).await;
+        assert!(resources["result"]["resources"].as_array().unwrap().iter().any(|item| item["uri"] == "studio://guide/chinese"));
+        let text = reply(json!({ "jsonrpc": "2.0", "id": 4, "method": "resources/read", "params": { "uri": "studio://guide/chinese" } })).await;
+        assert!(text["result"]["contents"][0]["text"].as_str().unwrap().contains("一七辙"));
+
+        let prompt = reply(json!({ "jsonrpc": "2.0", "id": 5, "method": "prompts/get", "params": { "name": "write_song", "arguments": { "idea": "国风古筝" } } })).await;
+        assert!(prompt["result"]["messages"][0]["content"]["text"].as_str().unwrap().contains("writing_guide topic chinese"));
+        let skill = reply(json!({ "jsonrpc": "2.0", "id": 6, "method": "prompts/get", "params": { "name": "studio" } })).await;
+        assert!(skill["result"]["messages"][0]["content"]["text"].as_str().unwrap().contains("topic `chinese`"));
     }
 }
