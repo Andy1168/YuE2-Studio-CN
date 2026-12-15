@@ -12032,6 +12032,7 @@ async fn assistant_write_stream(
     let user = assistant::user_message(&request);
     let task = request.target;
     let target = assist_target_name(task);
+    let style_language = assistant::chosen_style_language(&request);
 
     let (sender, receiver) = tokio::sync::mpsc::channel::<Result<axum::body::Bytes, std::io::Error>>(64);
     let emit = |sender: tokio::sync::mpsc::Sender<Result<axum::body::Bytes, std::io::Error>>, event: Value| async move {
@@ -12050,7 +12051,10 @@ async fn assistant_write_stream(
                     emit(sender.clone(), serde_json::json!({ "stage": "writing" })).await;
                     emit(sender.clone(), serde_json::json!({ "delta": text })).await;
                     match assistant::parse_draft(&text, &required) {
-                        Ok(draft) => emit(sender.clone(), serde_json::json!({ "stage": "done", "text": text, "draft": draft })).await,
+                        Ok(mut draft) => {
+                            assistant::align_style_language(&mut draft, style_language);
+                            emit(sender.clone(), serde_json::json!({ "stage": "done", "text": text, "draft": draft })).await;
+                        }
                         Err(error) => emit(sender.clone(), serde_json::json!({ "error": format!("the agent's answer does not fit the schema: {error}") })).await,
                     }
                 }
@@ -12103,7 +12107,10 @@ async fn assistant_write_stream(
                     emit(sender.clone(), serde_json::json!({ "stage": "writing" })).await;
                     emit(sender.clone(), serde_json::json!({ "delta": text })).await;
                     match assistant::parse_draft(&text, &required) {
-                        Ok(draft) => emit(sender.clone(), serde_json::json!({ "stage": "done", "text": text, "draft": draft })).await,
+                        Ok(mut draft) => {
+                            assistant::align_style_language(&mut draft, style_language);
+                            emit(sender.clone(), serde_json::json!({ "stage": "done", "text": text, "draft": draft })).await;
+                        }
                         Err(error) => {
                             request_log::unusable("assistant", &model, &error.to_string(), &text);
                             emit(sender.clone(), serde_json::json!({ "error": format!("the {} answer does not fit the schema: {error}", kind.display_name) })).await;
@@ -12350,7 +12357,10 @@ async fn assistant_write_stream(
         // The draft the window shows is the one it gets: the finished fields
         // come at the end of this stream, not from asking the model again.
         match assistant::parse_draft(&whole, &required) {
-            Ok(draft) => emit(sender.clone(), serde_json::json!({ "stage": "done", "text": whole, "draft": draft })).await,
+            Ok(mut draft) => {
+                assistant::align_style_language(&mut draft, style_language);
+                emit(sender.clone(), serde_json::json!({ "stage": "done", "text": whole, "draft": draft })).await;
+            }
             Err(error) => {
                 let message = assistant::unreadable_answer(&whole, &error);
                 request_log::unusable("assistant", &model, &message, &whole);
@@ -12414,13 +12424,14 @@ async fn assistant_draft(state: &AppState, request: &assistant::AssistRequest) -
     let user = assistant::user_message(request);
     let schema = assistant::schema_for(config.provider, shape, &required);
     let content = assistant_ask(state, &system, &user, schema, request.target).await?;
-    let draft = assistant::parse_draft(&content, required).map_err(|error| {
+    let mut draft = assistant::parse_draft(&content, required).map_err(|error| {
         // The answer, kept: this is the difference between "invalid JSON" and
         // seeing that the model wrote an apology instead of a song.
         let message = assistant::unreadable_answer(&content, &error);
         request_log::unusable("assistant", "", &message, &content);
         api_error(StatusCode::BAD_GATEWAY, message)
     })?;
+    assistant::align_style_language(&mut draft, assistant::chosen_style_language(request));
     Ok(serde_json::to_value(draft).unwrap_or(Value::Null))
 }
 

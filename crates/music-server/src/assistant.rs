@@ -71,6 +71,27 @@ Chinese lines: one character is one sung syllable, so a line of 7 to 12 characte
 const CANTONESE_RULE: &str = r#"
 Cantonese: when the song is sung in Cantonese, the style names "Cantonese" as its language, keeps the Chinese instrument and technique tags above where they fit, and the sung lines are written in Traditional Chinese characters, in the Cantonese that is actually sung - Cantonese function words and word order, one rhyme held through a section - not Mandarin with a few Cantonese words mixed in."#;
 
+/// A style the user already wrote is the song's own sound, not a draft. Without
+/// this, a small model asked to refine a Chinese style answers with the Western
+/// arrangement it saw most of, trading the named instruments for equivalents.
+const KEEP_WRITTEN_STYLE_RULE: &str = r#"
+Keep my style as written: the style the user already wrote decides the sound of this song. Keep its language name first, its Chinese instruments and playing techniques, its genre words and its tempo; add or reorder descriptors only to reach the order and length the style contract asks for. Never swap a Chinese element for a Western equivalent (guzheng for piano, suona for brass, pentatonic for a major scale, guofeng for pop), and never drop "Mandarin" or "Cantonese" from a Chinese song. Write every descriptor in English as the engine's tags spell it: a Chinese word inside the style is not a tag the engine reads, so write 古筝 as guzheng, 戏腔 as opera-style vocal delivery and 五声音阶 as pentatonic."#;
+
+/// Style words that mean a Chinese song even when the request is typed in Latin
+/// letters and the studio's UI language is not Chinese.
+const CHINESE_STYLE_WORDS: &[&str] = &[
+    "mandarin", "cantonese", "guofeng", "national trend", "cantopop", "mandopop",
+    "guzheng", "erhu", "dizi", "pipa", "suona", "guqin", "tanggu", "shaqiang",
+    "opera-style", "pentatonic", "chinese folk", "chinese opera", "chinese pop",
+    "chinese percussion", "chinese pentatonic",
+];
+
+/// A small model reads the Mandarin example in the style contract as a template
+/// to copy. When the person named another vocal language, say the example shows
+/// descriptor order only, or the style and the lyrics end up in two languages.
+const CHOSEN_LANGUAGE_RULE: &str = r#"
+The vocal language the request names wins: name exactly that language first in the style. The Mandarin example in the style contract shows the order of descriptors, not a language to copy, so do not open the style with "Mandarin" when another language was asked for."#;
+
 /// The score YuE2 writes and reads back: ABC notation in the layout of its
 /// planning stage and of SheetSage2's transcriptions.
 const SCORE_CONTRACT: &str = r#"abc: the complete revised ABC score in YuE2's native dialect. Keep the source's header exactly - X:1, T:, M:, L: (keep the exported unit length), Q:1/4=<bpm>, the declarations V: Vocal and V: Ins, K: - and its layout: sections opened by comment lines ("% verse", "% chorus", "% bridge", "% interlude"), each group of one to four bars written as a "V: Vocal" block followed by a "V: Ins" block. Both voices are single melody lines; Ins is an instrumental theme or solo, never a chord staff. Harmony is written as quoted chord symbols in the Vocal voice before the note or rest they start on, including while the voice rests ("Am7"z16). Native chord qualities only: major (no suffix), m, dim, aug, 7, maj7, m7, dim7, m7b5, sus4, sus2, 6, m6, 7sus4, m(maj7), with optional slash bass (F#m7/C#); anything else (maj9, 13, alt) is not native. Durations are multiples of L from 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48 only; any other length is tied (C8-C2), a tie joins equal pitches, a rest is never tied, and a chord change inside a held note splits it with a tie ("C"E16-"Am7"E16). Every bar adds up to the metre (with L:1/32 a 4/4 bar is 32 units, 3/4 is 24); Z, Z2, Z3 are whole resting bars counted by measures, never used across a chord or key change. Accidentals last to the barline and carry across octaves by letter (after ^F, a later f in the bar is sharp too). No tuplets, grace notes, chords of stacked notes, repeat signs, slurs, decorations or w: lyric lines. A metre or key change starts a new group with matching M: or K: in both voices. Chord symbols belong to a full-mode score only: keep them if the score has them, and do not add them to a melody-only score unless asked. Make exactly the change the request asks for - reharmonise, transpose, change the tempo, lengthen or shorten a section, write a solo - and keep every other bar of both voices note for note: same pitches, onsets and durations. When the melody changes, keep the syllable count of the lyric lines it carries. A tempo change is a new Q: and the same BPM in the style."#;
@@ -286,7 +307,9 @@ pub fn with_own_rules(system: String, target: AssistTarget, rules: &OwnRules, av
 /// to a solo song would invite a second voice.
 fn craft_notes(request: &AssistRequest) -> String {
     let mut notes = String::new();
-    let language = locale_language(&request.locale);
+    let chosen = chosen_language(request);
+    let language = chosen.or_else(|| locale_language(&request.locale));
+    let (chinese, cantonese) = chinese_song(request, chosen);
     if matches!(request.target, AssistTarget::All | AssistTarget::Lyrics) {
         notes.push_str(DICTION_RULE);
         if let Some(language) = language {
@@ -295,7 +318,7 @@ fn craft_notes(request: &AssistRequest) -> String {
             ));
         }
     }
-    if language == Some("Mandarin Chinese")
+    if (language == Some("Mandarin Chinese") || (chinese && !cantonese))
         && matches!(request.target, AssistTarget::All | AssistTarget::Lyrics | AssistTarget::Style)
     {
         notes.push_str(MANDARIN_RULE);
@@ -303,15 +326,66 @@ fn craft_notes(request: &AssistRequest) -> String {
             notes.push_str(MANDARIN_LYRICS_RULE);
         }
     }
-    if language == Some("Cantonese")
+    if (language == Some("Cantonese") || cantonese)
         && matches!(request.target, AssistTarget::All | AssistTarget::Lyrics | AssistTarget::Style)
     {
         notes.push_str(CANTONESE_RULE);
+    }
+    if chinese
+        && !request.style.trim().is_empty()
+        && matches!(request.target, AssistTarget::All | AssistTarget::Style)
+    {
+        notes.push_str(KEEP_WRITTEN_STYLE_RULE);
+    }
+    if chosen.is_some_and(|chosen| chosen != "Mandarin Chinese" && chosen != "Cantonese")
+        && matches!(request.target, AssistTarget::All | AssistTarget::Style)
+    {
+        notes.push_str(CHOSEN_LANGUAGE_RULE);
     }
     if wants_two_voices(request) {
         notes.push_str(DUET_RULE);
     }
     notes
+}
+
+/// The simple-mode writer appends "Write the sung lyrics in <language>" when the
+/// person picks one; that choice outranks both the UI locale and the words of
+/// the brief, which may name Chinese instruments for a song sung in English.
+fn chosen_language(request: &AssistRequest) -> Option<&'static str> {
+    const LEAD: &str = "write the sung lyrics in ";
+    let instruction = request.instruction.to_lowercase();
+    let named = instruction
+        .split_once(LEAD)?
+        .1
+        .split(|c: char| !c.is_ascii_alphabetic())
+        .next()
+        .unwrap_or("");
+    Some(match named {
+        "mandarin" => "Mandarin Chinese",
+        "cantonese" => "Cantonese",
+        "english" => "English",
+        "russian" => "Russian",
+        "japanese" => "Japanese",
+        "korean" => "Korean",
+        _ => return None,
+    })
+}
+
+/// The Chinese rules follow the song, not the studio's UI language: a brief
+/// typed in Chinese characters (or naming Chinese style tags) is a Chinese song
+/// in an English studio too, which is where a small model otherwise answers
+/// with the Western arrangement it saw most of. A language the person chose
+/// explicitly is a stronger signal than the words of the brief.
+fn chinese_song(request: &AssistRequest, chosen: Option<&'static str>) -> (bool, bool) {
+    if let Some(chosen) = chosen {
+        return (chosen == "Mandarin Chinese" || chosen == "Cantonese", chosen == "Cantonese");
+    }
+    let brief = format!("{} {} {} {}", request.description, request.instruction, request.style, request.lyrics).to_lowercase();
+    let cantonese = ["粤语", "广东话", "廣東話", "cantonese", "cantopop"].iter().any(|cue| brief.contains(cue));
+    let chinese = cantonese
+        || brief.chars().any(|c| matches!(c as u32, 0x3400..=0x4DBF | 0x4E00..=0x9FFF | 0xF900..=0xFAFF))
+        || CHINESE_STYLE_WORDS.iter().any(|word| brief.contains(word));
+    (chinese, cantonese)
 }
 
 /// The lyrics language a locale names, for the fallback note. The frontend
@@ -485,6 +559,39 @@ pub fn parse_draft(content: &str, required: &[&str]) -> Result<AssistDraft> {
             .and_then(|value| value.as_u64().or_else(|| value.as_f64().map(|seconds| seconds.round() as u64)).or_else(|| value.as_str().and_then(|text| text.trim().parse().ok())))
             .map(|seconds| seconds.clamp(10, 360) as u32),
     })
+}
+
+/// The name the style prompt uses for a language the person chose.
+pub fn chosen_style_language(request: &AssistRequest) -> Option<&'static str> {
+    Some(match chosen_language(request)? {
+        "Mandarin Chinese" => "Mandarin",
+        "Cantonese" => "Cantonese",
+        "English" => "English",
+        "Russian" => "Russian",
+        "Japanese" => "Japanese",
+        "Korean" => "Korean",
+        _ => return None,
+    })
+}
+
+const STYLE_LANGUAGE_NAMES: &[&str] = &[
+    "Mandarin", "Cantonese", "English", "Russian", "Japanese", "Korean",
+    "Taiwanese", "Hokkien", "Spanish", "French", "German", "Portuguese",
+];
+
+/// A small local model copies the Mandarin example from the style contract even
+/// when another vocal language was chosen. Correct the leading language instead
+/// of asking again: only a style that already opens with a language name is
+/// touched, so a style written without one is never rewritten.
+pub fn align_style_language(draft: &mut AssistDraft, chosen: Option<&str>) {
+    let Some(chosen) = chosen else { return };
+    let Some(style) = draft.style.as_mut() else { return };
+    let Some((first, rest)) = style.split_once(',') else { return };
+    let first = first.trim();
+    if !STYLE_LANGUAGE_NAMES.iter().any(|name| first.eq_ignore_ascii_case(name)) || first.eq_ignore_ascii_case(chosen) {
+        return;
+    }
+    *style = format!("{chosen}, {}", rest.trim_start());
 }
 
 /// The lyric sheet read back as text out of the sections the schema asks for:
@@ -1342,19 +1449,23 @@ mod tests {
 
     #[test]
     fn a_chinese_locale_names_mandarin_and_the_chinese_instruments() {
+        // The style contract's Mandarin example also names guzheng, so the
+        // rule's own wording is what tells us the rule was added.
+        const RULE: &str = "A Chinese song is not a Western arrangement";
         let mut chinese = request(AssistTarget::All);
         chinese.locale = "zh-CN".into();
         let system = instructions(&chinese, AnswerShape::Grammar).0;
         assert!(system.contains("opens with \"Mandarin\""));
-        assert!(system.contains("guzheng"));
+        assert!(system.contains("guzheng, erhu, dizi, pipa, suona, guqin"));
+        assert!(system.contains(RULE));
         // the style-only wand keeps the Mandarin tag too
         let style = AssistRequest { target: AssistTarget::Style, ..chinese.clone() };
         assert!(instructions(&style, AnswerShape::Grammar).0.contains("opens with \"Mandarin\""));
         // a score edit writes no words, so no note
         let score = AssistRequest { target: AssistTarget::Score, ..chinese };
-        assert!(!instructions(&score, AnswerShape::Grammar).0.contains("guzheng"));
+        assert!(!instructions(&score, AnswerShape::Grammar).0.contains(RULE));
         // an English studio is unaffected
-        assert!(!instructions(&request(AssistTarget::All), AnswerShape::Grammar).0.contains("guzheng"));
+        assert!(!instructions(&request(AssistTarget::All), AnswerShape::Grammar).0.contains(RULE));
     }
 
     #[test]
@@ -1392,6 +1503,162 @@ mod tests {
         assert!(system.contains("Traditional Chinese characters"));
         assert!(!system.contains("opens with \"Mandarin\""), "Cantonese is not Mandarin");
         assert!(!instructions(&request(AssistTarget::All), AnswerShape::Grammar).0.contains("Traditional Chinese characters"));
+    }
+
+    #[test]
+    fn a_chinese_brief_gets_the_chinese_rules_in_an_english_studio() {
+        let mut chinese = request(AssistTarget::All);
+        chinese.locale = "en".into();
+        chinese.description = "国风，古筝，戏腔，女声，抒情慢歌".into();
+        chinese.style = "Mandarin, guofeng national trend ballad, guzheng glissando, dizi and erhu, 76 BPM".into();
+        let system = instructions(&chinese, AnswerShape::Grammar).0;
+        assert!(system.contains("guzheng"), "the instrument rule follows the song, not the UI language");
+        assert!(system.contains("一七辙"), "Chinese lyric prosody follows it too");
+        assert!(system.contains("Keep my style as written"));
+        assert!(system.contains("Never swap a Chinese element for a Western equivalent"));
+
+        // every target that writes a style keeps the written style
+        let style = AssistRequest { target: AssistTarget::Style, ..chinese.clone() };
+        assert!(instructions(&style, AnswerShape::Grammar).0.contains("Keep my style as written"));
+        let lyrics = AssistRequest { target: AssistTarget::Lyrics, ..chinese.clone() };
+        assert!(instructions(&lyrics, AnswerShape::Grammar).0.contains("一七辙"));
+    }
+
+    #[test]
+    fn chinese_style_words_alone_count_as_a_chinese_song() {
+        let mut chinese = request(AssistTarget::Style);
+        chinese.locale = "en".into();
+        chinese.description = String::new();
+        chinese.instruction = "guofeng, guzheng, opera-style vocal".into();
+        let system = instructions(&chinese, AnswerShape::Grammar).0;
+        assert!(system.contains("guzheng"));
+        assert!(system.contains("Keep my style as written"));
+    }
+
+    #[test]
+    fn an_english_brief_never_gains_the_chinese_rules() {
+        let mut english = request(AssistTarget::All);
+        english.locale = "en".into();
+        english.description = "a night drive synth pop song".into();
+        english.lyrics = "[Verse 1]\nneon".into();
+        let system = instructions(&english, AnswerShape::Grammar).0;
+        assert!(!system.contains("一七辙"));
+        assert!(!system.contains("opens with \"Mandarin\""));
+        assert!(!system.contains("Keep my style as written"));
+        assert!(!system.contains("Traditional Chinese characters"));
+    }
+
+    #[test]
+    fn dropping_the_chinese_words_drops_the_rules_again() {
+        let mut chinese = request(AssistTarget::All);
+        chinese.locale = "en".into();
+        chinese.description = "国风，古筝，戏腔".into();
+        chinese.style = "Mandarin, guofeng national trend ballad, guzheng glissando, 76 BPM".into();
+        assert!(instructions(&chinese, AnswerShape::Grammar).0.contains("一七辙"));
+
+        // the same request with the Chinese brief and Chinese style words removed
+        chinese.description = "a night drive synth pop song".into();
+        chinese.style = "synth pop, female vocal, 110 BPM".into();
+        let system = instructions(&chinese, AnswerShape::Grammar).0;
+        assert!(!system.contains("一七辙"));
+        assert!(!system.contains("Keep my style as written"));
+    }
+
+    #[test]
+    fn a_cantonese_brief_keeps_cantonese_in_an_english_studio() {
+        let mut cantonese = request(AssistTarget::All);
+        cantonese.locale = "en".into();
+        cantonese.description = "粤语，古筝，慢板情歌".into();
+        let system = instructions(&cantonese, AnswerShape::Grammar).0;
+        assert!(system.contains("Traditional Chinese characters"));
+        assert!(!system.contains("opens with \"Mandarin\""), "Cantonese is not Mandarin");
+        assert!(system.contains("Keep my style as written"));
+    }
+
+    #[test]
+    fn a_language_the_person_chose_outranks_the_chinese_words_in_the_brief() {
+        // the simple-mode writer appends this when English is picked
+        let mut english = request(AssistTarget::All);
+        english.locale = "en".into();
+        english.instruction = "国风，古筝，戏腔，长安月色\n\nWrite the sung lyrics in English and name that vocal language first in the style.".into();
+        assert_eq!(chosen_language(&english), Some("English"));
+        let system = instructions(&english, AnswerShape::Grammar).0;
+        assert!(!system.contains("一七辙"), "English lyrics need no Chinese prosody");
+        assert!(!system.contains("A Chinese song is not a Western arrangement"));
+        assert!(!system.contains("Keep my style as written"));
+        assert!(system.contains("The vocal language the request names wins"));
+        assert!(system.contains("shows the order of descriptors, not a language to copy"));
+
+        let mut cantonese = english.clone();
+        cantonese.instruction = cantonese.instruction.replace("in English", "in Cantonese");
+        assert_eq!(chosen_language(&cantonese), Some("Cantonese"));
+        let cantonese_system = instructions(&cantonese, AnswerShape::Grammar).0;
+        assert!(cantonese_system.contains("Traditional Chinese characters"));
+        assert!(!cantonese_system.contains("The vocal language the request names wins"));
+    }
+
+    #[test]
+    fn a_chosen_mandarin_still_gets_the_chinese_rules() {
+        let mut mandarin = request(AssistTarget::All);
+        mandarin.locale = "en".into();
+        mandarin.instruction = "Write the sung lyrics in Mandarin and name that vocal language first in the style.".into();
+        assert_eq!(chosen_language(&mandarin), Some("Mandarin Chinese"));
+        let system = instructions(&mandarin, AnswerShape::Grammar).0;
+        assert!(system.contains("一七辙"));
+        assert!(system.contains("guzheng, erhu, dizi, pipa, suona, guqin"));
+        assert!(!system.contains("The vocal language the request names wins"));
+    }
+
+    #[test]
+    fn an_unrecognised_language_instruction_falls_back_to_the_brief() {
+        let mut chinese = request(AssistTarget::All);
+        chinese.locale = "en".into();
+        chinese.instruction = "国风，古筝\n\nWrite the sung lyrics in Klingon and name that vocal language first in the style.".into();
+        assert_eq!(chosen_language(&chinese), None);
+        assert!(instructions(&chinese, AnswerShape::Grammar).0.contains("一七辙"));
+    }
+
+    #[test]
+    fn a_style_that_contradicts_the_chosen_language_is_corrected() {
+        let mut english = request(AssistTarget::All);
+        english.instruction = "国风，古筝\n\nWrite the sung lyrics in English and name that vocal language first in the style.".into();
+        let chosen = chosen_style_language(&english);
+        assert_eq!(chosen, Some("English"));
+        let mut draft = parse_draft(r#"{"lyrics": "[Verse 1]\nneon", "style": "Mandarin, guofeng national trend ballad, guzheng glissando, 76 BPM"}"#, &["lyrics", "style"]).unwrap();
+        align_style_language(&mut draft, chosen);
+        assert_eq!(draft.style.as_deref(), Some("English, guofeng national trend ballad, guzheng glissando, 76 BPM"));
+        assert_eq!(draft.lyrics.as_deref(), Some("[Verse 1]\nneon"));
+
+        // already right, no language chosen, or no leading language: untouched
+        let mut right = draft.clone();
+        align_style_language(&mut right, chosen);
+        assert_eq!(right.style, draft.style);
+        let mut none = draft.clone();
+        none.style = Some("Mandarin, guofeng, 76 BPM".into());
+        align_style_language(&mut none, None);
+        assert_eq!(none.style.as_deref(), Some("Mandarin, guofeng, 76 BPM"));
+        let mut no_language = draft.clone();
+        no_language.style = Some("guofeng ballad, guzheng, 76 BPM".into());
+        align_style_language(&mut no_language, chosen);
+        assert_eq!(no_language.style.as_deref(), Some("guofeng ballad, guzheng, 76 BPM"));
+
+        // Cantonese chosen, Mandarin answered
+        let mut cantonese = english.clone();
+        cantonese.instruction = cantonese.instruction.replace("in English", "in Cantonese");
+        let mut draft = draft.clone();
+        draft.style = Some("Mandarin, guofeng, 76 BPM".into());
+        align_style_language(&mut draft, chosen_style_language(&cantonese));
+        assert_eq!(draft.style.as_deref(), Some("Cantonese, guofeng, 76 BPM"));
+    }
+
+    #[test]
+    fn the_written_style_rule_needs_a_written_style() {
+        let mut chinese = request(AssistTarget::Style);
+        chinese.locale = "zh".into();
+        chinese.style = String::new();
+        assert!(!instructions(&chinese, AnswerShape::Grammar).0.contains("Keep my style as written"));
+        chinese.style = "Mandarin, guofeng, guzheng, 76 BPM".into();
+        assert!(instructions(&chinese, AnswerShape::Grammar).0.contains("Keep my style as written"));
     }
 
     #[test]
