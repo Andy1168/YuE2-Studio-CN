@@ -72,26 +72,31 @@ fn names_sung_language(style: &str) -> bool {
     ["mandarin", "cantonese", "taiwanese", "hokkien"].iter().any(|name| lower.contains(name))
 }
 
+/// Only a request that follows the writing contract is a shape anchor: its
+/// style names the sung language, and no singer cue has been written into the
+/// sheet. Raw requests missing either stay in the library but are not shown
+/// to the model as examples.
+fn golden_reference(reference: &Reference) -> bool {
+    let cues = ["[male vocals]", "[female vocals]", "[male vocal]", "[female vocal]"];
+    let style = reference.style.to_lowercase();
+    let lyrics = reference.lyrics.to_lowercase();
+    names_sung_language(&reference.style)
+        && !cues.iter().any(|cue| style.contains(cue) || lyrics.contains(cue))
+}
+
 fn examples() -> Vec<Reference> {
     EXAMPLES
         .files()
         .filter(|file| file.path().extension().is_some_and(|extension| extension == "json"))
         .filter_map(|file| serde_json::from_slice::<Value>(file.contents()).ok())
         .filter_map(|value| {
-            let mut style = value.get("style")?.as_str()?.trim().to_owned();
+            let style = value.get("style")?.as_str()?.trim().to_owned();
             let lyrics = value.get("lyrics").and_then(Value::as_str).unwrap_or_default().trim().to_owned();
             let script = if lyrics.chars().any(is_han) || style.chars().any(is_han) { Script::Han } else { Script::Latin };
             // Covers carry a transcribed melody instead of a written song;
             // their lyrics are real, their style prompts are useful references.
             if style.is_empty() {
                 return None;
-            }
-            // A Chinese song whose style line never names its language teaches
-            // the wrong shape - the rules ask for the language first and this
-            // reference would show it last or missing. Shown the way the rules
-            // ask for it, the song itself is untouched.
-            if script == Script::Han && !names_sung_language(&style) {
-                style = format!("Mandarin, {style}");
             }
             Some(Reference {
                 title: value.get("title").and_then(Value::as_str).unwrap_or_default().to_owned(),
@@ -219,28 +224,30 @@ fn asks_for_cantonese(brief: &str) -> bool {
     ["cantonese", "粤语", "广东话", "香港话"].iter().any(|name| lower.contains(name))
 }
 
-/// The closest official requests to a brief, most similar first. An empty
-/// result is normal: the contract alone still describes the shape.
-pub fn references(brief: &str) -> Vec<Reference> {
+/// Which requests may shape an answer to this brief. A Chinese brief keeps
+/// only Chinese requests that follow the contract; a Latin brief never takes
+/// a Chinese request, whatever it scores.
+fn eligible(reference: &Reference, wanted: Script, cantonese: bool) -> bool {
+    if cantonese {
+        let style = reference.style.to_lowercase();
+        return golden_reference(reference) && (style.contains("cantonese") || style.contains("粤语"));
+    }
+    if wanted == Script::Han {
+        return reference.script == Script::Han && golden_reference(reference);
+    }
+    reference.script != Script::Han
+}
+
+fn references_from(pool: Vec<Reference>, brief: &str) -> Vec<Reference> {
     let brief_words = brief_terms(brief);
     if brief_words.is_empty() {
         return Vec::new();
     }
     let wanted = script_of(brief);
     let cantonese = asks_for_cantonese(brief);
-    let mut scored: Vec<(usize, Reference)> = examples()
+    let mut scored: Vec<(usize, Reference)> = pool
         .into_iter()
-        .filter(|reference| {
-            if cantonese {
-                let style = reference.style.to_lowercase();
-                return style.contains("cantonese") || style.contains("粤语");
-            }
-            // A brief typed in Chinese characters asks for a Chinese song: a
-            // Western request with shared words is not a shape for it, whatever
-            // it scores. Every other brief is matched by shared words only, so
-            // a brief with none keeps finding nothing rather than noise.
-            wanted != Script::Han || reference.script == Script::Han
-        })
+        .filter(|reference| eligible(reference, wanted, cantonese))
         .map(|reference| (score(&reference, &brief_words), reference))
         .filter(|(score, _)| *score > 0)
         .collect();
@@ -255,6 +262,12 @@ pub fn references(brief: &str) -> Vec<Reference> {
             reference
         })
         .collect()
+}
+
+/// The closest official requests to a brief, most similar first. An empty
+/// result is normal: the contract alone still describes the shape.
+pub fn references(brief: &str) -> Vec<Reference> {
+    references_from(examples(), brief)
 }
 
 #[cfg(test)]
@@ -346,8 +359,56 @@ mod tests {
     }
 
     #[test]
-    fn cantonese_asks_for_cantonese_and_the_library_has_none_to_offer() {
-        assert!(references("写一首粤语歌").is_empty());
+    fn a_chinese_brief_only_uses_language_named_references_without_stage_cues() {
+        for brief in ["写一首国风歌曲，女声，古筝", "一段戏腔，秦腔怒音", "国语流行情歌"] {
+            let found = references(brief);
+            assert!(!found.is_empty(), "{brief} found nothing");
+            for reference in found {
+                assert!(names_sung_language(&reference.style), "{brief}: {}", reference.style);
+                assert!(golden_reference(&reference), "{brief}: {}", reference.style);
+                assert!(!reference.style.contains("[Male Vocals]"), "{brief}: {}", reference.style);
+                assert!(!reference.lyrics.contains("[Male Vocals]"), "{brief}: {}", reference.style);
+            }
+        }
+    }
+
+    #[test]
+    fn an_english_brief_does_not_gain_chinese_references_from_the_new_examples() {
+        for brief in ["guofeng pop with guzheng and suona", "mandarin pop ballad with pipa"] {
+            let found = references(brief);
+            assert!(
+                found.iter().all(|reference| reference.script != Script::Han),
+                "{brief} leaked a Chinese reference: {:?}",
+                found.iter().map(|reference| &reference.title).collect::<Vec<_>>()
+            );
+        }
+    }
+
+    #[test]
+    fn dropping_the_language_tag_drops_the_new_chinese_example() {
+        let pool = examples();
+        let original = pool.iter().find(|reference| reference.title == "山水写信").expect("new example missing").clone();
+        let brief = "写一首国风歌曲，古筝";
+        assert!(
+            references_from(vec![original.clone()], brief).iter().any(|reference| reference.title == "山水写信"),
+            "the tagged example was not matched"
+        );
+        let mut untagged = original;
+        untagged.style = untagged.style.strip_prefix("Mandarin, ").expect("language is first").to_owned();
+        assert!(
+            references_from(vec![untagged], brief).is_empty(),
+            "the untagged example was still matched by a Chinese brief"
+        );
+    }
+
+    #[test]
+    fn a_cantonese_brief_finds_cantonese_examples() {
+        let found = references("写一首粤语歌");
+        assert!(!found.is_empty(), "the new Cantonese examples were not found");
+        assert!(
+            found.iter().all(|reference| reference.style.to_lowercase().contains("cantonese")),
+            "a non-Cantonese reference was matched"
+        );
     }
 }
 

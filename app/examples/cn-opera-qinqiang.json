@@ -1,0 +1,12 @@
+{
+  "title": "秦腔雪",
+  "style": "Mandarin, Shaanxi opera song, shaqiang vocal delivery, suona-driven arrangement, tanggu drum, pentatonic melody, stark and urgent, 108 BPM",
+  "lyrics": "[Intro]\n一声秦腔裂开风\n雪落黄土无声\n\n[Verse 1]\n城墙上旗被风扯紧\n老腔开嗓震过岭\n我把热泪咽进胸口\n跟着鼓点往前冲\n\n[Pre-Chorus]\n板胡拉长了夜色\n吼一声天地都听着\n\n[Chorus]\n秦腔雪落满肩头\n唱得山河也回首\n沙哑声里藏着火\n越冷越不肯低头\n\n[Verse 2]\n窑洞窗纸透着光\n老人把手掌拍响\n孩子学着甩长腔\n把春天喊进冻土上\n\n[Bridge]\n风再硬也硬不过\n这块土地唱的歌\n\n[Chorus]\n秦腔雪落满肩头\n唱得山河也回首\n沙哑声里藏着火\n越冷越不肯低头\n\n[Outro]\n雪停戏散人未走\n余音留在黄土沟\n",
+  "cot": "off",
+  "abc": "",
+  "seed": 831107,
+  "source": {
+    "case_id": "cn-opera-qinqiang",
+    "url": ""
+  }
+}

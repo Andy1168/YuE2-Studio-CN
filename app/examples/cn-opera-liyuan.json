@@ -1,0 +1,12 @@
+{
+  "title": "梨园春",
+  "style": "Mandarin, Chinese opera flavored ballad, opera-style female vocal, suona, jinghu and Chinese percussion, pentatonic melody, theatrical and bright, 88 BPM",
+  "lyrics": "[Intro]\n锣鼓点起一声春\n帘幕后面有人等\n\n[Verse 1]\n台上一折牡丹亭\n台下灯火照得明\n水袖甩开三尺雪\n唱腔绕梁不肯停\n\n[Pre-Chorus]\n台步轻移眼波转\n一句拖腔满堂欢\n\n[Chorus]\n梨园春色不入梦\n却在掌声里相逢\n生旦净末皆入戏\n一板一眼皆是情\n\n[Verse 2]\n后台胭脂还未干\n师傅教我慢抬腕\n台前三步是江湖\n一步一景皆是缘\n\n[Bridge]\n曲终人散灯未熄\n余音还绕旧戏台\n\n[Chorus]\n梨园春色不入梦\n却在掌声里相逢\n生旦净末皆入戏\n一板一眼皆是情\n\n[Outro]\n锣鼓收尾月上台\n春在梨园不肯败\n",
+  "cot": "off",
+  "abc": "",
+  "seed": 831106,
+  "source": {
+    "case_id": "cn-opera-liyuan",
+    "url": ""
+  }
+}

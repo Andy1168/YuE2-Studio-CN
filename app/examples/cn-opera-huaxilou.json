@@ -1,0 +1,12 @@
+{
+  "title": "画戏楼",
+  "style": "Mandarin, Peking opera inspired pop, expressive female vocal, pipa and erhu, Chinese percussion, pentatonic phrasing, poetic imagery, 80 BPM",
+  "lyrics": "[Intro]\n朱门半掩一院秋\n弦索轻轻起头\n\n[Verse 1]\n我把旧扇展开来\n扇面画着小戏楼\n琵琶拨了几声慢\n像谁把往事弹柔\n\n[Pre-Chorus]\n脸谱半边藏悲喜\n一句念白风也停\n\n[Chorus]\n画戏楼里唱一段\n唱到月色上栏杆\n台上台下皆过客\n唯有曲声不散场\n\n[Verse 2]\n胡琴拉着长长调\n把离愁拉成一道桥\n我在台下听懂了\n那些没说出口的话\n\n[Bridge]\n若故事的结尾太短\n就把余音留在耳边\n\n[Chorus]\n画戏楼里唱一段\n唱到月色上栏杆\n台上台下皆过客\n唯有曲声不散场\n\n[Outro]\n灯灭之后戏未散\n余韵还绕画楼前\n",
+  "cot": "off",
+  "abc": "",
+  "seed": 831108,
+  "source": {
+    "case_id": "cn-opera-huaxilou",
+    "url": ""
+  }
+}
