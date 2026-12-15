@@ -2091,6 +2091,7 @@ pub async fn serve_on_port(port: u16) -> anyhow::Result<()> {
         .route("/v1/training/datasets/{id}/items/{item}/audio", get(training_item_audio))
         .route("/v1/training/datasets/{id}/items/{item}/describe", post(prepare::describe_dataset_item))
         .route("/v1/training/datasets/{id}/prepare", post(prepare::start))
+        .route("/v1/training/datasets/{id}/diagnostics", get(dataset_diagnostics))
         .route("/v1/lyrics/find", post(find_lyrics))
         .route("/v1/lyrics/syllables", post(lyric_syllables))
         // a clip of a long song is more than the router's 256 MB
@@ -4595,6 +4596,8 @@ async fn read_training(State(state): State<AppState>) -> Json<Value> {
         "recipe_defaults": training::Recipe::default(),
         "recipe_fields": music_engine::yue_train::recipe_fields(),
         "min_vram_gb": music_engine::yue_train::MIN_VRAM_GB,
+        "card_vram_gb": hardware::hardware().total_vram_gb,
+        "vram_shortfall_gb": training_vram_shortfall(),
         "card_trains": trainer_card_refusal().is_none(),
         "card_needs": trainer_card_needs(),
         "trainer_driver": hardware::CUDA13_DRIVER,
@@ -4685,6 +4688,8 @@ async fn training_pack_runtime(State(state): State<AppState>) -> Json<Value> {
     let (pack, separator_ready) = training_pack_files(&state).await;
     let mut body = pack_runtime(pack, state.training.pack_ready() && separator_ready && !trainer_runtime_missing(&state), training_pack_download(&state, training::SCOPE).await);
     body["min_vram_gb"] = music_engine::yue_train::MIN_VRAM_GB.into();
+    body["card_vram_gb"] = hardware::hardware().total_vram_gb.into();
+    body["vram_shortfall_gb"] = training_vram_shortfall().into();
     body["card_trains"] = trainer_card_refusal().is_none().into();
     body["card_needs"] = trainer_card_needs().into();
     body["trainer_cuda"] = serde_json::json!(trainer_cuda_build());
@@ -4976,6 +4981,20 @@ async fn read_training_dataset(
 ) -> Result<Json<Value>, (StatusCode, Json<ApiError>)> {
     let dataset = state.training.dataset(&id).map_err(training_error)?;
     training_dataset_view(dataset, query).map(Json).map_err(training_error)
+}
+
+/// How far a dataset sits from the frozen YuE2 base, from the trainer's
+/// `--eval-base-loss` pass. A reading, not a gate: it never decides whether a
+/// run may start, and a dataset that has not been measured says so.
+async fn dataset_diagnostics(State(state): State<AppState>, Path(id): Path<String>) -> Result<Json<Value>, (StatusCode, Json<ApiError>)> {
+    let report = state.training.base_loss_report(&id)
+        .map_err(|error| api_error(StatusCode::NOT_FOUND, format!("{error:#}")))?;
+    Ok(Json(serde_json::json!({
+        "dataset_id": id,
+        "stage": music_engine::yue_train::DIAGNOSTIC_STAGE,
+        "file": music_engine::yue_train::BASE_LOSS_FILE,
+        "report": report,
+    })))
 }
 
 fn training_dataset_view(mut dataset: training::Dataset, query: ReadTrainingDataset) -> anyhow::Result<Value> {
@@ -5270,6 +5289,26 @@ fn trainer_cuda_build() -> Option<hardware::CudaBuild> {
     }
     let detected = hardware::hardware();
     trainer_build_for(detected.card_cuda, detected.compute_capability, true)
+}
+
+/// How much video memory the card lacks for the default recipe. `None` means
+/// the card's size is unknown; zero means it fits. This is a reading for the
+/// page, not a gate - [`trainer_card_refusal`] alone decides what may start,
+/// and the no-training diagnostic pass needs no adapter or optimizer state.
+fn vram_shortfall(total_vram_gb: f64, needed_gb: u32) -> Option<f64> {
+    (total_vram_gb > 0.0).then(|| (f64::from(needed_gb) - total_vram_gb).max(0.0))
+}
+
+fn training_vram_shortfall() -> Option<f64> {
+    vram_shortfall(hardware::hardware().total_vram_gb, music_engine::yue_train::MIN_VRAM_GB)
+}
+
+#[test]
+fn training_vram_is_a_reading_not_a_gate() {
+    assert_eq!(vram_shortfall(8.0, 11), Some(3.0));
+    assert_eq!(vram_shortfall(11.0, 11), Some(0.0));
+    assert_eq!(vram_shortfall(24.0, 11), Some(0.0));
+    assert_eq!(vram_shortfall(0.0, 11), None, "an unmeasurable card has no shortfall to report");
 }
 
 fn trainer_card_refusal() -> Option<String> {

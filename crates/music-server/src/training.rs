@@ -1301,6 +1301,27 @@ impl Training {
         read_dataset(&path)
     }
 
+    /// Where a dataset's no-training measurement is kept. It is separate from
+    /// `runs/` because [`yue_train::base_loss_stage`] is not a run: no adapter,
+    /// no checkpoints, no recipe, just a reading of the frozen base model.
+    pub fn diagnostics_dir(&self, id: &str) -> Result<PathBuf> {
+        Ok(self.root.join("diagnostics").join(safe_id(id)?))
+    }
+
+    /// How far the album is from what YuE2 already knows, from the last
+    /// diagnostic pass. A dataset without one says so instead of inventing a
+    /// number; an interrupted pass still reports the songs it did measure.
+    pub fn base_loss_report(&self, id: &str) -> Result<yue_train::BaseLossReport> {
+        let path = self.diagnostics_dir(id)?.join(yue_train::BASE_LOSS_FILE);
+        let text = std::fs::read_to_string(&path)
+            .with_context(|| format!("{} has not been measured yet; run the diagnostic pass first", path.display()))?;
+        let report = yue_train::base_loss_report(&text);
+        if report.items.is_empty() {
+            bail!("{} has no song measurements", path.display());
+        }
+        Ok(report)
+    }
+
     fn save_dataset(&self, dataset: &Dataset) -> Result<()> {
         let dir = self.dataset_dir(&dataset.id)?;
         std::fs::create_dir_all(dir.join("audio"))?;

@@ -3451,6 +3451,12 @@ fn tools() -> &'static [Tool] {
                 },
             },
             Tool {
+                name: "dataset_diagnostics_get",
+                description: "How far a dataset sits from what YuE2 already knows: the frozen base model's planner CE and decoder MSE for each song, most unfamiliar first, from the trainer's no-training diagnostic pass. Read it before deciding whether an album is worth a training run; a dataset not measured yet says so.",
+                schema: || id_only("dataset_id", "dataset id"),
+                call: |args| get(format!("/v1/training/datasets/{}/diagnostics", segment(&text(args, "dataset_id")?))),
+            },
+            Tool {
                 name: "training_pack_install",
                 description: "Download the standard trainer and its weights. With base_id, install a separate base listed by detailed training_status.",
                 schema: || object(json!({ "base_id": { "type": "string" } }), &[]),
@@ -5240,5 +5246,16 @@ mod tests {
         assert!(prompt["result"]["messages"][0]["content"]["text"].as_str().unwrap().contains("writing_guide topic chinese"));
         let skill = reply(json!({ "jsonrpc": "2.0", "id": 6, "method": "prompts/get", "params": { "name": "studio" } })).await;
         assert!(skill["result"]["messages"][0]["content"]["text"].as_str().unwrap().contains("topic `chinese`"));
+    }
+
+    #[test]
+    fn the_diagnostics_tool_reads_the_album_without_changing_it() {
+        let tool = tools().iter().find(|tool| tool.name == "dataset_diagnostics_get").expect("the album measurement is a tool");
+        let call = (tool.call)(&json!({ "dataset_id": "cn album" })).unwrap();
+        assert_eq!(call.method, Method::GET);
+        assert_eq!(call.path, "/v1/training/datasets/cn%20album/diagnostics");
+        assert_eq!((tool.schema)()["required"], json!(["dataset_id"]));
+        assert_eq!(annotations(tool.name)["readOnlyHint"], true, "a measurement never starts a run");
+        assert!(SKILL.contains("`dataset_diagnostics_get`"), "the skill tells an agent about the reading");
     }
 }

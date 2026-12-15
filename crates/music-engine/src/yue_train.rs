@@ -561,6 +561,113 @@ pub fn training_stages(inputs: &TrainingInputs) -> Vec<TrainingStage> {
     stages
 }
 
+/// The trainer's measurement of a prepared album without training. HOT-Step's
+/// GUI calls the same idea Optimise; the shipped `ace-train` CLI has no
+/// `optimise` subcommand, but `yue2-joint-train --eval-base-loss` scores every
+/// item with the frozen base model and writes [`BASE_LOSS_FILE`] into the
+/// output folder. No adapter, optimizer state or gradient is made, so the
+/// numbers are available before deciding whether an album is worth a run.
+pub const BASE_LOSS_FILE: &str = "base-loss.jsonl";
+pub const DIAGNOSTIC_STAGE: &str = "diagnostics";
+
+/// One no-training invocation on a prepared `dataset.json`. `output` must be a
+/// folder the trainer may create: it writes [`BASE_LOSS_FILE`] there.
+pub fn base_loss_stage(checkpoint: &Path, companion: &Path, dataset: &Path, output: &Path, seed: u32) -> TrainingStage {
+    let arg = |text: &str| OsString::from(text);
+    TrainingStage {
+        id: DIAGNOSTIC_STAGE,
+        args: vec![
+            arg("yue2-joint-train"),
+            arg("--checkpoint"),
+            path(checkpoint),
+            arg("--companion"),
+            path(companion),
+            arg("--dataset"),
+            path(dataset),
+            arg("--output"),
+            path(output),
+            arg("--eval-base-loss"),
+            // no lyric timing: the diagnostic has no alignment to read
+            arg("--cursor-weight"),
+            arg("0"),
+            arg("--device"),
+            arg("CUDA0"),
+            arg("--seed"),
+            OsString::from(seed.to_string()),
+        ],
+    }
+}
+
+/// One song's distance from the base, as the diagnostic pass reports it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct BaseLossItem {
+    pub id: String,
+    /// Frozen planner cross-entropy: how surprised the composer is.
+    pub ar_ce: f64,
+    /// Frozen decoder flow MSE, averaged over the trainer's noise levels.
+    pub nar_mse: f64,
+    pub ar_tokens: Option<u64>,
+    pub window: Option<u64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct BaseLossSummary {
+    pub items: usize,
+    pub ar_ce_mean: Option<f64>,
+    pub nar_mse_mean: Option<f64>,
+    pub ar_targets: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct BaseLossReport {
+    /// Most unfamiliar planner first, as HOT-Step's Optimise page lists them.
+    pub items: Vec<BaseLossItem>,
+    pub summary: BaseLossSummary,
+}
+
+/// Reads the diagnostic JSONL. Training progress and other stages are ignored;
+/// if the trainer never got to its summary line the means come from the items
+/// that were written, so an interrupted pass still leaves a usable reading.
+pub fn base_loss_report(text: &str) -> BaseLossReport {
+    let number = |value: &serde_json::Value, key: &str| value.get(key).and_then(serde_json::Value::as_f64).filter(|n| n.is_finite());
+    let integer = |value: &serde_json::Value, key: &str| value.get(key).and_then(serde_json::Value::as_u64);
+    let mut report = BaseLossReport::default();
+    for line in text.lines() {
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(line.trim()) else { continue };
+        match value.get("stage").and_then(serde_json::Value::as_str) {
+            Some("eval") => {
+                let (Some(ar_ce), Some(nar_mse)) = (number(&value, "ar_ce"), number(&value, "nar_mse")) else { continue };
+                report.items.push(BaseLossItem {
+                    id: value.get("id").and_then(serde_json::Value::as_str).unwrap_or_default().to_owned(),
+                    ar_ce,
+                    nar_mse,
+                    ar_tokens: integer(&value, "ar_tokens"),
+                    window: integer(&value, "window"),
+                });
+            }
+            Some("eval_summary") => {
+                report.summary = BaseLossSummary {
+                    items: integer(&value, "items").unwrap_or_default() as usize,
+                    ar_ce_mean: number(&value, "ar_ce_mean"),
+                    nar_mse_mean: number(&value, "nar_mse_mean"),
+                    ar_targets: value.get("ar_targets").and_then(serde_json::Value::as_str).map(str::to_owned),
+                };
+            }
+            _ => {}
+        }
+    }
+    report.items.sort_by(|a, b| b.ar_ce.total_cmp(&a.ar_ce));
+    if report.summary.items == 0 {
+        report.summary.items = report.items.len();
+    }
+    if !report.items.is_empty() && report.summary.ar_ce_mean.is_none() {
+        let count = report.items.len() as f64;
+        report.summary.ar_ce_mean = Some(report.items.iter().map(|item| item.ar_ce).sum::<f64>() / count);
+        report.summary.nar_mse_mean = Some(report.items.iter().map(|item| item.nar_mse).sum::<f64>() / count);
+    }
+    report
+}
+
 /// The two sidecars a song needs beside its audio.
 pub fn sidecars(style: &str, lyrics: &str, instrumental: bool) -> [(&'static str, String); 2] {
     let style = style.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -943,5 +1050,76 @@ mod tests {
         assert!(text.starts_with("caption: indie pop, female\n"));
         assert!(text.ends_with("lyrics:\n[Verse]\nla\n"));
         assert_eq!((style_ext, style.as_str()), (".yue2.txt", "indie pop, female\n"));
+    }
+
+    /// The shape `ace-train yue2-joint-train --eval-base-loss` actually writes,
+    /// from the shipped a67f6cba binary: one eval line per item, then a summary.
+    /// Two songs so the ordering is exercised; their numbers are test values.
+    const BASE_LOSS_JSONL: &str = concat!(
+        r#"{"stage":"preflight"}"#, "\n",
+        r#"{"stage":"eval","item":0,"id":"en-pop","frames":4000,"window":1500,"ar_tokens":5000,"ar_ce":4.92,"nar_mse":0.237,"nar_mse_t":[0.21,0.24,0.26],"ms":790}"#, "\n",
+        r#"{"stage":"eval","item":1,"id":"cn-guofeng","frames":4558,"window":1500,"ar_tokens":6061,"ar_ce":6.31,"nar_mse":0.337,"nar_mse_t":[0.31,0.34,0.36],"ms":812}"#, "\n",
+        r#"{"stage":"eval_summary","items":2,"ar_ce_mean":5.615,"ar_ce_token_mean":5.615,"nar_mse_mean":0.287,"nar_timesteps":[250,500,750],"nar_window":1500,"ar_targets":"tuned","companion":true}"#,
+    );
+
+    /// Verbatim output of the real `--eval-base-loss` pass on a Chinese
+    /// guofeng song from this studio's library (a67f6cba, RTX 5070 Laptop
+    /// 8 GB, 2026-12-15): the album's first measured distance from YuE2.
+    const REAL_BASE_LOSS_JSONL: &str = concat!(
+        r#"{"stage":"eval","item":0,"id":"cn01.wav","frames":4558,"window":1500,"ar_tokens":6061,"ar_ce":3.34331175,"nar_mse":0.867598542,"nar_mse_t":[0.96778138,0.835954747,0.7990595],"ms":4685.3816}"#, "\n",
+        r#"{"stage":"eval_summary","items":1,"ar_ce_mean":3.34331175,"ar_ce_token_mean":3.34331175,"nar_mse_mean":0.867598542,"nar_timesteps":[250,500,750],"nar_window":1500,"ar_targets":"tuned","companion":true}"#,
+    );
+
+    #[test]
+    fn the_diagnostic_stage_measures_without_training() {
+        let stage = base_loss_stage(Path::new("base.safetensors"), Path::new("companion.safetensors"), Path::new("run/prepared/dataset.json"), Path::new("run/diagnostics"), 42);
+        let args: Vec<String> = stage.args.iter().map(|arg| arg.to_string_lossy().into_owned()).collect();
+        assert_eq!(stage.id, DIAGNOSTIC_STAGE);
+        assert_eq!(args[0], "yue2-joint-train");
+        for pair in [["--checkpoint", "base.safetensors"], ["--companion", "companion.safetensors"], ["--dataset", "run/prepared/dataset.json"], ["--output", "run/diagnostics"], ["--device", "CUDA0"], ["--seed", "42"], ["--cursor-weight", "0"]] {
+            assert!(args.windows(2).any(|window| window == pair), "{pair:?}");
+        }
+        assert!(args.iter().any(|arg| arg == "--eval-base-loss"), "the pass must ask for the frozen base measurement");
+        for training_only in ["--steps", "--save-every", "--optimizer", "--resume", "--grad-accum", "--lr"] {
+            assert!(!args.iter().any(|arg| arg == training_only), "{training_only} would start a run");
+        }
+    }
+
+    #[test]
+    fn the_report_orders_songs_by_how_unfamiliar_the_planner_is() {
+        let report = base_loss_report(BASE_LOSS_JSONL);
+        assert_eq!(report.items.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["cn-guofeng", "en-pop"]);
+        assert_eq!(report.items[0].ar_ce, 6.31);
+        assert_eq!(report.items[0].nar_mse, 0.337);
+        assert_eq!(report.items[0].window, Some(1500));
+        assert_eq!(report.summary.items, 2);
+        assert_eq!(report.summary.ar_ce_mean, Some(5.615));
+        assert_eq!(report.summary.nar_mse_mean, Some(0.287));
+        assert_eq!(report.summary.ar_targets.as_deref(), Some("tuned"));
+    }
+
+    #[test]
+    fn the_real_diagnostic_pass_reads_as_a_report() {
+        let report = base_loss_report(REAL_BASE_LOSS_JSONL);
+        assert_eq!(report.items.len(), 1);
+        assert_eq!(report.items[0].id, "cn01.wav");
+        assert_eq!(report.items[0].ar_ce, 3.34331175);
+        assert_eq!(report.items[0].nar_mse, 0.867598542);
+        assert_eq!(report.items[0].ar_tokens, Some(6061));
+        assert_eq!(report.items[0].window, Some(1500));
+        assert_eq!(report.summary.ar_ce_mean, Some(3.34331175));
+        assert_eq!(report.summary.nar_mse_mean, Some(0.867598542));
+        assert_eq!(report.summary.ar_targets.as_deref(), Some("tuned"));
+    }
+
+    #[test]
+    fn an_interrupted_pass_still_gives_means_and_ignores_other_stages() {
+        let text = format!("{}\n{}", r#"{"stage":"joint","step":1,"ar_ce":1.0,"ar_kl":0.0,"nar_mse":0.0}"#, "not json");
+        let report = base_loss_report(&format!("{}\n{}", BASE_LOSS_JSONL.lines().take(3).collect::<Vec<_>>().join("\n"), text));
+        assert_eq!(report.items.len(), 2, "preflight and training progress are not songs");
+        assert_eq!(report.summary.items, 2);
+        assert!((report.summary.ar_ce_mean.unwrap() - 5.615).abs() < 1e-9, "means come from the items when the summary is missing");
+        assert!((report.summary.nar_mse_mean.unwrap() - 0.287).abs() < 1e-9);
+        assert_eq!(base_loss_report("not json\n"), BaseLossReport::default());
     }
 }
