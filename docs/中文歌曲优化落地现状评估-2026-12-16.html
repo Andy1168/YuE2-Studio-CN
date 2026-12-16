@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>中文歌曲优化落地现状评估（2026-12-16）</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.7; color: #24292f; max-width: 1080px; margin: 32px auto; padding: 0 24px; }
+  h1 { font-size: 26px; border-bottom: 3px solid #2f6f4f; padding-bottom: 10px; }
+  h2 { font-size: 20px; margin-top: 36px; border-left: 5px solid #2f6f4f; padding-left: 12px; }
+  h3 { font-size: 16px; margin-top: 24px; }
+  code { background: #f0f2f4; padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14px; }
+  th, td { border: 1px solid #d0d7de; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
+  .tag-v { background: #d4e8c4; color: #3a5a1a; }
+  .tag-q { background: #f0e2c8; color: #7a5a1a; }
+  .tag-x { background: #ecd4d4; color: #7a2a2a; }
+  .lead { background: #f0f6fb; border: 1px solid #b6d4e8; border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .note { background: #fbf6ef; border-left: 4px solid #c9a227; padding: 10px 16px; margin: 14px 0; }
+  .src { color: #57606a; font-size: 13px; }
+  ul, ol { padding-left: 24px; }
+</style>
+</head>
+<body>
+
+<h1>中文歌曲优化落地现状评估</h1>
+<p class="src">评估日期 2026-12-16 · 评估对象 YuE2-Studio-CN · 对账基准 <code>docs/中文歌曲元素缺失分析与解决方案.html</code>（下称“原方案”） · 参照项目 <code>01_ref/ACE-Music-V1-Flash</code></p>
+
+<div class="lead">
+<p><strong>结论：</strong></p>
+<ul>
+<li><strong>提示工程与参照层已基本完工</strong>：原方案 A1–A6、C1–C3、D1–D3 与“出稿形状”均已在代码中落地，实现集中在 <code>assistant.rs</code>、<code>skill.rs</code> 与 <code>app/examples/cn-*.json</code>，且带测试与 <code>app/data/changelog.json</code> 记录。继续按原方案的“未做”状态排期会重复开发。</li>
+<li><strong>训练诊断层已落地</strong>（H2）：冻结基座诊断（<code>--eval-base-loss</code>）已接成阶段函数、HTTP 端点、训练页卡片与 MCP 工具，并在 8GB 笔记本卡上真机跑通（9 秒）。原方案“训练页未暴露 Optimise”的结论已过期。</li>
+<li><strong>“11GB 门禁”不成立</strong>：<code>MIN_VRAM_GB = 11</code> 是展示读数，不是启动训练的门禁；实际拦截条件是 CUDA 构建 / 驱动 / 显卡架构。完整 LoRA 训练在 8GB 上仍未实测，这与“诊断可在 8GB 跑”是两回事。</li>
+<li><strong>未完成项</strong>：H1（Ruach 权重听感试用）、H3（国风 vs 英文分布距离对照结论）、E1–E6（数据集、标注、训练、盲听验收）、G（ACE Music 引擎接入）、I（远程训练 worker）、J（咪咕）、K（YingMusic-Singer-Plus）、F（长期数据管线）。</li>
+<li><strong>ACE-Music-V1-Flash 的可借鉴价值</strong>在范式与对照基准，不在权重或数据：段落级编曲标注、语言/计划前置、中文×流派示例矩阵值得研究或小规模实验；其产出受许可证约束不得用于训练 YuE2；其参考仓库运行时是 Python workers，不能直接并入本项目的无 Python 运行时；audio.cpp 的 <code>ace_music</code> family 是纯 C++ 但不在已发布预编译包内。</li>
+</ul>
+</div>
+
+<h2>一、评估方法</h2>
+<p>判据是仓库源码、数据文件与 <code>app/data/changelog.json</code> 的最近提交记录（最新：2026-12-15，共 5 笔），不采用原方案的自述状态。主要核对路径：</p>
+<ul>
+<li>写作规则：<code>crates/music-server/src/assistant.rs</code></li>
+<li>参照检索：<code>crates/music-server/src/skill.rs</code>、<code>app/examples/</code></li>
+<li>词表数据：<code>app/data/main_style.txt</code>、<code>genres.zh.txt</code>、<code>style_suggestions.zh.txt</code></li>
+<li>训练与诊断：<code>crates/music-engine/src/yue_train.rs</code>、<code>crates/music-server/src/training.rs</code>、<code>crates/music-server/src/lib.rs</code>、<code>app/components/TrainingPanel.tsx</code>、<code>app/services/training.ts</code>、<code>app/i18n/training.ts</code></li>
+<li>引擎适配：<code>crates/music-server/src/audio_cpp_ace_step.rs</code>、<code>distribution/components-src/audio-cpp.json</code>、<code>config/community-models.json</code></li>
+<li>参照项目：<code>ACE-Music-V1-Flash/acemusic/lm/contract.py</code>、<code>docs/PROMPTING.md</code>、<code>acemusic/data/examples.json</code>、<code>docs/HOW_IT_WORKS.md</code></li>
+</ul>
+
+<h2>二、逐项状态对账</h2>
+
+<h3>2.1 提示与参照层（原方案 A / B / C / D 与出稿形状）</h3>
+<table>
+<tr><th>项</th><th>实际状态</th><th>证据</th></tr>
+<tr><td>A1 <code>MANDARIN_RULE</code> 扩充</td><td><span class="tag tag-v">已落地</span></td><td><code>assistant.rs:59-61</code>：五声音阶、guzheng glissando / pipa tremolo / erhu vibrato / dizi flutter tongue、国风与戏腔术语、意象化意境（poetic imagery / mountain-water calm / elegant restraint）</td></tr>
+<tr><td>A2 中国流派入库</td><td><span class="tag tag-v">已落地</span></td><td><code>main_style.txt</code> 117 条；<code>genres.zh.txt</code> 117 行同序，其中 12 条中国相关：cantopop、chinese ballad、chinese epic rock、chinese folk、chinese jazz、chinese opera、chinese pop、chinese r&amp;b、chinese rock、chinese traditional、guofeng、national trend</td></tr>
+<tr><td>A3 <code>STYLE_CONTRACT</code> 中文例句</td><td><span class="tag tag-v">已落地</span>（12-15）</td><td><code>assistant.rs:25</code> 在英文例句之后增加完整 Mandarin 例句：<code>"Mandarin, guofeng national trend ballad, clear expressive female vocal, guzheng glissando, dizi and erhu, Chinese pentatonic melody, soft tanggu percussion, poetic mountain-water mood, unhurried phrasing, 76 BPM"</code></td></tr>
+<tr><td>A4 中文风格短语</td><td><span class="tag tag-v">已落地</span></td><td><code>style_suggestions.zh.txt</code> 406 条，含 erhu / guzheng / pipa / opera-style / shaanxi opera 等</td></tr>
+<tr><td>A5 “保持我写的风格”与中文规则触发</td><td><span class="tag tag-v">已落地</span>（12-15）</td><td><code>assistant.rs:77-78</code> 独立 <code>KEEP_WRITTEN_STYLE_RULE</code>（禁止 guzheng→piano、pentatonic→major、guofeng→pop 等替换）；<code>:82-87</code> <code>CHINESE_STYLE_WORDS</code>；<code>:92-93</code> <code>CHOSEN_LANGUAGE_RULE</code>；<code>:381</code> <code>chinese_song()</code> 按中文 brief / 中文风格词触发，不再只看 UI locale；<code>:630</code> <code>align_style_language()</code> 在解析层纠正风格行首位语言</td></tr>
+<tr><td>A6 写作指南与风格行标签校正</td><td><span class="tag tag-v">已落地</span>（12-15）</td><td><code>assistant.rs:107,118</code> <code>writing_guide</code> 新增 <code>chinese</code> 主题；<code>:602</code> <code>english_descriptors()</code> 把风格行里的“古筝/笛子/戏腔”等汉字改写为引擎英文 tag，无法拼写的汉字 descriptor 丢弃</td></tr>
+<tr><td>D1 / D2 中文韵律与咬字</td><td><span class="tag tag-v">已落地</span></td><td><code>assistant.rs:66-67</code>：7–12 字一行、相邻行差 ≤2 字、副歌 5–8 字、十三辙（一七/二萧/人辰）、平仄交替、多音字按语境读、虚词落短音、不写拼音与声调</td></tr>
+<tr><td>D3 粤语选项与规则</td><td><span class="tag tag-v">已落地</span></td><td><code>assistant.rs:71-72</code> <code>CANTONESE_RULE</code>（繁体、粤语虚词与语序、一韵到底）；<code>:107</code> guide 提供 <code>chinese</code> 主题</td></tr>
+<tr><td>C1 中文示例库</td><td><span class="tag tag-v">已落地</span>（12-15）</td><td><code>app/examples/cn-*.json</code> 共 18 个：国风 5、戏腔 3、民歌 3、中文流行 4、粤语 3；风格行均以 <code>Mandarin</code> 或 <code>Cantonese</code> 开头；tag 仅使用标准集合的子集 <code>Intro / Verse 1 / Verse 2 / Pre-Chorus / Chorus / Bridge / Outro</code></td></tr>
+<tr><td>C2 中文检索分词与流派映射</td><td><span class="tag tag-v">已落地</span></td><td><code>skill.rs:160-175</code> <code>words()</code> 在英文词之外加汉字相邻双字窗口 + <code>HAN_FILLER</code>（<code>:117-120</code>）滤功能字；<code>:127-154</code> <code>CJK_TAGS</code> 把“国风/戏腔/古筝/粤语”等映射到英文 tag；<code>:180-185</code> <code>LATIN_TAGS</code> 做英文侧同理映射；<code>:230-239</code> <code>eligible()</code> 按文字域分流（中文 brief 只取中文参照，英文 brief 不取中文参照）</td></tr>
+<tr><td>C3 存量“中文词+不点名语言”样本</td><td><span class="tag tag-v">已落地（检索侧排除）</span></td><td><code>skill.rs:70-73</code> <code>names_sung_language()</code> 只认 mandarin / cantonese / taiwanese / hokkien；<code>:79-85</code> <code>golden_reference()</code> 同时排除风格行未点名语言或带 <code>[Male Vocals]</code> 等舞台提示的样本。<strong>现状口径</strong>：全库 128 个示例，64 个含汉字歌词，29 个含汉字且风格行点名语言，35 个含汉字但风格行不点名语言——这 35 条仍留在仓库中，但不进入任何 brief 的参照结果（中文 brief 被 <code>golden_reference</code> 排除，英文 brief 被 <code>script != Han</code> 排除）</td></tr>
+<tr><td>出稿形状（<code>\n</code> 被压平）</td><td><span class="tag tag-v">已修</span></td><td><code>assistant.rs</code> 的 <code>lyric_sheet_shape()</code> / <code>sheet_sections_schema()</code> / <code>lyric_sheet_text()</code> 以 <code>sections</code> 数组出稿并拼回带换行的歌词表；<code>parse_draft</code> 与回归测试覆盖空行、段落顺序与缺失 <code>sections</code> 的报错</td></tr>
+</table>
+
+<div class="note">
+<p><strong>对“原方案剩三件事”的对账：</strong>原方案在 12-14 版把“示例库、中文检索、中文例句”列为当前第一优先、零显卡成本的三件事；至 12-15 这三点分别由 C1、C2+C3、A3 落地。下一步不再需要在这三项上投入，而应转入“验证参照落地后的实际听感”与训练/引擎决策。</p>
+</div>
+
+<h3>2.2 训练与诊断层（H / E）</h3>
+<table>
+<tr><th>项</th><th>实际状态</th><th>证据</th></tr>
+<tr><td>H2 冻结基座诊断（Optimise 等价物）</td><td><span class="tag tag-v">已落地</span>（12-15）</td><td>
+<strong>后端</strong>：<code>yue_train.rs:566-570</code> 说明上游 <code>ace-train</code> 无 <code>optimise</code> 子命令，改用 <code>yue2-joint-train --eval-base-loss</code>；<code>:570</code> <code>BASE_LOSS_FILE="base-loss.jsonl"</code>；<code>:575</code> <code>base_loss_stage()</code>；<code>:631</code> <code>base_loss_report()</code>（按 <code>ar_ce</code> 降序、读 <code>eval_summary</code> 均值、中断时用已写条目兜底）；<code>:682</code> <code>diagnostic_stages()</code> 去掉 <code>train</code> 与 <code>align</code>，以诊断阶段替代。<br>
+<strong>API</strong>：<code>lib.rs:2094</code> <code>GET/POST /v1/training/datasets/{id}/diagnostics</code>；<code>:4989</code> <code>dataset_diagnostics</code>、<code>:5007</code> <code>measure_dataset_diagnostics</code>；<code>training.rs:1334/1341/1409</code> 存取与启动。<br>
+<strong>训练页</strong>：<code>TrainingPanel.tsx:761</code> <code>DatasetDiagnosticsCard</code>、<code>:781</code> <code>measureDataset</code>、<code>:973</code> 挂载；<code>app/services/training.ts:242-243</code> 封装 GET/POST；<code>app/i18n/training.ts:1479</code> 中文标题「专辑与 YuE2 的距离」。<br>
+<strong>MCP</strong>：<code>crates/music-server/src/mcp.rs:3455/3461</code> <code>dataset_diagnostics_get</code> / <code>dataset_diagnostics_measure</code>，<code>docs/mcp-skill.md</code> 同步。<br>
+<strong>实测记录</strong>（changelog <code>1cd24cae</code> · 12-15）：8GB RTX 5070 Laptop 上诊断 9 秒，<code>ar_ce=3.34331175</code>、<code>nar_mse=0.867598542</code>；准备链 182.3s / 18 clips / 39 行歌词 / SheetSage2；端点与 MCP 读到同一数字；测试 1133 passed / 0 failed；另有真浏览器完整生成 186.558s、FLAC 32.8MB、8 段标签落库。</td></tr>
+<tr><td>H3 国风 vs 英文分布距离对照</td><td><span class="tag tag-x">未做</span></td><td>工具已通，但仓库内未见“20 首国风 vs 20 首英文”的对照数据或报告；目前只有 changelog 中单数据集的数字</td></tr>
+<tr><td>H1 Ruach 社区权重试用</td><td><span class="tag tag-x">未做</span></td><td><code>config/community-models.json</code> 的 <code>models</code> 数组 15 条，权重配置在；无试用/听感对比记录</td></tr>
+<tr><td>E 显存门槛口径</td><td><span class="tag tag-v">已纠偏</span>（12-15）</td><td><code>yue_train.rs:22</code> 常量仍为 <code>MIN_VRAM_GB=11</code>，但仅作为 <code>min_vram_gb</code> 读数返回（<code>lib.rs:4598-4601、4690-4693</code>）；<code>lib.rs:5313-5327</code> 注释明确 “a reading for the page, not a gate”，<code>trainer_card_refusal()</code>（<code>:5329-5349</code>）只判 CUDA 构建 / 驱动 / 架构，不判显存容量。<strong>结论：11GB 不是硬门禁；但“8GB 能否完整训练”仍无实测数据。</strong></td></tr>
+<tr><td>E1–E3 数据集与标注</td><td><span class="tag tag-x">未做</span></td><td>无版权干净的国风数据集、无生成好的 sidecar / 标注记录</td></tr>
+<tr><td>E4 显存方案实测</td><td><span class="tag tag-x">未做</span></td><td>Q4_K_M 基座 + 裁剪 + 停引擎等退路无 8GB 实测；远程 worker（I）代码亦未见</td></tr>
+<tr><td>E5 / E6 训练与盲听验收</td><td><span class="tag tag-x">未做</span></td><td>无训练 run、无 Blind rungs 盲听记录；中文 LoRA 生态空白（原方案已核实）</td></tr>
+</table>
+
+<h3>2.3 引擎与长期路径（G / I / J / K / F）</h3>
+<table>
+<tr><th>项</th><th>实际状态</th><th>证据</th></tr>
+<tr><td>G ACE Music v1 Flash 接入</td><td><span class="tag tag-x">未做 / 受阻</span></td><td>无 <code>audio_cpp_ace_music.rs</code>；<code>distribution/components-src/audio-cpp.json</code> 的 <code>files</code>/<code>sets</code> 检索不到 <code>ace_music</code>；现有 ACE 相关只有 ACE-Step（<code>audio_cpp_ace_step.rs</code>）。GGUF 不在已发布 audio.cpp 预编译包内，自用线需自建 server</td></tr>
+<tr><td>I 远程训练 worker</td><td><span class="tag tag-x">未做</span></td><td><code>crates/</code> 与 <code>app/</code> 检索不到远程 worker / worker token / Run on 相关实现</td></tr>
+<tr><td>J 咪咕 MGC Music API</td><td><span class="tag tag-x">未做</span></td><td>属商务路径，无代码与接入记录</td></tr>
+<tr><td>K YingMusic-Singer-Plus</td><td><span class="tag tag-x">未做</span></td><td>仓库无相关 adapter 与 UI；audio.cpp v0.9.8 含该 family，但项目未接</td></tr>
+<tr><td>F 长期数据管线</td><td><span class="tag tag-x">未做</span></td><td>无采集/标注/评测体系代码</td></tr>
+</table>
+
+<h3>2.4 分层结论</h3>
+<ul>
+<li><strong>提示与参照层：已完工。</strong>“规则写什么”“词表列什么”“参照给什么形状”“回包不压平换行”四件事都已落地，并额外补了内容触发、显式语言优先、解析层确定性纠正与 guide 主题。</li>
+<li><strong>训练诊断层：已打通。</strong>从 <code>yue_train</code> 阶段函数到 HTTP、训练页、MCP 全链路可用，且 8GB 卡真机跑出数字；缺的是“拿这个数字做对照并下结论”（H3）。</li>
+<li><strong>真正训练与引擎接入：未动。</strong>LoRA 数据集与训练（E）、补充引擎（G）、远程 worker（I）、YingMusic（K）均无落地。</li>
+<li><strong>文档口径需修正：</strong>“Optimise 入口缺”已过期；“11GB 硬门禁”属误读。</li>
+</ul>
+
+<h2>三、ACE-Music-V1-Flash 对 YuE2-Studio-CN 的可借鉴性</h2>
+
+<h3>3.1 可借鉴的范式（需区分“已验证事实”与“待验证假设”）</h3>
+<ol>
+<li><strong>段落级编曲标注（待验证假设）。</strong>ACE 的 <code>docs/PROMPTING.md:89</code> 明确把 <code>[Chorus - Full Band, Stacked Harmonies]</code>、<code>[Verse 1 - Whispered Female Vocal, Piano Only]</code> 写成训练数据里的原生标法。但 YuE2 的现行 <code>LYRICS_RULES</code>（<code>assistant.rs:29-37</code>）规定段落 tag 只用 8 个英文固定串，且“never write a section name in words or in brackets of another kind”；同时旧示例库中存在 <code>[Guitar Solo]</code>、<code>[Interlude]</code> 等非标准 tag（原方案 2 缺口 3 已统计）。因此“把编曲说明放进 tag”与现行规则直接冲突，且无证据表明 YuE2 能理解 tag 内的 dash 说明；若要试，应先做 A/B（同词不同 tag）并明确规则是否放宽，不能作为既成结论推广。</li>
+<li><strong>输入契约与计划前置（部分已具备）。</strong>ACE 的输入固定为 <code># Caption</code> + <code># Lyric</code>（<code>contract.py:64-76</code>）；<code>:79-81</code> 的 <code>plan_language_text()</code> 只是把语言码序列化进 plan YAML 的辅助函数，完整流程见 <code>docs/HOW_IT_WORKS.md</code> 的 plan → score → music tokens 与 <code>docs/PROMPTING.md</code>。YuE2 侧等价能力已具备两点：风格行首位点名语言（<code>STYLE_CONTRACT:25</code>）与解析层 <code>align_style_language()</code>（<code>assistant.rs:630</code>）。补充说明：<code>ace.rs:135</code> 的 <code>script_language()</code> 确实把汉字识别为 <code>zh</code>，但它位于 ACE-Step 引擎模块，未接入 YuE2 写作链路，属可抽取的现成逻辑而非已接通的“双重确认”。</li>
+<li><strong>中文 × 流派参照矩阵（确有缺口，但并非“国语流行”缺失）。</strong>ACE <code>examples.json</code> 共 200 条，其中 <code>language: "zh"</code> 14 条，横跨 Pop、Folk、R&amp;B、Punk、Ska、Classical、Blues、Electronic、Regional、Dance、Country、Gospel、Rock、Jazz。YuE2 现有 18 条中文示例覆盖 5 类：国风 5、戏腔 3、民歌 3、中文流行 4、粤语 3。<strong>“国语流行”已有 4 条</strong>（半糖奶茶、城市慢拍、给明天的信、夜跑者），<strong>“粤语”已有 3 条</strong>（海風說、霓虹舊友、雨夜咖啡）；真正的空白更可能是“粤语 R&amp;B / 摇滚 / 爵士”“戏腔 × 流行/摇滚”“国风 × 电子/说唱”等交叉流派，应按真实 brief 缺口补，而不是重做已覆盖的基础款。</li>
+</ol>
+
+<h3>3.2 需要换引擎或外部对照才能获得的能力</h3>
+<ul>
+<li><strong>实测差距是“小幅领先”而非碾压</strong>：WildSongBench（94 中文 + 98 英文）上 ACE Music v1 Flash SongBench 6.582、Q3O 4.791；YuE2（current decoder）6.494、4.682（<code>ACE-Music-V1-Flash/docs/RESULTS.md</code>，原方案 7.6.5 已记）。Flash 另支持约 30 语言、最长 10 分钟、流式生成。</li>
+<li><strong>合理用法是“对照基准”</strong>：同一中文 brief 在 YuE2 与 ACE Flash 各生成一版，按咬字 / 旋律中国感 / 编曲中国感 / 结构四项盲评，反推短板在哪一层；或用其 200 条示例与 WSB 中文子集补项目评测（对应原方案 F3）。</li>
+<li><strong>若要自用集成</strong>：走原方案 G0/G2/G8——自建含 <code>ace_music</code> family 的 audio.cpp server，Q8_0 + <code>mem_saver=true</code>、<code>decoder_tile_frames=64</code>，8GB 实测歌词覆盖率目标 8/8。限制：只认大/小调，风格+歌词合计 ≤4096 字符，民族调式只能靠描述引导。</li>
+</ul>
+
+<h3>3.3 约束与边界</h3>
+<ul>
+<li><strong>许可证红线：</strong>参考仓库代码根 <code>LICENSE</code> 为 Apache-2.0；模型权重与产出受 ACE Music Community License。§5.3 禁止用 Licensed Works 或其 Outputs 训练/蒸馏/改进其它 AI 模型，因此 ACE 生成的中文歌<strong>不得进入 YuE2 LoRA 数据集</strong>；§4.3 对“主要目的为从提示生成音乐的应用/服务”要求另行书面授权，「自用线」不触发、「分发/对外服务线」必须先取得 TimeDomain 授权。</li>
+<li><strong>运行时红线：</strong>参考仓库的模型执行器是 Python workers（PyTorch/vLLM/MLX/llama.cpp，见 <code>docs/HOW_IT_WORKS.md</code>），不能直接并入本项目“运行时不得引入 Python”的约束；可用的 C++ 路径是 audio.cpp 的 <code>ace_music</code> family，但需自行构建并钉版本。</li>
+<li><strong>YuE2 歌词格式边界：</strong>歌词正文被训练为只含要唱的词，正文内写入演唱/乐器/舞台提示会污染输出（<code>assistant.rs:29-37</code> 的 <code>LYRICS_RULES</code> 另有对应约束）；tag 扩展属于待验证项，必须先 A/B。</li>
+<li><strong>咬字问题不要归因错：</strong>原方案引用的 Remiqora 实测（2026-10，Whisper 恢复率）为 YuE2 <strong>94%</strong>、ACE-Step <strong>0%</strong>。注意这是 ACE-Step 不是 ACE Music Flash，且该数据说明 YuE2 的短板在编曲中国感而非咬字；ACE Flash 的咬字需用自有中文样本实测，不能凭印象。</li>
+<li><strong>不能指望 ACE 做的事：</strong>不能给 YuE2 当训练数据；权重/LoRA 架构不同不可迁移；不能精确控制民族调式；不能替代 LoRA（E）解决“让 YuE2 学会中国风编曲”。</li>
+</ul>
+
+<h2>四、后续优先级建议</h2>
+<ol>
+<li><strong>H3（立刻可做）：</strong>用已通的诊断接口，对“国风/戏腔/民歌 20 首”与“同语言/同用途英文或其他中文对照 20 首”各跑一遍，记录 <code>ar_ce_mean</code>、<code>nar_mse_mean</code> 与最不熟悉曲目；这是决定是否投入 LoRA 的数字依据。注意当前诊断不读取歌词对齐（<code>--cursor-weight 0</code>、去掉 <code>align</code> 阶段）。</li>
+<li><strong>H1（低成本）：</strong>直接试用 15 个内置 Ruach 权重中的 <code>rs-tw-2.0x0.75</code> / <code>rs-irae</code>（Q6_K 更省显存），与现用权重做中文听感对照。</li>
+<li><strong>E（质变路径）：</strong>先准备版权干净的 20–50 首国风数据集与 sidecar（<code>&lt;stem&gt;.txt</code>、<code>&lt;stem&gt;.yue2.txt</code>），再评估 8GB 完整训练的退路（Q4_K_M 基座、裁剪、远程 worker 或云端 GPU）。不要再引用“11GB 门禁”作为拒绝理由，也不要声称 8GB 已可训练——两者都无实测依据。</li>
+<li><strong>G（可选，自用线）：</strong>若目标是尽快得到好听中文歌而非驯化 YuE2，再按 G0/G2/G8 自建 audio.cpp <code>ace_music</code> 引擎并做 8GB 实测；分发前先谈授权。</li>
+<li><strong>参照矩阵补缺：</strong>按真实 brief 缺口补粤语 R&amp;B/摇滚/爵士、戏腔流行、国风电子/说唱等；现有 35 条旧的不点名语言样本可考虑清洗或维持“检索端排除”现状（需产品拍板）。</li>
+<li><strong>不要再做：</strong>A3、A5、A6、C1、C2、C3、H2 已完成，勿重复开发。</li>
+</ol>
+
+</body>
+</html>
