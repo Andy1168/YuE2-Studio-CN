@@ -1566,7 +1566,7 @@ impl Training {
         let eval_manifest = subset_manifest.clone().unwrap_or_else(|| prepared.clone());
         let stage = yue_train::eval_adapted_stage(
             &checkpoint, &companion, &run_dir.join(yue_train::PREPARED_DATASET),
-            &resume, &eval_manifest, &output, &run.recipe, window,
+            &resume, &eval_manifest, &output, &run.recipe, window, step,
         );
         let evaluation = RunEvaluation {
             id: eval_id.clone(),

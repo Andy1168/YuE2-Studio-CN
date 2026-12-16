@@ -643,6 +643,7 @@ pub fn eval_adapted_stage(
     output: &Path,
     recipe: &Recipe,
     window: u32,
+    resume_step: u32,
 ) -> TrainingStage {
     let arg = |text: &str| OsString::from(text);
     let text = |value: &dyn ToString| OsString::from(value.to_string());
@@ -657,7 +658,7 @@ pub fn eval_adapted_stage(
         arg("--resume"),
         path(resume),
         arg("--steps"),
-        arg("1"),
+        text(&resume_step),
         arg("--save-every"),
         arg("1"),
         arg("--seed"),
