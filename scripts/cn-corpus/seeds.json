@@ -1,0 +1,4805 @@
+[
+  {
+    "id": "yue001",
+    "slug": "xuguanjie-tieta-lingyun-1974",
+    "title": "铁塔凌云",
+    "query": "铁塔凌云 许冠杰",
+    "expected_title": "铁塔凌云",
+    "expected_artist": "许冠杰",
+    "expected_artist_any": [
+      "许冠杰"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1970s Cantopop classic",
+    "vocal": "male",
+    "instruments": [
+      "strings",
+      "guitar"
+    ],
+    "mood": [
+      "nostalgic",
+      "warm"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "album_hint": "鬼马双星"
+  },
+  {
+    "id": "yue002",
+    "slug": "luowen-shizishanxia-1979",
+    "title": "狮子山下",
+    "query": "狮子山下 罗文",
+    "expected_title": "狮子山下",
+    "expected_artist": "罗文",
+    "expected_artist_any": [
+      "罗文"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1970s Cantopop anthem",
+    "vocal": "male",
+    "instruments": [
+      "strings",
+      "piano"
+    ],
+    "mood": [
+      "uplifting",
+      "hopeful"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "yue003",
+    "slug": "yeliyi-shanghaitan-1980",
+    "title": "上海滩",
+    "query": "上海滩 叶丽仪",
+    "expected_title": "上海滩",
+    "expected_artist": "叶丽仪",
+    "expected_artist_any": [
+      "叶丽仪"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Cantonese TV theme ballad",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "brass"
+    ],
+    "mood": [
+      "dramatic",
+      "heroic"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "yue004",
+    "slug": "xuguanjie-banjinbaliang-1976",
+    "title": "半斤八两",
+    "query": "半斤八两 许冠杰",
+    "expected_title": "半斤八两",
+    "expected_artist": "许冠杰",
+    "expected_artist_any": [
+      "许冠杰"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1970s Cantopop rock",
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "drums"
+    ],
+    "mood": [
+      "humorous",
+      "lively"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "yue005",
+    "slug": "luowen-xiaolifeidao-1978",
+    "title": "小李飞刀",
+    "query": "小李飞刀 罗文",
+    "expected_title": "小李飞刀",
+    "expected_artist": "罗文",
+    "expected_artist_any": [
+      "罗文"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1970s wuxia theme ballad",
+    "vocal": "male",
+    "instruments": [
+      "erhu",
+      "strings"
+    ],
+    "mood": [
+      "heroic",
+      "melancholic"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "yue006",
+    "slug": "chenhuiqian-qianqianquege-1989",
+    "title": "千千阙歌",
+    "query": "千千阙歌 陈慧娴",
+    "expected_title": "千千阙歌",
+    "expected_artist": "陈慧娴",
+    "expected_artist_any": [
+      "陈慧娴"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Cantopop ballad",
+    "vocal": "female",
+    "instruments": [
+      "synth strings",
+      "piano"
+    ],
+    "mood": [
+      "melancholic",
+      "tender"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "yue007",
+    "slug": "likeqin-hongri-1992",
+    "title": "红日",
+    "query": "红日 李克勤",
+    "expected_title": "红日",
+    "expected_artist": "李克勤",
+    "expected_artist_any": [
+      "李克勤"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s Cantopop rock ballad",
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "drums"
+    ],
+    "mood": [
+      "upbeat",
+      "inspiring"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "yue008",
+    "slug": "beyond-haikuokong-1993",
+    "title": "海阔天空",
+    "query": "海阔天空 Beyond",
+    "expected_title": "海阔天空",
+    "expected_artist": "Beyond",
+    "expected_artist_any": [
+      "Beyond"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s Cantopop rock",
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "bass",
+      "drums"
+    ],
+    "mood": [
+      "inspiring",
+      "free"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "yue009",
+    "slug": "wangmingquan-wanshuiqianshan-1982",
+    "title": "万水千山总是情",
+    "query": "万水千山总是情 汪明荃",
+    "expected_title": "万水千山总是情",
+    "expected_artist": "汪明荃",
+    "expected_artist_any": [
+      "汪明荃"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Cantonese TV theme ballad",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "erhu"
+    ],
+    "mood": [
+      "gentle",
+      "nostalgic"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "yue010",
+    "slug": "chenbaiqiang-yishengheqiu-1989",
+    "title": "一生何求",
+    "query": "一生何求 陈百强",
+    "expected_title": "一生何求",
+    "expected_artist": "陈百强",
+    "expected_artist_any": [
+      "陈百强"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Cantopop ballad",
+    "vocal": "male",
+    "instruments": [
+      "synth strings",
+      "piano"
+    ],
+    "mood": [
+      "melancholic",
+      "reflective"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "yue011",
+    "slug": "xuguanjie-canghaiyishengxiao-1990",
+    "title": "沧海一声笑",
+    "query": "沧海一声笑 许冠杰",
+    "expected_title": "沧海一声笑",
+    "expected_artist": "许冠杰",
+    "expected_artist_any": [
+      "许冠杰"
+    ],
+    "bucket": "粤语",
+    "quota_bucket": "yue",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Cantopop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s guofeng pop",
+    "vocal": "male",
+    "instruments": [
+      "dizi",
+      "guzheng"
+    ],
+    "mood": [
+      "heroic",
+      "carefree"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mn001",
+    "slug": "yeqitian-aipincaihuiying-1988",
+    "title": "爱拼才会赢",
+    "query": "爱拼才会赢 叶启田",
+    "expected_title": "爱拼才会赢",
+    "expected_artist": "叶启田",
+    "expected_artist_any": [
+      "叶启田"
+    ],
+    "bucket": "闽南语",
+    "quota_bucket": "mn",
+    "language_tag": "Hokkien",
+    "dialect": "Taiwanese Hokkien",
+    "primary_genre": "Taiwanese pop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Taiwanese pop",
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "synth"
+    ],
+    "mood": [
+      "inspiring",
+      "determined"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mn002",
+    "slug": "jianghui-jiahou-2003",
+    "title": "家后",
+    "query": "家后 江蕙",
+    "expected_title": "家后",
+    "expected_artist": "江蕙",
+    "expected_artist_any": [
+      "江蕙"
+    ],
+    "bucket": "闽南语",
+    "quota_bucket": "mn",
+    "language_tag": "Hokkien",
+    "dialect": "Taiwanese Hokkien",
+    "primary_genre": "Taiwanese pop",
+    "secondary_genres": [],
+    "genre_phrase": "2000s Taiwanese ballad",
+    "vocal": "female",
+    "instruments": [
+      "piano",
+      "strings"
+    ],
+    "mood": [
+      "tender",
+      "devoted"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mn003",
+    "slug": "chenlei-huanxijiuhai-1990s",
+    "title": "欢喜就好",
+    "query": "欢喜就好 陈雷",
+    "expected_title": "欢喜就好",
+    "expected_artist": "陈雷",
+    "expected_artist_any": [
+      "陈雷"
+    ],
+    "bucket": "闽南语",
+    "quota_bucket": "mn",
+    "language_tag": "Hokkien",
+    "dialect": "Taiwanese Hokkien",
+    "primary_genre": "Taiwanese pop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s Taiwanese pop",
+    "vocal": "male",
+    "instruments": [
+      "synth",
+      "guitar"
+    ],
+    "mood": [
+      "cheerful",
+      "relaxed"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mn004",
+    "slug": "huangfei-zhuizhuizhui-2000",
+    "title": "追追追",
+    "query": "追追追 黄妃",
+    "expected_title": "追追追",
+    "expected_artist": "黄妃",
+    "expected_artist_any": [
+      "黄妃"
+    ],
+    "bucket": "闽南语",
+    "quota_bucket": "mn",
+    "language_tag": "Hokkien",
+    "dialect": "Taiwanese Hokkien",
+    "primary_genre": "Taiwanese pop",
+    "secondary_genres": [],
+    "genre_phrase": "2000s Taiwanese pop rock",
+    "vocal": "female",
+    "instruments": [
+      "electric guitar",
+      "drums"
+    ],
+    "mood": [
+      "energetic",
+      "bold"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mn005",
+    "slug": "zhengzhi-yeyuhua-1934",
+    "title": "雨夜花",
+    "query": "雨夜花 纯纯",
+    "expected_title": "雨夜花",
+    "expected_artist": "纯纯",
+    "expected_artist_any": [
+      "纯纯"
+    ],
+    "bucket": "闽南语",
+    "quota_bucket": "mn",
+    "language_tag": "Hokkien",
+    "dialect": "Taiwanese Hokkien",
+    "primary_genre": "Taiwanese pop",
+    "secondary_genres": [],
+    "genre_phrase": "1930s Taiwanese folk song",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "piano"
+    ],
+    "mood": [
+      "sorrowful",
+      "nostalgic"
+    ],
+    "era": "1930s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "hak001",
+    "slug": "chenyongtao-toubaigeni-1990s",
+    "title": "头摆个你",
+    "query": "头摆个你 陈永淘",
+    "expected_title": "头摆个你",
+    "expected_artist": "陈永淘",
+    "expected_artist_any": [
+      "陈永淘"
+    ],
+    "bucket": "客家",
+    "quota_bucket": "hak",
+    "language_tag": "Hakka",
+    "dialect": "Hakka",
+    "primary_genre": "Hakka folk",
+    "secondary_genres": [],
+    "genre_phrase": "Hakka folk ballad",
+    "vocal": "male",
+    "instruments": [
+      "acoustic guitar"
+    ],
+    "mood": [
+      "gentle",
+      "nostalgic"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "hak002",
+    "slug": "zoujinlong-woshikejiaren-2010s",
+    "title": "我是客家人",
+    "query": "我是客家人 邹锦龙",
+    "expected_title": "我是客家人",
+    "expected_artist": "邹锦龙",
+    "expected_artist_any": [
+      "邹锦龙"
+    ],
+    "bucket": "客家",
+    "quota_bucket": "hak",
+    "language_tag": "Hakka",
+    "dialect": "Hakka",
+    "primary_genre": "Hakka folk",
+    "secondary_genres": [],
+    "genre_phrase": "Hakka folk rock",
+    "vocal": "male",
+    "instruments": [
+      "guitar",
+      "drums"
+    ],
+    "mood": [
+      "proud",
+      "energetic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "hak003",
+    "slug": "luowenyu-qingshuokeyu-2010s",
+    "title": "请说客语",
+    "query": "请说客语 罗文裕",
+    "expected_title": "请说客语",
+    "expected_artist": "罗文裕",
+    "expected_artist_any": [
+      "罗文裕"
+    ],
+    "bucket": "客家",
+    "quota_bucket": "hak",
+    "language_tag": "Hakka",
+    "dialect": "Hakka",
+    "primary_genre": "Hakka folk",
+    "secondary_genres": [],
+    "genre_phrase": "Hakka pop ballad",
+    "vocal": "male",
+    "instruments": [
+      "guitar",
+      "piano"
+    ],
+    "mood": [
+      "warm",
+      "earnest"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "hak004",
+    "slug": "zhengrongxin-ajiuhuaya-2010s",
+    "title": "阿舅话崖",
+    "query": "阿舅话崖 郑荣新",
+    "expected_title": "阿舅话崖",
+    "expected_artist": "郑荣新",
+    "expected_artist_any": [
+      "郑荣新"
+    ],
+    "bucket": "客家",
+    "quota_bucket": "hak",
+    "language_tag": "Hakka",
+    "dialect": "Hakka",
+    "primary_genre": "Hakka folk",
+    "secondary_genres": [],
+    "genre_phrase": "Hakka children folk song",
+    "vocal": "child",
+    "instruments": [
+      "acoustic guitar",
+      "flute"
+    ],
+    "mood": [
+      "playful",
+      "bright"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "dia001",
+    "slug": "xiedi-laozi-mingtian-bushangban-2010s",
+    "title": "老子明天不上班",
+    "query": "老子明天不上班 谢帝",
+    "expected_title": "老子明天不上班",
+    "expected_artist": "谢帝",
+    "expected_artist_any": [
+      "谢帝"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Sichuanese",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "genre_phrase": "Sichuanese hip hop",
+    "vocal": "male",
+    "instruments": [
+      "drum machine",
+      "synth"
+    ],
+    "mood": [
+      "humorous",
+      "confident"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "dia002",
+    "slug": "xuecun-dongbeiren-doushi-huoleifeng-2000s",
+    "title": "东北人都是活雷锋",
+    "query": "东北人都是活雷锋 雪村",
+    "expected_title": "东北人都是活雷锋",
+    "expected_artist": "雪村",
+    "expected_artist_any": [
+      "雪村"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Northeastern Mandarin",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "genre_phrase": "northeastern Chinese folk pop",
+    "vocal": "male",
+    "instruments": [
+      "erhu",
+      "acoustic guitar"
+    ],
+    "mood": [
+      "humorous",
+      "folksy"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "dia003",
+    "slug": "wutiaoren-daoshanliangzai-2000s",
+    "title": "道山靓仔",
+    "query": "道山靓仔 五条人",
+    "expected_title": "道山靓仔",
+    "expected_artist": "五条人",
+    "expected_artist_any": [
+      "五条人"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Haifeng dialect",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "genre_phrase": "Haifeng dialect folk rock",
+    "vocal": "male",
+    "instruments": [
+      "acoustic guitar",
+      "accordion"
+    ],
+    "mood": [
+      "wry",
+      "nostalgic"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "dia004",
+    "slug": "zhongguo-minge-taiyangchulai-xiyangyang",
+    "title": "太阳出来喜洋洋",
+    "query": "太阳出来喜洋洋 群星",
+    "expected_title": "太阳出来喜洋洋",
+    "expected_artist": "群星",
+    "expected_artist_any": [
+      "群星",
+      "民歌",
+      "中国广播合唱团"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Sichuanese",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "genre_phrase": "Sichuan folk song",
+    "vocal": "male",
+    "instruments": [
+      "erhu",
+      "dizi"
+    ],
+    "mood": [
+      "bright",
+      "cheerful"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "dia005",
+    "slug": "dongbei-minge-yueerming-fengerjing",
+    "title": "月儿明风儿静",
+    "query": "月儿明风儿静 群星",
+    "expected_title": "月儿明风儿静",
+    "expected_artist": "群星",
+    "expected_artist_any": [
+      "群星",
+      "民歌"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Northeastern Mandarin",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "genre_phrase": "northeastern Chinese lullaby",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "piano"
+    ],
+    "mood": [
+      "gentle",
+      "soothing"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "minz001",
+    "slug": "caidan-zhuomao-beijingdejinshan",
+    "title": "北京的金山上",
+    "query": "北京的金山上 才旦卓玛",
+    "expected_title": "北京的金山上",
+    "expected_artist": "才旦卓玛",
+    "expected_artist_any": [
+      "才旦卓玛"
+    ],
+    "bucket": "少数民族",
+    "quota_bucket": "minz",
+    "language_tag": "Mandarin",
+    "dialect": "Tibetan style",
+    "primary_genre": "Chinese ethnic style song",
+    "secondary_genres": [],
+    "genre_phrase": "Tibetan style Chinese folk song",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "flute"
+    ],
+    "mood": [
+      "bright",
+      "devoted"
+    ],
+    "era": "1960s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "minz002",
+    "slug": "tengger-mengguren-1990s",
+    "title": "蒙古人",
+    "query": "蒙古人 腾格尔",
+    "expected_title": "蒙古人",
+    "expected_artist": "腾格尔",
+    "expected_artist_any": [
+      "腾格尔"
+    ],
+    "bucket": "少数民族",
+    "quota_bucket": "minz",
+    "language_tag": "Mandarin",
+    "dialect": "Mongolian style",
+    "primary_genre": "Chinese ethnic style song",
+    "secondary_genres": [],
+    "genre_phrase": "Mongolian style Chinese folk rock",
+    "vocal": "male",
+    "instruments": [
+      "morin khuur",
+      "guitar"
+    ],
+    "mood": [
+      "sweeping",
+      "proud"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "minz003",
+    "slug": "dongzugedachan-chanzhige",
+    "title": "蝉之歌",
+    "query": "蝉之歌 群星",
+    "expected_title": "蝉之歌",
+    "expected_artist": "群星",
+    "expected_artist_any": [
+      "群星",
+      "贵州",
+      "侗族"
+    ],
+    "bucket": "少数民族",
+    "quota_bucket": "minz",
+    "language_tag": "Mandarin",
+    "dialect": "Dong style",
+    "primary_genre": "Chinese ethnic style song",
+    "secondary_genres": [],
+    "genre_phrase": "Dong choral folk song",
+    "vocal": "choir",
+    "instruments": [
+      "voice",
+      "lusheng"
+    ],
+    "mood": [
+      "polyphonic",
+      "bright"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "minz004",
+    "slug": "huangwanqiu-shanqihaobixiangchunshui",
+    "title": "山歌好比春江水",
+    "query": "山歌好比春江水 黄婉秋",
+    "expected_title": "山歌好比春江水",
+    "expected_artist": "黄婉秋",
+    "expected_artist_any": [
+      "黄婉秋"
+    ],
+    "bucket": "少数民族",
+    "quota_bucket": "minz",
+    "language_tag": "Mandarin",
+    "dialect": "Zhuang style",
+    "primary_genre": "Chinese ethnic style song",
+    "secondary_genres": [],
+    "genre_phrase": "Zhuang style Chinese folk song",
+    "vocal": "female",
+    "instruments": [
+      "erhu",
+      "dizi"
+    ],
+    "mood": [
+      "bright",
+      "lyrical"
+    ],
+    "era": "1960s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "minz005",
+    "slug": "ali-lang-chaoxianzu",
+    "title": "阿里郎",
+    "query": "阿里郎 群星",
+    "expected_title": "阿里郎",
+    "expected_artist": "群星",
+    "expected_artist_any": [
+      "群星",
+      "朝鲜族"
+    ],
+    "bucket": "少数民族",
+    "quota_bucket": "minz",
+    "language_tag": "Mandarin",
+    "dialect": "Korean style",
+    "primary_genre": "Chinese ethnic style song",
+    "secondary_genres": [],
+    "genre_phrase": "Korean style Chinese folk ballad",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "piano"
+    ],
+    "mood": [
+      "sorrowful",
+      "tender"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "drop": true
+  },
+  {
+    "id": "op001",
+    "slug": "yukui-zhi-lishengsu-silangtanmu",
+    "title": "四郎探母",
+    "query": "四郎探母 于魁智 李胜素",
+    "expected_title": "四郎探母",
+    "expected_artist": "于魁智",
+    "expected_artist_any": [
+      "于魁智",
+      "李胜素"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Peking opera",
+    "vocal": "opera",
+    "vocal_detail": "male opera vocal",
+    "instruments": [
+      "jinghu",
+      "big gong"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op002",
+    "slug": "meilanfang-guifeiyuijiu",
+    "title": "贵妃醉酒",
+    "query": "贵妃醉酒 梅兰芳",
+    "expected_title": "贵妃醉酒",
+    "expected_artist": "梅兰芳",
+    "expected_artist_any": [
+      "梅兰芳"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Peking opera",
+    "vocal": "opera",
+    "vocal_detail": "female role opera vocal",
+    "instruments": [
+      "jinghu",
+      "gong"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op003",
+    "slug": "chengyanqiu-suolinnang",
+    "title": "锁麟囊",
+    "query": "锁麟囊 程砚秋",
+    "expected_title": "锁麟囊",
+    "expected_artist": "程砚秋",
+    "expected_artist_any": [
+      "程砚秋"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Peking opera",
+    "vocal": "opera",
+    "vocal_detail": "male opera vocal",
+    "instruments": [
+      "jinghu",
+      "gong"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1940s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op004",
+    "slug": "yanfengying-tianxianpei",
+    "title": "天仙配",
+    "query": "天仙配 严凤英",
+    "expected_title": "天仙配",
+    "expected_artist": "严凤英",
+    "expected_artist_any": [
+      "严凤英"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Huangmei opera",
+    "vocal": "opera",
+    "vocal_detail": "female opera vocal",
+    "instruments": [
+      "gaohu",
+      "dizi"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op005",
+    "slug": "yanfengying-nvfuma",
+    "title": "女驸马",
+    "query": "女驸马 严凤英",
+    "expected_title": "女驸马",
+    "expected_artist": "严凤英",
+    "expected_artist_any": [
+      "严凤英"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Huangmei opera",
+    "vocal": "opera",
+    "vocal_detail": "female opera vocal",
+    "instruments": [
+      "gaohu",
+      "dizi"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op006",
+    "slug": "changxiangyu-huamulan",
+    "title": "花木兰",
+    "query": "花木兰 常香玉",
+    "expected_title": "花木兰",
+    "expected_artist": "常香玉",
+    "expected_artist_any": [
+      "常香玉"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Henan opera",
+    "vocal": "opera",
+    "vocal_detail": "female opera vocal",
+    "instruments": [
+      "banhu",
+      "big drum"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op007",
+    "slug": "majinfeng-muguiyingguaishuai",
+    "title": "穆桂英挂帅",
+    "query": "穆桂英挂帅 马金凤",
+    "expected_title": "穆桂英挂帅",
+    "expected_artist": "马金凤",
+    "expected_artist_any": [
+      "马金凤"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Henan opera",
+    "vocal": "opera",
+    "vocal_detail": "female opera vocal",
+    "instruments": [
+      "banhu",
+      "big drum"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op008",
+    "slug": "xinfengxia-huaweimei",
+    "title": "花为媒",
+    "query": "花为媒 新凤霞",
+    "expected_title": "花为媒",
+    "expected_artist": "新凤霞",
+    "expected_artist_any": [
+      "新凤霞"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Ping opera",
+    "vocal": "opera",
+    "vocal_detail": "female opera vocal",
+    "instruments": [
+      "banhu",
+      "big drum"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op009",
+    "slug": "xuyulan-wangwenjuan-hongloumeng",
+    "title": "天上掉下个林妹妹",
+    "query": "天上掉下个林妹妹 徐玉兰 王文娟",
+    "expected_title": "天上掉下个林妹妹",
+    "expected_artist": "徐玉兰",
+    "expected_artist_any": [
+      "徐玉兰",
+      "王文娟"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Yue opera",
+    "vocal": "opera",
+    "vocal_detail": "female opera vocal",
+    "instruments": [
+      "yuehu",
+      "pipa"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op010",
+    "slug": "yuanshufen-liangzhu",
+    "title": "梁山伯与祝英台",
+    "query": "梁山伯与祝英台 袁雪芬",
+    "expected_title": "梁山伯与祝英台",
+    "expected_artist": "袁雪芬",
+    "expected_artist_any": [
+      "袁雪芬"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Yue opera",
+    "vocal": "opera",
+    "vocal_detail": "female opera vocal",
+    "instruments": [
+      "yuehu",
+      "pipa"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op011",
+    "slug": "zhangjiqing-mudanting-youyuan",
+    "title": "牡丹亭 游园",
+    "query": "牡丹亭 游园 张继青",
+    "expected_title": "牡丹亭 游园",
+    "expected_artist": "张继青",
+    "expected_artist_any": [
+      "张继青"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Kunqu opera",
+    "vocal": "opera",
+    "vocal_detail": "female opera vocal",
+    "instruments": [
+      "dizi",
+      "pipa"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op012",
+    "slug": "renjianhui-baixuexian-dinvhua",
+    "title": "帝女花",
+    "query": "帝女花 任剑辉 白雪仙",
+    "expected_title": "帝女花",
+    "expected_artist": "任剑辉",
+    "expected_artist_any": [
+      "任剑辉",
+      "白雪仙"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Cantonese opera",
+    "vocal": "opera",
+    "vocal_detail": "Cantonese opera vocal",
+    "instruments": [
+      "gaohu",
+      "gong"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op013",
+    "slug": "liuhai-kanqiao-hunanhuaguxi",
+    "title": "刘海砍樵",
+    "query": "刘海砍樵 湖南花鼓戏",
+    "expected_title": "刘海砍樵",
+    "expected_artist": "湖南花鼓戏",
+    "expected_artist_any": [
+      "湖南花鼓戏"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Hunan flower drum opera",
+    "vocal": "opera",
+    "vocal_detail": "opera vocal",
+    "instruments": [
+      "suona",
+      "big drum"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "op014",
+    "slug": "sidi-xie-qinqiang",
+    "title": "三滴血",
+    "query": "三滴血 秦腔",
+    "expected_title": "三滴血",
+    "expected_artist": "秦腔",
+    "expected_artist_any": [
+      "秦腔"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "Shaanxi",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "genre_phrase": "Qinqiang opera",
+    "vocal": "opera",
+    "vocal_detail": "opera vocal",
+    "instruments": [
+      "banhu",
+      "bangzi"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk001",
+    "slug": "abao-shandandan-kaihua-2000s",
+    "title": "山丹丹开花红艳艳",
+    "query": "山丹丹开花红艳艳 阿宝",
+    "expected_title": "山丹丹开花红艳艳",
+    "expected_artist": "阿宝",
+    "expected_artist_any": [
+      "阿宝"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "northern Shaanxi",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "northern Shaanxi folk song",
+    "vocal": "male",
+    "instruments": [
+      "suona",
+      "big drum"
+    ],
+    "mood": [
+      "energetic",
+      "bright"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk002",
+    "slug": "guosong-wusulichuange",
+    "title": "乌苏里船歌",
+    "query": "乌苏里船歌 郭颂",
+    "expected_title": "乌苏里船歌",
+    "expected_artist": "郭颂",
+    "expected_artist_any": [
+      "郭颂"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Heilongjiang",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Heilongjiang folk song",
+    "vocal": "male",
+    "instruments": [
+      "strings",
+      "dizi"
+    ],
+    "mood": [
+      "expansive",
+      "bright"
+    ],
+    "era": "1960s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk003",
+    "slug": "husileng-hongyan-2010s",
+    "title": "鸿雁",
+    "query": "鸿雁 呼斯楞",
+    "expected_title": "鸿雁",
+    "expected_artist": "呼斯楞",
+    "expected_artist_any": [
+      "呼斯楞"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Mongolian style",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Mongolian style Chinese folk ballad",
+    "vocal": "male",
+    "instruments": [
+      "morin khuur",
+      "strings"
+    ],
+    "mood": [
+      "sweeping",
+      "nostalgic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk004",
+    "slug": "songzuying-longchuandiao",
+    "title": "龙船调",
+    "query": "龙船调 宋祖英",
+    "expected_title": "龙船调",
+    "expected_artist": "宋祖英",
+    "expected_artist_any": [
+      "宋祖英"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Hubei",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Hubei folk song",
+    "vocal": "female",
+    "instruments": [
+      "erhu",
+      "dizi"
+    ],
+    "mood": [
+      "lively",
+      "bright"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk005",
+    "slug": "yushuzhen-huaer-weishenme-zheyanghong",
+    "title": "花儿为什么这样红",
+    "query": "花儿为什么这样红 于淑珍",
+    "expected_title": "花儿为什么这样红",
+    "expected_artist": "于淑珍",
+    "expected_artist_any": [
+      "于淑珍"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Xinjiang",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Xinjiang folk song",
+    "vocal": "female",
+    "instruments": [
+      "dutar",
+      "strings"
+    ],
+    "mood": [
+      "lyrical",
+      "warm"
+    ],
+    "era": "1960s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk006",
+    "slug": "daobanchengde-guniang-wangluobin",
+    "title": "达坂城的姑娘",
+    "query": "达坂城的姑娘 王洛宾",
+    "expected_title": "达坂城的姑娘",
+    "expected_artist": "王洛宾",
+    "expected_artist_any": [
+      "王洛宾"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Xinjiang",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Xinjiang folk song",
+    "vocal": "male",
+    "instruments": [
+      "dutar",
+      "hand drum"
+    ],
+    "mood": [
+      "lively",
+      "playful"
+    ],
+    "era": "1940s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk007",
+    "slug": "kangding-qingge-yumin",
+    "title": "康定情歌",
+    "query": "康定情歌 喻宜萱",
+    "expected_title": "康定情歌",
+    "expected_artist": "喻宜萱",
+    "expected_artist_any": [
+      "喻宜萱"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Sichuan",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Kangding folk song",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "flute"
+    ],
+    "mood": [
+      "lyrical",
+      "warm"
+    ],
+    "era": "1940s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk008",
+    "slug": "xiaohetangshui-huanghong",
+    "title": "小河淌水",
+    "query": "小河淌水 黄虹",
+    "expected_title": "小河淌水",
+    "expected_artist": "黄虹",
+    "expected_artist_any": [
+      "黄虹"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Yunnan",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Yunnan folk song",
+    "vocal": "female",
+    "instruments": [
+      "bamboo flute",
+      "strings"
+    ],
+    "mood": [
+      "lyrical",
+      "yearning"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk009",
+    "slug": "yimengshan-xiaodiao-weiyouqin",
+    "title": "沂蒙山小调",
+    "query": "沂蒙山小调 韦友琴",
+    "expected_title": "沂蒙山小调",
+    "expected_artist": "韦友琴",
+    "expected_artist_any": [
+      "韦友琴"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Shandong",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Shandong folk song",
+    "vocal": "female",
+    "instruments": [
+      "erhu",
+      "dizi"
+    ],
+    "mood": [
+      "lyrical",
+      "bright"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk010",
+    "slug": "qingchun-wuqu-wangluobin",
+    "title": "青春舞曲",
+    "query": "青春舞曲 王洛宾",
+    "expected_title": "青春舞曲",
+    "expected_artist": "王洛宾",
+    "expected_artist_any": [
+      "王洛宾"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Xinjiang",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Xinjiang folk song",
+    "vocal": "male",
+    "instruments": [
+      "dutar",
+      "hand drum"
+    ],
+    "mood": [
+      "lively",
+      "cheerful"
+    ],
+    "era": "1940s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "flk011",
+    "slug": "fengyang-huagu",
+    "title": "凤阳花鼓",
+    "query": "凤阳花鼓",
+    "expected_title": "凤阳花鼓",
+    "expected_artist": "民歌",
+    "expected_artist_any": [
+      "民歌",
+      "群星"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Anhui",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "genre_phrase": "Anhui folk song",
+    "vocal": "female",
+    "instruments": [
+      "gong",
+      "drum"
+    ],
+    "mood": [
+      "lively",
+      "folksy"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "qy001",
+    "slug": "luoyusheng-zhongzhengheshan-daihousheng",
+    "title": "重整河山待后生",
+    "query": "重整河山待后生 骆玉笙",
+    "expected_title": "重整河山待后生",
+    "expected_artist": "骆玉笙",
+    "expected_artist_any": [
+      "骆玉笙"
+    ],
+    "bucket": "曲艺",
+    "quota_bucket": "quyi",
+    "language_tag": "Mandarin",
+    "dialect": "northern narrative",
+    "primary_genre": "Chinese narrative singing",
+    "secondary_genres": [],
+    "genre_phrase": "Jingyun dagu narrative singing",
+    "vocal": "female",
+    "instruments": [
+      "sanxian",
+      "drum"
+    ],
+    "mood": [
+      "heroic",
+      "solemn"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "qy002",
+    "slug": "luoyusheng-choumo-yinchu",
+    "title": "丑末寅初",
+    "query": "丑末寅初 骆玉笙",
+    "expected_title": "丑末寅初",
+    "expected_artist": "骆玉笙",
+    "expected_artist_any": [
+      "骆玉笙"
+    ],
+    "bucket": "曲艺",
+    "quota_bucket": "quyi",
+    "language_tag": "Mandarin",
+    "dialect": "northern narrative",
+    "primary_genre": "Chinese narrative singing",
+    "secondary_genres": [],
+    "genre_phrase": "Jingyun dagu narrative singing",
+    "vocal": "female",
+    "instruments": [
+      "sanxian",
+      "drum"
+    ],
+    "mood": [
+      "storytelling",
+      "expressive"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "qy003",
+    "slug": "yuhongxian-dielianhua-dalishuyi",
+    "title": "蝶恋花 答李淑一",
+    "query": "蝶恋花 答李淑一 余红仙",
+    "expected_title": "蝶恋花 答李淑一",
+    "expected_artist": "余红仙",
+    "expected_artist_any": [
+      "余红仙"
+    ],
+    "bucket": "曲艺",
+    "quota_bucket": "quyi",
+    "language_tag": "Mandarin",
+    "dialect": "northern narrative",
+    "primary_genre": "Chinese narrative singing",
+    "secondary_genres": [],
+    "genre_phrase": "Suzhou pingtan narrative singing",
+    "vocal": "female",
+    "instruments": [
+      "pipa",
+      "sanxian"
+    ],
+    "mood": [
+      "lyrical",
+      "expressive"
+    ],
+    "era": "1960s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "qy004",
+    "slug": "jiangyuequan-yuzhuting",
+    "title": "玉蜻蜓",
+    "query": "玉蜻蜓 蒋月泉",
+    "expected_title": "玉蜻蜓",
+    "expected_artist": "蒋月泉",
+    "expected_artist_any": [
+      "蒋月泉"
+    ],
+    "bucket": "曲艺",
+    "quota_bucket": "quyi",
+    "language_tag": "Mandarin",
+    "dialect": "northern narrative",
+    "primary_genre": "Chinese narrative singing",
+    "secondary_genres": [],
+    "genre_phrase": "Suzhou pingtan narrative singing",
+    "vocal": "male",
+    "instruments": [
+      "pipa",
+      "sanxian"
+    ],
+    "mood": [
+      "storytelling",
+      "gentle"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "qy005",
+    "slug": "xiaobainian-errenzhuan",
+    "title": "小拜年",
+    "query": "小拜年 二人转",
+    "expected_title": "小拜年",
+    "expected_artist": "二人转",
+    "expected_artist_any": [
+      "二人转",
+      "群星"
+    ],
+    "bucket": "曲艺",
+    "quota_bucket": "quyi",
+    "language_tag": "Mandarin",
+    "dialect": "northern narrative",
+    "primary_genre": "Chinese narrative singing",
+    "secondary_genres": [],
+    "genre_phrase": "northeastern errenzhuan",
+    "vocal": "male",
+    "vocal_detail": "male and female duet",
+    "instruments": [
+      "suona",
+      "big drum"
+    ],
+    "mood": [
+      "festive",
+      "playful"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "sd001",
+    "slug": "zhouxuan-tianyagenv",
+    "title": "天涯歌女",
+    "query": "天涯歌女 周璇",
+    "expected_title": "天涯歌女",
+    "expected_artist": "周璇",
+    "expected_artist_any": [
+      "周璇"
+    ],
+    "bucket": "时代曲",
+    "quota_bucket": "shidai",
+    "language_tag": "Mandarin",
+    "dialect": "Shanghai era",
+    "primary_genre": "Shanghai era pop",
+    "secondary_genres": [],
+    "genre_phrase": "1930s Shanghai era film song",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "pipa"
+    ],
+    "mood": [
+      "nostalgic",
+      "tender"
+    ],
+    "era": "1930s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "sd002",
+    "slug": "zhouxuan-yeshanghai",
+    "title": "夜上海",
+    "query": "夜上海 周璇",
+    "expected_title": "夜上海",
+    "expected_artist": "周璇",
+    "expected_artist_any": [
+      "周璇"
+    ],
+    "bucket": "时代曲",
+    "quota_bucket": "shidai",
+    "language_tag": "Mandarin",
+    "dialect": "Shanghai era",
+    "primary_genre": "Shanghai era pop",
+    "secondary_genres": [],
+    "genre_phrase": "1940s Shanghai era pop",
+    "vocal": "female",
+    "instruments": [
+      "jazz band",
+      "strings"
+    ],
+    "mood": [
+      "jazz age",
+      "lively"
+    ],
+    "era": "1940s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "sd003",
+    "slug": "lixianglan-yelaixiang",
+    "title": "夜来香",
+    "query": "夜来香 李香兰",
+    "expected_title": "夜来香",
+    "expected_artist": "李香兰",
+    "expected_artist_any": [
+      "李香兰"
+    ],
+    "bucket": "时代曲",
+    "quota_bucket": "shidai",
+    "language_tag": "Mandarin",
+    "dialect": "Shanghai era",
+    "primary_genre": "Shanghai era pop",
+    "secondary_genres": [],
+    "genre_phrase": "1940s Shanghai era pop",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "flute"
+    ],
+    "mood": [
+      "nostalgic",
+      "sultry"
+    ],
+    "era": "1940s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "sd004",
+    "slug": "wuyingyin-mingyue-qianli-jixiangsi",
+    "title": "明月千里寄相思",
+    "query": "明月千里寄相思 吴莺音",
+    "expected_title": "明月千里寄相思",
+    "expected_artist": "吴莺音",
+    "expected_artist_any": [
+      "吴莺音"
+    ],
+    "bucket": "时代曲",
+    "quota_bucket": "shidai",
+    "language_tag": "Mandarin",
+    "dialect": "Shanghai era",
+    "primary_genre": "Shanghai era pop",
+    "secondary_genres": [],
+    "genre_phrase": "1940s Shanghai era ballad",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "piano"
+    ],
+    "mood": [
+      "melancholic",
+      "yearning"
+    ],
+    "era": "1940s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "sd005",
+    "slug": "yaoli-meigui-meigui-woaini",
+    "title": "玫瑰玫瑰我爱你",
+    "query": "玫瑰玫瑰我爱你 姚莉",
+    "expected_title": "玫瑰玫瑰我爱你",
+    "expected_artist": "姚莉",
+    "expected_artist_any": [
+      "姚莉"
+    ],
+    "bucket": "时代曲",
+    "quota_bucket": "shidai",
+    "language_tag": "Mandarin",
+    "dialect": "Shanghai era",
+    "primary_genre": "Shanghai era pop",
+    "secondary_genres": [],
+    "genre_phrase": "1940s Shanghai era pop",
+    "vocal": "female",
+    "instruments": [
+      "jazz band",
+      "strings"
+    ],
+    "mood": [
+      "bright",
+      "romantic"
+    ],
+    "era": "1940s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "ch001",
+    "slug": "gechang-zuguo-dahchang",
+    "title": "歌唱祖国",
+    "query": "歌唱祖国 合唱",
+    "expected_title": "歌唱祖国",
+    "expected_artist": "合唱",
+    "expected_artist_any": [
+      "合唱",
+      "群星",
+      "中央乐团"
+    ],
+    "bucket": "合唱/艺术",
+    "quota_bucket": "chorus",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese choral music",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese patriotic choral anthem",
+    "vocal": "choir",
+    "instruments": [
+      "brass band",
+      "choir"
+    ],
+    "mood": [
+      "heroic",
+      "marching"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "ch002",
+    "slug": "woaini-zhongguo-yepingying",
+    "title": "我爱你，中国",
+    "query": "我爱你，中国 叶佩英",
+    "expected_title": "我爱你，中国",
+    "expected_artist": "叶佩英",
+    "expected_artist_any": [
+      "叶佩英"
+    ],
+    "bucket": "合唱/艺术",
+    "quota_bucket": "chorus",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese choral music",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese art song",
+    "vocal": "female",
+    "instruments": [
+      "symphony orchestra"
+    ],
+    "mood": [
+      "sweeping",
+      "patriotic"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "ch003",
+    "slug": "changjiang-zhige-yinxiumei",
+    "title": "长江之歌",
+    "query": "长江之歌 殷秀梅",
+    "expected_title": "长江之歌",
+    "expected_artist": "殷秀梅",
+    "expected_artist_any": [
+      "殷秀梅"
+    ],
+    "bucket": "合唱/艺术",
+    "quota_bucket": "chorus",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese choral music",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese art song",
+    "vocal": "female",
+    "instruments": [
+      "symphony orchestra"
+    ],
+    "mood": [
+      "sweeping",
+      "heroic"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "ch004",
+    "slug": "honghu-shui-lang-da-lang",
+    "title": "洪湖水浪打浪",
+    "query": "洪湖水浪打浪 王玉珍",
+    "expected_title": "洪湖水浪打浪",
+    "expected_artist": "王玉珍",
+    "expected_artist_any": [
+      "王玉珍"
+    ],
+    "bucket": "合唱/艺术",
+    "quota_bucket": "chorus",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese choral music",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese opera aria",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "dizi"
+    ],
+    "mood": [
+      "lyrical",
+      "revolutionary"
+    ],
+    "era": "1960s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "ch005",
+    "slug": "hongmeizan-gemingjia",
+    "title": "红梅赞",
+    "query": "红梅赞 群星",
+    "expected_title": "红梅赞",
+    "expected_artist": "群星",
+    "expected_artist_any": [
+      "群星"
+    ],
+    "bucket": "合唱/艺术",
+    "quota_bucket": "chorus",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese choral music",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese opera aria",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "dizi"
+    ],
+    "mood": [
+      "heroic",
+      "lyrical"
+    ],
+    "era": "1960s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "kid001",
+    "slug": "rangwomen-dangshuangjiang-tongsheng",
+    "title": "让我们荡起双桨",
+    "query": "让我们荡起双桨 少年儿童合唱",
+    "expected_title": "让我们荡起双桨",
+    "expected_artist": "少年儿童合唱",
+    "expected_artist_any": [
+      "少年儿童合唱",
+      "合唱",
+      "群星"
+    ],
+    "bucket": "儿歌",
+    "quota_bucket": "kids",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese children song",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese children chorus song",
+    "vocal": "choir",
+    "instruments": [
+      "piano",
+      "strings"
+    ],
+    "mood": [
+      "cheerful",
+      "hopeful"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "kid002",
+    "slug": "xiaoyanzi-ertongge",
+    "title": "小燕子",
+    "query": "小燕子 儿歌",
+    "expected_title": "小燕子",
+    "expected_artist": "小燕子",
+    "expected_artist_any": [
+      "儿歌",
+      "群星",
+      "小燕子"
+    ],
+    "bucket": "儿歌",
+    "quota_bucket": "kids",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese children song",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese children song",
+    "vocal": "child",
+    "instruments": [
+      "piano",
+      "flute"
+    ],
+    "mood": [
+      "playful",
+      "bright"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "kid003",
+    "slug": "chongerfei-zhengyijian",
+    "title": "虫儿飞",
+    "query": "虫儿飞 郑伊健",
+    "expected_title": "虫儿飞",
+    "expected_artist": "郑伊健",
+    "expected_artist_any": [
+      "郑伊健"
+    ],
+    "bucket": "儿歌",
+    "quota_bucket": "kids",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese children song",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese children ballad",
+    "vocal": "child",
+    "instruments": [
+      "piano",
+      "strings"
+    ],
+    "mood": [
+      "gentle",
+      "dreamy"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "kid004",
+    "slug": "shuyazi-ertongge",
+    "title": "数鸭子",
+    "query": "数鸭子 儿歌",
+    "expected_title": "数鸭子",
+    "expected_artist": "儿歌",
+    "expected_artist_any": [
+      "儿歌",
+      "群星"
+    ],
+    "bucket": "儿歌",
+    "quota_bucket": "kids",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese children song",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese children song",
+    "vocal": "child",
+    "instruments": [
+      "piano",
+      "xylophone"
+    ],
+    "mood": [
+      "playful",
+      "cheerful"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gf001",
+    "slug": "denglijun-danyuanrenchangjiu",
+    "title": "但愿人长久",
+    "query": "但愿人长久 邓丽君",
+    "expected_title": "但愿人长久",
+    "expected_artist": "邓丽君",
+    "expected_artist_any": [
+      "邓丽君"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "genre_phrase": "guofeng classical poetry song",
+    "vocal": "female",
+    "instruments": [
+      "pipa",
+      "strings"
+    ],
+    "mood": [
+      "poetic",
+      "tender"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gf002",
+    "slug": "liyugang-xinguifeizui",
+    "title": "新贵妃醉酒",
+    "query": "新贵妃醉酒 李玉刚",
+    "expected_title": "新贵妃醉酒",
+    "expected_artist": "李玉刚",
+    "expected_artist_any": [
+      "李玉刚"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "genre_phrase": "guofeng opera pop",
+    "vocal": "female",
+    "vocal_detail": "male and female opera style vocal",
+    "instruments": [
+      "erhu",
+      "synth pads"
+    ],
+    "mood": [
+      "dramatic",
+      "poetic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gf003",
+    "slug": "huozun-juanzhulian",
+    "title": "卷珠帘",
+    "query": "卷珠帘 霍尊",
+    "expected_title": "卷珠帘",
+    "expected_artist": "霍尊",
+    "expected_artist_any": [
+      "霍尊"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "genre_phrase": "guofeng ballad",
+    "vocal": "male",
+    "instruments": [
+      "guzheng",
+      "dizi"
+    ],
+    "mood": [
+      "melancholic",
+      "poetic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gf004",
+    "slug": "yinlin-jinlichao",
+    "title": "锦鲤抄",
+    "query": "锦鲤抄 银临",
+    "expected_title": "锦鲤抄",
+    "expected_artist": "银临",
+    "expected_artist_any": [
+      "银临"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "genre_phrase": "internet guofeng ballad",
+    "vocal": "female",
+    "instruments": [
+      "guzheng",
+      "dizi"
+    ],
+    "mood": [
+      "poetic",
+      "melancholic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gf005",
+    "slug": "hetu-qingjintianxia",
+    "title": "倾尽天下",
+    "query": "倾尽天下 河图",
+    "expected_title": "倾尽天下",
+    "expected_artist": "河图",
+    "expected_artist_any": [
+      "河图"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "genre_phrase": "internet guofeng ballad",
+    "vocal": "male",
+    "instruments": [
+      "guzheng",
+      "erhu"
+    ],
+    "mood": [
+      "epic",
+      "melancholic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gf006",
+    "slug": "chenli-wangningmei",
+    "title": "枉凝眉",
+    "query": "枉凝眉 陈力",
+    "expected_title": "枉凝眉",
+    "expected_artist": "陈力",
+    "expected_artist_any": [
+      "陈力"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "genre_phrase": "guofeng classical drama song",
+    "vocal": "female",
+    "instruments": [
+      "guzheng",
+      "strings"
+    ],
+    "mood": [
+      "sorrowful",
+      "poetic"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gf007",
+    "slug": "yanghongji-gungun-changjiang-dongshishui",
+    "title": "滚滚长江东逝水",
+    "query": "滚滚长江东逝水 杨洪基",
+    "expected_title": "滚滚长江东逝水",
+    "expected_artist": "杨洪基",
+    "expected_artist_any": [
+      "杨洪基"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "genre_phrase": "guofeng historical drama theme",
+    "vocal": "male",
+    "instruments": [
+      "big drum",
+      "strings"
+    ],
+    "mood": [
+      "epic",
+      "solemn"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gt001",
+    "slug": "denglijun-yueliang-daibiaowodexin-1977",
+    "title": "月亮代表我的心",
+    "query": "月亮代表我的心 邓丽君",
+    "expected_title": "月亮代表我的心",
+    "expected_artist": "邓丽君",
+    "expected_artist_any": [
+      "邓丽君"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "genre_phrase": "1970s Mandopop ballad",
+    "vocal": "female",
+    "instruments": [
+      "piano",
+      "strings"
+    ],
+    "mood": [
+      "tender",
+      "romantic"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gt002",
+    "slug": "caiqin-qiasi-nidewenrou",
+    "title": "恰似你的温柔",
+    "query": "恰似你的温柔 蔡琴",
+    "expected_title": "恰似你的温柔",
+    "expected_artist": "蔡琴",
+    "expected_artist_any": [
+      "蔡琴"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Mandopop ballad",
+    "vocal": "female",
+    "instruments": [
+      "guitar",
+      "strings"
+    ],
+    "mood": [
+      "melancholic",
+      "gentle"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gt003",
+    "slug": "qiyu-ganlanshu",
+    "title": "橄榄树",
+    "query": "橄榄树 齐豫",
+    "expected_title": "橄榄树",
+    "expected_artist": "齐豫",
+    "expected_artist_any": [
+      "齐豫"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "genre_phrase": "1970s campus folk ballad",
+    "vocal": "female",
+    "instruments": [
+      "guitar",
+      "strings"
+    ],
+    "mood": [
+      "wistful",
+      "lyrical"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gt004",
+    "slug": "surui-jiugan-tangmainu",
+    "title": "酒干倘卖无",
+    "query": "酒干倘卖无 苏芮",
+    "expected_title": "酒干倘卖无",
+    "expected_artist": "苏芮",
+    "expected_artist_any": [
+      "苏芮"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Mandopop rock ballad",
+    "vocal": "female",
+    "instruments": [
+      "electric guitar",
+      "strings"
+    ],
+    "mood": [
+      "emotional",
+      "powerful"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gt005",
+    "slug": "chenshuhua-mengxingshifen",
+    "title": "梦醒时分",
+    "query": "梦醒时分 陈淑桦",
+    "expected_title": "梦醒时分",
+    "expected_artist": "陈淑桦",
+    "expected_artist_any": [
+      "陈淑桦"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Mandopop ballad",
+    "vocal": "female",
+    "instruments": [
+      "synth",
+      "guitar"
+    ],
+    "mood": [
+      "melancholic",
+      "reflective"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gt006",
+    "slug": "zhangyusheng-wodeweilai-bushimeng",
+    "title": "我的未来不是梦",
+    "query": "我的未来不是梦 张雨生",
+    "expected_title": "我的未来不是梦",
+    "expected_artist": "张雨生",
+    "expected_artist_any": [
+      "张雨生"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Mandopop anthem",
+    "vocal": "male",
+    "instruments": [
+      "synth",
+      "drums"
+    ],
+    "mood": [
+      "inspiring",
+      "upbeat"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gt007",
+    "slug": "fengfeifei-woshiyipianyun",
+    "title": "我是一片云",
+    "query": "我是一片云 凤飞飞",
+    "expected_title": "我是一片云",
+    "expected_artist": "凤飞飞",
+    "expected_artist_any": [
+      "凤飞飞"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "genre_phrase": "1970s Mandopop ballad",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "piano"
+    ],
+    "mood": [
+      "gentle",
+      "dreamy"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "gt008",
+    "slug": "zhenni-luowen-tiexuedanxin",
+    "title": "铁血丹心",
+    "query": "铁血丹心 甄妮 罗文",
+    "expected_title": "铁血丹心",
+    "expected_artist": "甄妮",
+    "expected_artist_any": [
+      "甄妮",
+      "罗文"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Cantonese",
+    "dialect": "Cantonese",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Cantonese TV theme duet",
+    "vocal": "female",
+    "vocal_detail": "male and female duet",
+    "instruments": [
+      "strings",
+      "flute"
+    ],
+    "mood": [
+      "heroic",
+      "romantic"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mlp001",
+    "slug": "liguyi-xianglian-1980s",
+    "title": "乡恋",
+    "query": "乡恋 李谷一",
+    "expected_title": "乡恋",
+    "expected_artist": "李谷一",
+    "expected_artist_any": [
+      "李谷一"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s mainland Chinese pop ballad",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "electric guitar"
+    ],
+    "mood": [
+      "nostalgic",
+      "gentle"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "album_hint": "原唱经典名曲珍藏"
+  },
+  {
+    "id": "mlp002",
+    "slug": "feixiang-dongtianli-deyibahuo",
+    "title": "冬天里的一把火",
+    "query": "冬天里的一把火 费翔",
+    "expected_title": "冬天里的一把火",
+    "expected_artist": "费翔",
+    "expected_artist_any": [
+      "费翔"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "1980s mainland pop dance",
+    "vocal": "male",
+    "instruments": [
+      "synth",
+      "drums"
+    ],
+    "mood": [
+      "energetic",
+      "passionate"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mlp003",
+    "slug": "chenglin-xintianyou",
+    "title": "信天游",
+    "query": "信天游 程琳",
+    "expected_title": "信天游",
+    "expected_artist": "程琳",
+    "expected_artist_any": [
+      "程琳"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "northern Shaanxi style",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "northwestern wind pop",
+    "vocal": "female",
+    "instruments": [
+      "synth",
+      "suona"
+    ],
+    "mood": [
+      "expansive",
+      "bold"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mlp004",
+    "slug": "fanlinlin-huangtupo",
+    "title": "黄土高坡",
+    "query": "黄土高坡 范琳琳",
+    "expected_title": "黄土高坡",
+    "expected_artist": "范琳琳",
+    "expected_artist_any": [
+      "范琳琳"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "northwestern style",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "northwestern wind pop",
+    "vocal": "female",
+    "instruments": [
+      "synth",
+      "drums"
+    ],
+    "mood": [
+      "expansive",
+      "passionate"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mlp005",
+    "slug": "maoamin-kewang",
+    "title": "渴望",
+    "query": "渴望 毛阿敏",
+    "expected_title": "渴望",
+    "expected_artist": "毛阿敏",
+    "expected_artist_any": [
+      "毛阿敏"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s mainland TV theme ballad",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "synth"
+    ],
+    "mood": [
+      "melancholic",
+      "expressive"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mlp006",
+    "slug": "maoning-taosheng-yijiu",
+    "title": "涛声依旧",
+    "query": "涛声依旧 毛宁",
+    "expected_title": "涛声依旧",
+    "expected_artist": "毛宁",
+    "expected_artist_any": [
+      "毛宁"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s mainland pop ballad",
+    "vocal": "male",
+    "instruments": [
+      "strings",
+      "piano"
+    ],
+    "mood": [
+      "nostalgic",
+      "gentle"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mlp007",
+    "slug": "yangyuying-qingqingde-gaosuni",
+    "title": "轻轻地告诉你",
+    "query": "轻轻地告诉你 杨钰莹",
+    "expected_title": "轻轻地告诉你",
+    "expected_artist": "杨钰莹",
+    "expected_artist_any": [
+      "杨钰莹"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s mainland pop ballad",
+    "vocal": "female",
+    "instruments": [
+      "synth",
+      "strings"
+    ],
+    "mood": [
+      "sweet",
+      "gentle"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mlp008",
+    "slug": "naying-wulikanhua",
+    "title": "雾里看花",
+    "query": "雾里看花 那英",
+    "expected_title": "雾里看花",
+    "expected_artist": "那英",
+    "expected_artist_any": [
+      "那英"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s mainland pop ballad",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "guitar"
+    ],
+    "mood": [
+      "reflective",
+      "gentle"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mlp009",
+    "slug": "honghong-tianlu",
+    "title": "天路",
+    "query": "天路 韩红",
+    "expected_title": "天路",
+    "expected_artist": "韩红",
+    "expected_artist_any": [
+      "韩红"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "2000s mainland pop anthem",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "flute"
+    ],
+    "mood": [
+      "sweeping",
+      "bright"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "mlp010",
+    "slug": "fenghuangchuanqi-yueliangzhishang",
+    "title": "月亮之上",
+    "query": "月亮之上 凤凰传奇",
+    "expected_title": "月亮之上",
+    "expected_artist": "凤凰传奇",
+    "expected_artist_any": [
+      "凤凰传奇"
+    ],
+    "bucket": "内地流行",
+    "quota_bucket": "mlp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mainland Chinese pop",
+    "secondary_genres": [],
+    "genre_phrase": "2000s mainland folk pop dance",
+    "vocal": "female",
+    "vocal_detail": "female lead and male rap",
+    "instruments": [
+      "synth",
+      "drum machine"
+    ],
+    "mood": [
+      "upbeat",
+      "catchy"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rk001",
+    "slug": "cuijian-yiwusuoyou",
+    "title": "一无所有",
+    "query": "一无所有 崔健",
+    "expected_title": "一无所有",
+    "expected_artist": "崔健",
+    "expected_artist_any": [
+      "崔健"
+    ],
+    "bucket": "摇滚",
+    "quota_bucket": "rock",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese rock",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Chinese rock",
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "drums"
+    ],
+    "mood": [
+      "rebellious",
+      "raw"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rk002",
+    "slug": "heibao-wudizirong",
+    "title": "无地自容",
+    "query": "无地自容 黑豹",
+    "expected_title": "无地自容",
+    "expected_artist": "黑豹",
+    "expected_artist_any": [
+      "黑豹"
+    ],
+    "bucket": "摇滚",
+    "quota_bucket": "rock",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese rock",
+    "secondary_genres": [],
+    "genre_phrase": "1990s Chinese hard rock",
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "drums"
+    ],
+    "mood": [
+      "aggressive",
+      "passionate"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rk003",
+    "slug": "zhengjun-huidalasa",
+    "title": "回到拉萨",
+    "query": "回到拉萨 郑钧",
+    "expected_title": "回到拉萨",
+    "expected_artist": "郑钧",
+    "expected_artist_any": [
+      "郑钧"
+    ],
+    "bucket": "摇滚",
+    "quota_bucket": "rock",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese rock",
+    "secondary_genres": [],
+    "genre_phrase": "1990s Chinese folk rock",
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "flute"
+    ],
+    "mood": [
+      "spiritual",
+      "expansive"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rk004",
+    "slug": "xuwei-lianhua",
+    "title": "蓝莲花",
+    "query": "蓝莲花 许巍",
+    "expected_title": "蓝莲花",
+    "expected_artist": "许巍",
+    "expected_artist_any": [
+      "许巍"
+    ],
+    "bucket": "摇滚",
+    "quota_bucket": "rock",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese rock",
+    "secondary_genres": [],
+    "genre_phrase": "2000s Chinese folk rock",
+    "vocal": "male",
+    "instruments": [
+      "acoustic guitar",
+      "electric guitar"
+    ],
+    "mood": [
+      "free",
+      "inspiring"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rk005",
+    "slug": "tangchao-menghuitangchao",
+    "title": "梦回唐朝",
+    "query": "梦回唐朝 唐朝",
+    "expected_title": "梦回唐朝",
+    "expected_artist": "唐朝",
+    "expected_artist_any": [
+      "唐朝"
+    ],
+    "bucket": "摇滚",
+    "quota_bucket": "rock",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese rock",
+    "secondary_genres": [],
+    "genre_phrase": "1990s Chinese heavy metal",
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "drums"
+    ],
+    "mood": [
+      "epic",
+      "powerful"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "my001",
+    "slug": "laolang-tongzhuodeni",
+    "title": "同桌的你",
+    "query": "同桌的你 老狼",
+    "expected_title": "同桌的你",
+    "expected_artist": "老狼",
+    "expected_artist_any": [
+      "老狼"
+    ],
+    "bucket": "民谣",
+    "quota_bucket": "minyao",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese folk pop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s campus folk ballad",
+    "vocal": "male",
+    "instruments": [
+      "acoustic guitar",
+      "harmonica"
+    ],
+    "mood": [
+      "nostalgic",
+      "gentle"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "my002",
+    "slug": "songdongye-dongxiaojie",
+    "title": "董小姐",
+    "query": "董小姐 宋冬野",
+    "expected_title": "董小姐",
+    "expected_artist": "宋冬野",
+    "expected_artist_any": [
+      "宋冬野"
+    ],
+    "bucket": "民谣",
+    "quota_bucket": "minyao",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese folk pop",
+    "secondary_genres": [],
+    "genre_phrase": "2010s Chinese folk ballad",
+    "vocal": "male",
+    "instruments": [
+      "acoustic guitar"
+    ],
+    "mood": [
+      "melancholic",
+      "storytelling"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "my003",
+    "slug": "zhaolei-chengdu",
+    "title": "成都",
+    "query": "成都 赵雷",
+    "expected_title": "成都",
+    "expected_artist": "赵雷",
+    "expected_artist_any": [
+      "赵雷"
+    ],
+    "bucket": "民谣",
+    "quota_bucket": "minyao",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese folk pop",
+    "secondary_genres": [],
+    "genre_phrase": "2010s city folk ballad",
+    "vocal": "male",
+    "instruments": [
+      "acoustic guitar",
+      "piano"
+    ],
+    "mood": [
+      "warm",
+      "nostalgic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "my004",
+    "slug": "madi-nanshannan",
+    "title": "南山南",
+    "query": "南山南 马頔",
+    "expected_title": "南山南",
+    "expected_artist": "马頔",
+    "expected_artist_any": [
+      "马頔"
+    ],
+    "bucket": "民谣",
+    "quota_bucket": "minyao",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese folk pop",
+    "secondary_genres": [],
+    "genre_phrase": "2010s Chinese folk ballad",
+    "vocal": "male",
+    "instruments": [
+      "acoustic guitar",
+      "strings"
+    ],
+    "mood": [
+      "melancholic",
+      "poetic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "my005",
+    "slug": "yebei-baiyipiaopiao-de-niandai",
+    "title": "白衣飘飘的年代",
+    "query": "白衣飘飘的年代 叶蓓",
+    "expected_title": "白衣飘飘的年代",
+    "expected_artist": "叶蓓",
+    "expected_artist_any": [
+      "叶蓓"
+    ],
+    "bucket": "民谣",
+    "quota_bucket": "minyao",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese folk pop",
+    "secondary_genres": [],
+    "genre_phrase": "1990s campus folk ballad",
+    "vocal": "female",
+    "instruments": [
+      "acoustic guitar",
+      "piano"
+    ],
+    "mood": [
+      "nostalgic",
+      "gentle"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rap001",
+    "slug": "songyueting-lifes-a-struggle-2000s",
+    "title": "Life's a Struggle",
+    "query": "Life's a Struggle 宋岳庭",
+    "expected_title": "Life's a Struggle",
+    "expected_artist": "宋岳庭",
+    "expected_artist_any": [
+      "宋岳庭"
+    ],
+    "bucket": "说唱",
+    "quota_bucket": "rap",
+    "language_tag": "Mandarin",
+    "dialect": "Mandarin English mixed",
+    "primary_genre": "Chinese hip hop",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese conscious hip hop",
+    "vocal": "male",
+    "instruments": [
+      "drum machine",
+      "synth"
+    ],
+    "mood": [
+      "raw",
+      "reflective"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rap002",
+    "slug": "regou-chabuduo-xiansheng",
+    "title": "差不多先生",
+    "query": "差不多先生 热狗",
+    "expected_title": "差不多先生",
+    "expected_artist": "热狗",
+    "expected_artist_any": [
+      "热狗"
+    ],
+    "bucket": "说唱",
+    "quota_bucket": "rap",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese hip hop",
+    "secondary_genres": [],
+    "genre_phrase": "Taiwanese Mandarin hip hop",
+    "vocal": "male",
+    "instruments": [
+      "drum machine",
+      "synth"
+    ],
+    "mood": [
+      "satirical",
+      "confident"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rap003",
+    "slug": "danbao-shaonian-weichizhe-fannao",
+    "title": "少年维持着烦恼",
+    "query": "少年维持着烦恼 蛋堡",
+    "expected_title": "少年维持着烦恼",
+    "expected_artist": "蛋堡",
+    "expected_artist_any": [
+      "蛋堡"
+    ],
+    "bucket": "说唱",
+    "quota_bucket": "rap",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese hip hop",
+    "secondary_genres": [],
+    "genre_phrase": "Mandarin jazz hip hop",
+    "vocal": "male",
+    "instruments": [
+      "drum machine",
+      "electric piano"
+    ],
+    "mood": [
+      "laidback",
+      "reflective"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rap004",
+    "slug": "gai-kongchengji",
+    "title": "空城计",
+    "query": "空城计 GAI",
+    "expected_title": "空城计",
+    "expected_artist": "GAI",
+    "expected_artist_any": [
+      "GAI"
+    ],
+    "bucket": "说唱",
+    "quota_bucket": "rap",
+    "language_tag": "Mandarin",
+    "dialect": "Sichuanese",
+    "primary_genre": "Chinese hip hop",
+    "secondary_genres": [],
+    "genre_phrase": "Sichuanese trap hip hop",
+    "vocal": "male",
+    "instruments": [
+      "drum machine",
+      "synth"
+    ],
+    "mood": [
+      "bold",
+      "streetwise"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rb001",
+    "slug": "taozhe-aihenjiandan",
+    "title": "爱，很简单",
+    "query": "爱，很简单 陶喆",
+    "expected_title": "爱，很简单",
+    "expected_artist": "陶喆",
+    "expected_artist_any": [
+      "陶喆"
+    ],
+    "bucket": "R&B/爵士/电子",
+    "quota_bucket": "rnb",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mandarin R&B",
+    "secondary_genres": [],
+    "genre_phrase": "1990s Mandarin R&B ballad",
+    "vocal": "male",
+    "instruments": [
+      "electric piano",
+      "guitar"
+    ],
+    "mood": [
+      "romantic",
+      "smooth"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rb002",
+    "slug": "fangdatong-aiaiai",
+    "title": "爱爱爱",
+    "query": "爱爱爱 方大同",
+    "expected_title": "爱爱爱",
+    "expected_artist": "方大同",
+    "expected_artist_any": [
+      "方大同"
+    ],
+    "bucket": "R&B/爵士/电子",
+    "quota_bucket": "rnb",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mandarin R&B",
+    "secondary_genres": [],
+    "genre_phrase": "2000s Mandarin R&B",
+    "vocal": "male",
+    "instruments": [
+      "electric piano",
+      "bass"
+    ],
+    "mood": [
+      "smooth",
+      "soulful"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rb003",
+    "slug": "shunzi-huijia",
+    "title": "回家",
+    "query": "回家 顺子",
+    "expected_title": "回家",
+    "expected_artist": "顺子",
+    "expected_artist_any": [
+      "顺子"
+    ],
+    "bucket": "R&B/爵士/电子",
+    "quota_bucket": "rnb",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mandarin R&B",
+    "secondary_genres": [],
+    "genre_phrase": "1990s Mandarin soul ballad",
+    "vocal": "female",
+    "instruments": [
+      "piano",
+      "strings"
+    ],
+    "mood": [
+      "emotional",
+      "soulful"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rb004",
+    "slug": "wangruolin-migong",
+    "title": "迷宫",
+    "query": "迷宫 王若琳",
+    "expected_title": "迷宫",
+    "expected_artist": "王若琳",
+    "expected_artist_any": [
+      "王若琳"
+    ],
+    "bucket": "R&B/爵士/电子",
+    "quota_bucket": "rnb",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mandarin R&B",
+    "secondary_genres": [],
+    "genre_phrase": "Mandarin jazz ballad",
+    "vocal": "female",
+    "instruments": [
+      "piano",
+      "upright bass"
+    ],
+    "mood": [
+      "smoky",
+      "relaxed"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rb005",
+    "slug": "zhangqiang-ludengxia-de-xiaoguniang",
+    "title": "路灯下的小姑娘",
+    "query": "路灯下的小姑娘 张蔷",
+    "expected_title": "路灯下的小姑娘",
+    "expected_artist": "张蔷",
+    "expected_artist_any": [
+      "张蔷"
+    ],
+    "bucket": "R&B/爵士/电子",
+    "quota_bucket": "rnb",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mandarin R&B",
+    "secondary_genres": [],
+    "genre_phrase": "1980s Chinese disco",
+    "vocal": "female",
+    "instruments": [
+      "synth",
+      "drum machine"
+    ],
+    "mood": [
+      "danceable",
+      "energetic"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rb006",
+    "slug": "xinmeiku-niyaotiaowuma",
+    "title": "你要跳舞吗",
+    "query": "你要跳舞吗 新裤子",
+    "expected_title": "你要跳舞吗",
+    "expected_artist": "新裤子",
+    "expected_artist_any": [
+      "新裤子"
+    ],
+    "bucket": "R&B/爵士/电子",
+    "quota_bucket": "rnb",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Mandarin R&B",
+    "secondary_genres": [],
+    "genre_phrase": "Chinese new wave dance rock",
+    "vocal": "male",
+    "instruments": [
+      "synth",
+      "electric guitar"
+    ],
+    "mood": [
+      "upbeat",
+      "playful"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": ""
+  },
+  {
+    "id": "rk006",
+    "slug": "cuijian-huafangguniang-1989",
+    "title": "花房姑娘",
+    "query": "花房姑娘 崔健",
+    "expected_title": "花房姑娘",
+    "expected_artist": "崔健",
+    "expected_artist_any": [
+      "崔健"
+    ],
+    "bucket": "摇滚",
+    "quota_bucket": "rock",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese rock",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "drums"
+    ],
+    "mood": [
+      "passionate",
+      "free"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese rock",
+    "genre_phrase": "1980s Chinese rock ballad"
+  },
+  {
+    "id": "rk007",
+    "slug": "tongyang-gongluzhige-2008",
+    "title": "公路之歌",
+    "query": "公路之歌 痛仰乐队",
+    "expected_title": "公路之歌",
+    "expected_artist": "痛仰乐队",
+    "expected_artist_any": [
+      "痛仰乐队"
+    ],
+    "bucket": "摇滚",
+    "quota_bucket": "rock",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese rock",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "bass",
+      "drums"
+    ],
+    "mood": [
+      "free",
+      "inspiring"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese rock",
+    "genre_phrase": "2000s Chinese folk rock"
+  },
+  {
+    "id": "rk008",
+    "slug": "zhangchu-mayimayi-1994",
+    "title": "蚂蚁 蚂蚁",
+    "query": "蚂蚁 蚂蚁 张楚",
+    "expected_title": "蚂蚁 蚂蚁",
+    "expected_artist": "张楚",
+    "expected_artist_any": [
+      "张楚"
+    ],
+    "bucket": "摇滚",
+    "quota_bucket": "rock",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Chinese rock",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "electric guitar",
+      "bass",
+      "drums"
+    ],
+    "mood": [
+      "melancholic",
+      "rebellious"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese rock",
+    "genre_phrase": "1990s Chinese rock"
+  },
+  {
+    "id": "gt009",
+    "slug": "denglijun-tianmimi-1979",
+    "title": "甜蜜蜜",
+    "query": "甜蜜蜜 邓丽君",
+    "expected_title": "甜蜜蜜",
+    "expected_artist": "邓丽君",
+    "expected_artist_any": [
+      "邓丽君"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "guitar"
+    ],
+    "mood": [
+      "sweet",
+      "tender"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Taiwan and Hong Kong pop",
+    "genre_phrase": "1970s Mandopop ballad"
+  },
+  {
+    "id": "gt010",
+    "slug": "caiqin-beiyiwang-de-shiguang-1980s",
+    "title": "被遗忘的时光",
+    "query": "被遗忘的时光 蔡琴",
+    "expected_title": "被遗忘的时光",
+    "expected_artist": "蔡琴",
+    "expected_artist_any": [
+      "蔡琴"
+    ],
+    "bucket": "港台流行",
+    "quota_bucket": "gtp",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Taiwan and Hong Kong pop",
+    "secondary_genres": [],
+    "vocal": "female",
+    "instruments": [
+      "piano",
+      "strings"
+    ],
+    "mood": [
+      "melancholic",
+      "nostalgic"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Taiwan and Hong Kong pop",
+    "genre_phrase": "1980s Mandopop ballad"
+  },
+  {
+    "id": "gf008",
+    "slug": "denglijun-dushangxilou-1983",
+    "title": "独上西楼",
+    "query": "独上西楼 邓丽君",
+    "expected_title": "独上西楼",
+    "expected_artist": "邓丽君",
+    "expected_artist_any": [
+      "邓丽君"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "vocal": "female",
+    "instruments": [
+      "pipa",
+      "strings"
+    ],
+    "mood": [
+      "melancholic",
+      "poetic"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Guofeng pop",
+    "genre_phrase": "guofeng classical poetry song",
+    "drop": true
+  },
+  {
+    "id": "gf009",
+    "slug": "yinlin-qiansixi-2015",
+    "title": "牵丝戏",
+    "query": "牵丝戏 银临",
+    "expected_title": "牵丝戏",
+    "expected_artist": "银临",
+    "expected_artist_any": [
+      "银临"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "vocal": "female",
+    "instruments": [
+      "guzheng",
+      "erhu"
+    ],
+    "mood": [
+      "poetic",
+      "melancholic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Guofeng pop",
+    "genre_phrase": "internet guofeng ballad",
+    "vocal_detail": "female vocal with opera-style passages"
+  },
+  {
+    "id": "gf010",
+    "slug": "liyugang-chiling-2020",
+    "title": "赤伶",
+    "query": "赤伶 李玉刚",
+    "expected_title": "赤伶",
+    "expected_artist": "李玉刚",
+    "expected_artist_any": [
+      "李玉刚"
+    ],
+    "bucket": "国风",
+    "quota_bucket": "guofeng",
+    "language_tag": "Mandarin",
+    "dialect": "",
+    "primary_genre": "Guofeng pop",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "erhu",
+      "synth pads"
+    ],
+    "mood": [
+      "dramatic",
+      "patriotic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Guofeng pop",
+    "genre_phrase": "guofeng opera pop",
+    "vocal_detail": "male and female opera style vocal"
+  },
+  {
+    "id": "op015",
+    "slug": "meilanfang-susanqijie-1950s",
+    "title": "苏三起解",
+    "query": "苏三起解 梅兰芳 萧长华",
+    "expected_title": "苏三起解",
+    "expected_artist": "梅兰芳",
+    "expected_artist_any": [
+      "梅兰芳",
+      "萧长华"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "vocal": "opera",
+    "instruments": [
+      "jinghu",
+      "big gong"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese opera",
+    "vocal_detail": "male and female opera vocal",
+    "genre_phrase": "Peking opera"
+  },
+  {
+    "id": "op016",
+    "slug": "wangwenjuan-xuyulan-duxixiang-1960s",
+    "title": "读西厢",
+    "query": "读西厢 王文娟 徐玉兰",
+    "expected_title": "读西厢",
+    "expected_artist": "王文娟",
+    "expected_artist_any": [
+      "王文娟",
+      "徐玉兰"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "Zhejiang",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "vocal": "opera",
+    "instruments": [
+      "yuehu",
+      "pipa"
+    ],
+    "mood": [
+      "lyrical",
+      "tender"
+    ],
+    "era": "1960s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese opera",
+    "vocal_detail": "female opera vocal",
+    "genre_phrase": "Yue opera"
+  },
+  {
+    "id": "op017",
+    "slug": "yanfengying-fuqishuangshuang-1950s",
+    "title": "夫妻双双把家还",
+    "query": "夫妻双双把家还 严凤英",
+    "expected_title": "夫妻双双把家还",
+    "expected_artist": "严凤英",
+    "expected_artist_any": [
+      "严凤英",
+      "王少舫"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "vocal": "opera",
+    "instruments": [
+      "gaohu",
+      "dizi"
+    ],
+    "mood": [
+      "bright",
+      "lively"
+    ],
+    "era": "1950s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese opera",
+    "vocal_detail": "male and female opera duet",
+    "genre_phrase": "Huangmei opera"
+  },
+  {
+    "id": "op018",
+    "slug": "xiaoxiangyu-shuoshui-nvziburunans-1990s",
+    "title": "谁说女子不如男",
+    "query": "花木兰 谁说女子不如男 小香玉",
+    "expected_title": "谁说女子不如男",
+    "expected_artist": "小香玉",
+    "expected_artist_any": [
+      "小香玉"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "Henan",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "vocal": "opera",
+    "instruments": [
+      "banhu",
+      "big drum"
+    ],
+    "mood": [
+      "heroic",
+      "dramatic"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese opera",
+    "vocal_detail": "female opera vocal",
+    "genre_phrase": "Henan opera"
+  },
+  {
+    "id": "op019",
+    "slug": "sunhongli-dajinzhi-2010s",
+    "title": "打金枝",
+    "query": "晋剧 打金枝 孙红丽",
+    "expected_title": "打金枝",
+    "expected_artist": "孙红丽",
+    "expected_artist_any": [
+      "孙红丽"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "Shanxi",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "vocal": "opera",
+    "instruments": [
+      "huqin",
+      "big drum"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese opera",
+    "vocal_detail": "female opera vocal",
+    "genre_phrase": "Jin opera"
+  },
+  {
+    "id": "op020",
+    "slug": "liguyi-liuhaikanqiao-1980s",
+    "title": "刘海砍樵",
+    "query": "刘海砍樵 湖南花鼓戏 李谷一",
+    "expected_title": "刘海砍樵",
+    "expected_artist": "李谷一",
+    "expected_artist_any": [
+      "李谷一"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "Hunan",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "vocal": "opera",
+    "instruments": [
+      "suona",
+      "big drum"
+    ],
+    "mood": [
+      "lively",
+      "folksy"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese opera",
+    "vocal_detail": "female opera vocal",
+    "genre_phrase": "Hunan flower drum opera"
+  },
+  {
+    "id": "op021",
+    "slug": "maoshanyu-yanyanzuomei-2000s",
+    "title": "燕燕做媒",
+    "query": "燕燕做媒 茅善玉",
+    "expected_title": "燕燕做媒",
+    "expected_artist": "茅善玉",
+    "expected_artist_any": [
+      "茅善玉"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "Shanghai",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "vocal": "opera",
+    "instruments": [
+      "erhu",
+      "pipa"
+    ],
+    "mood": [
+      "lively",
+      "storytelling"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese opera",
+    "vocal_detail": "female opera vocal",
+    "genre_phrase": "Shanghai opera"
+  },
+  {
+    "id": "flk012",
+    "slug": "wangerni-shandandan-2000s",
+    "title": "山丹丹开花红艳艳",
+    "query": "山丹丹开花红艳艳 王二妮",
+    "expected_title": "山丹丹开花红艳艳",
+    "expected_artist": "王二妮",
+    "expected_artist_any": [
+      "王二妮"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "northern Shaanxi",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "vocal": "female",
+    "instruments": [
+      "suona",
+      "big drum"
+    ],
+    "mood": [
+      "energetic",
+      "bright"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "genre_phrase": "northern Shaanxi folk song"
+  },
+  {
+    "id": "flk013",
+    "slug": "zhangzhenfu-gengliandeng-aobaoxianghui-1970s",
+    "title": "敖包相会",
+    "query": "敖包相会 张振富 耿莲凤",
+    "expected_title": "敖包相会",
+    "expected_artist": "张振富",
+    "expected_artist_any": [
+      "张振富",
+      "耿莲凤"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Inner Mongolia",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "instruments": [
+      "strings",
+      "morin khuur"
+    ],
+    "mood": [
+      "lyrical",
+      "romantic"
+    ],
+    "era": "1970s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "vocal_detail": "male and female duet",
+    "genre_phrase": "Inner Mongolian folk song"
+  },
+  {
+    "id": "flk014",
+    "slug": "eerguna-hongyan-2010s",
+    "title": "鸿雁",
+    "query": "鸿雁 额尔古纳乐队",
+    "expected_title": "鸿雁",
+    "expected_artist": "额尔古纳乐队",
+    "expected_artist_any": [
+      "额尔古纳乐队"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Mongolian style",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "morin khuur",
+      "strings"
+    ],
+    "mood": [
+      "sweeping",
+      "nostalgic"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "genre_phrase": "Mongolian style Chinese folk ballad"
+  },
+  {
+    "id": "flk015",
+    "slug": "yanwenwen-nairen-yuandelifang-1990s",
+    "title": "在那遥远的地方",
+    "query": "在那遥远的地方 阎维文",
+    "expected_title": "在那遥远的地方",
+    "expected_artist": "阎维文",
+    "expected_artist_any": [
+      "阎维文"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Qinghai",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "strings",
+      "flute"
+    ],
+    "mood": [
+      "lyrical",
+      "yearning"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "genre_phrase": "Qinghai folk song"
+  },
+  {
+    "id": "flk016",
+    "slug": "pengliyuan-bangeyueliang-1990s",
+    "title": "半个月亮爬上来",
+    "query": "半个月亮爬上来 彭丽媛",
+    "expected_title": "半个月亮爬上来",
+    "expected_artist": "彭丽媛",
+    "expected_artist_any": [
+      "彭丽媛"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Xinjiang",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "dutar"
+    ],
+    "mood": [
+      "lyrical",
+      "gentle"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "genre_phrase": "Xinjiang folk song"
+  },
+  {
+    "id": "flk017",
+    "slug": "kelimu-dabanchengdeguniang-1980s",
+    "title": "达坂城的姑娘",
+    "query": "达坂城的姑娘 克里木",
+    "expected_title": "达坂城的姑娘",
+    "expected_artist": "克里木",
+    "expected_artist_any": [
+      "克里木"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Xinjiang",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "dutar",
+      "hand drum"
+    ],
+    "mood": [
+      "lively",
+      "playful"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "genre_phrase": "Xinjiang folk song"
+  },
+  {
+    "id": "flk018",
+    "slug": "xinshidai-mingeyuedui-qingchunwuqu-1990s",
+    "title": "青春舞曲",
+    "query": "青春舞曲 新时代民歌乐队",
+    "expected_title": "青春舞曲",
+    "expected_artist": "新时代民歌乐队",
+    "expected_artist_any": [
+      "新时代民歌乐队"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Xinjiang",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "dutar",
+      "hand drum"
+    ],
+    "mood": [
+      "lively",
+      "cheerful"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "genre_phrase": "Xinjiang folk song"
+  },
+  {
+    "id": "flk019",
+    "slug": "jiangdawei-kangdingqingge-1990s",
+    "title": "康定情歌",
+    "query": "康定情歌 蒋大为",
+    "expected_title": "康定情歌",
+    "expected_artist": "蒋大为",
+    "expected_artist_any": [
+      "蒋大为"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Sichuan",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "strings",
+      "flute"
+    ],
+    "mood": [
+      "lyrical",
+      "warm"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "genre_phrase": "Kangding folk song"
+  },
+  {
+    "id": "flk020",
+    "slug": "yuwenhua-zhuzhiwen-yimengshan-2010s",
+    "title": "沂蒙山小调",
+    "query": "沂蒙山小调 于文华 朱之文",
+    "expected_title": "沂蒙山小调",
+    "expected_artist": "于文华",
+    "expected_artist_any": [
+      "于文华",
+      "朱之文"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Shandong",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "instruments": [
+      "erhu",
+      "dizi"
+    ],
+    "mood": [
+      "lyrical",
+      "bright"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "vocal_detail": "male and female duet",
+    "genre_phrase": "Shandong folk song"
+  },
+  {
+    "id": "flk021",
+    "slug": "yushuqin-bianhualan-1980s",
+    "title": "编花篮",
+    "query": "编花篮 俞淑琴",
+    "expected_title": "编花篮",
+    "expected_artist": "俞淑琴",
+    "expected_artist_any": [
+      "俞淑琴"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Henan",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "vocal": "female",
+    "instruments": [
+      "erhu",
+      "dizi"
+    ],
+    "mood": [
+      "lively",
+      "bright"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "genre_phrase": "Henan folk song"
+  },
+  {
+    "id": "flk022",
+    "slug": "gonglinna-fengyanghuagu-2000s",
+    "title": "凤阳花鼓",
+    "query": "凤阳花鼓 龚琳娜",
+    "expected_title": "凤阳花鼓",
+    "expected_artist": "龚琳娜",
+    "expected_artist_any": [
+      "龚琳娜"
+    ],
+    "bucket": "民歌",
+    "quota_bucket": "folk",
+    "language_tag": "Mandarin",
+    "dialect": "Anhui",
+    "primary_genre": "Chinese folk song",
+    "secondary_genres": [],
+    "vocal": "female",
+    "instruments": [
+      "gong",
+      "drum"
+    ],
+    "mood": [
+      "lively",
+      "folksy"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese folk song",
+    "genre_phrase": "Anhui folk song"
+  },
+  {
+    "id": "qy006",
+    "slug": "jiangyuequan-yuzhuting-antangrenmu-1980s",
+    "title": "玉蜻蜓.庵堂认母",
+    "query": "玉蜻蜓.庵堂认母 蒋月泉",
+    "expected_title": "玉蜻蜓.庵堂认母",
+    "expected_artist": "蒋月泉",
+    "expected_artist_any": [
+      "蒋月泉"
+    ],
+    "bucket": "曲艺",
+    "quota_bucket": "quyi",
+    "language_tag": "Mandarin",
+    "dialect": "Suzhou",
+    "primary_genre": "Chinese narrative singing",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "pipa",
+      "sanxian"
+    ],
+    "mood": [
+      "storytelling",
+      "gentle"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese narrative singing",
+    "genre_phrase": "Suzhou pingtan narrative singing"
+  },
+  {
+    "id": "qy007",
+    "slug": "tianjin-shidiao-qiujing-1980s",
+    "title": "天津时调-秋景",
+    "query": "天津时调 秋景",
+    "expected_title": "天津时调-秋景",
+    "expected_artist": "群星",
+    "expected_artist_any": [
+      "群星",
+      "王毓宝"
+    ],
+    "bucket": "曲艺",
+    "quota_bucket": "quyi",
+    "language_tag": "Mandarin",
+    "dialect": "Tianjin",
+    "primary_genre": "Chinese narrative singing",
+    "secondary_genres": [],
+    "vocal": "female",
+    "instruments": [
+      "sanxian",
+      "drum"
+    ],
+    "mood": [
+      "storytelling",
+      "expressive"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese narrative singing",
+    "genre_phrase": "Tianjin shidiao narrative singing"
+  },
+  {
+    "id": "dia006",
+    "slug": "heisa-mingfanzhixiang-2010s",
+    "title": "命犯相思",
+    "query": "命犯相思 黑撒",
+    "expected_title": "命犯相思",
+    "expected_artist": "黑撒",
+    "expected_artist_any": [
+      "黑撒"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Xi an dialect",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "acoustic guitar",
+      "bass"
+    ],
+    "mood": [
+      "melancholic",
+      "storytelling"
+    ],
+    "era": "2010s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese regional folk",
+    "genre_phrase": "Xi an dialect folk rock"
+  },
+  {
+    "id": "dia007",
+    "slug": "daojiao-daomafajinjiao-2020s",
+    "title": "刀麻发鬓角",
+    "query": "刀麻发鬓角 刀脚",
+    "expected_title": "刀麻发鬓角",
+    "expected_artist": "刀脚",
+    "expected_artist_any": [
+      "刀脚"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Sichuanese",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "drum machine",
+      "synth"
+    ],
+    "mood": [
+      "bold",
+      "streetwise"
+    ],
+    "era": "2020s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese regional folk",
+    "genre_phrase": "Sichuanese hip hop"
+  },
+  {
+    "id": "dia008",
+    "slug": "ershoumeigui-yueyawugeng-2020s",
+    "title": "月牙五更狂想曲",
+    "query": "月牙五更狂想曲 二手玫瑰",
+    "expected_title": "月牙五更狂想曲",
+    "expected_artist": "二手玫瑰",
+    "expected_artist_any": [
+      "二手玫瑰"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Northeastern Mandarin",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "suona",
+      "electric guitar"
+    ],
+    "mood": [
+      "theatrical",
+      "energetic"
+    ],
+    "era": "2020s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese regional folk",
+    "genre_phrase": "northeastern folk rock"
+  },
+  {
+    "id": "dia009",
+    "slug": "wutiaoren-wentichuxian-2009",
+    "title": "问题出现我再告诉大家",
+    "query": "问题出现我再告诉大家 五条人",
+    "expected_title": "问题出现我再告诉大家",
+    "expected_artist": "五条人",
+    "expected_artist_any": [
+      "五条人"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Haifeng dialect",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "acoustic guitar",
+      "accordion"
+    ],
+    "mood": [
+      "wry",
+      "storytelling"
+    ],
+    "era": "2000s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese regional folk",
+    "genre_phrase": "Haifeng dialect folk rock"
+  },
+  {
+    "id": "dia010",
+    "slug": "limo-basichuanhuafayang-2020s",
+    "title": "把四川话发扬光大",
+    "query": "把四川话发扬光大 厘默",
+    "expected_title": "把四川话发扬光大",
+    "expected_artist": "厘默",
+    "expected_artist_any": [
+      "厘默"
+    ],
+    "bucket": "其他方言",
+    "quota_bucket": "dia",
+    "language_tag": "Mandarin",
+    "dialect": "Sichuanese",
+    "primary_genre": "Chinese regional folk",
+    "secondary_genres": [],
+    "vocal": "male",
+    "instruments": [
+      "drum machine",
+      "synth"
+    ],
+    "mood": [
+      "confident",
+      "humorous"
+    ],
+    "era": "2020s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "lang": "Mandarin",
+    "primary": "Chinese regional folk",
+    "genre_phrase": "Sichuanese hip hop"
+  },
+  {
+    "id": "op022",
+    "slug": "malan-zanrenjian-1980s",
+    "title": "赞人间",
+    "query": "赞人间 黄梅戏 马兰",
+    "expected_title": "赞人间",
+    "expected_artist": "马兰",
+    "expected_artist_any": [
+      "马兰"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "opera",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "vocal": "opera",
+    "instruments": [
+      "gaohu",
+      "dizi"
+    ],
+    "mood": [
+      "lyrical",
+      "bright"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "genre_phrase": "Huangmei opera",
+    "vocal_detail": "female opera vocal"
+  },
+  {
+    "id": "op023",
+    "slug": "sunhongli-dajinzhi-2010s",
+    "title": "打金枝",
+    "query": "打金枝 孙红丽",
+    "expected_title": "打金枝",
+    "expected_artist": "孙红丽",
+    "expected_artist_any": [
+      "孙红丽"
+    ],
+    "bucket": "戏曲",
+    "quota_bucket": "opera",
+    "language_tag": "Mandarin",
+    "dialect": "Shanxi",
+    "primary_genre": "Chinese opera",
+    "secondary_genres": [],
+    "vocal": "opera",
+    "instruments": [
+      "huqin",
+      "big drum"
+    ],
+    "mood": [
+      "dramatic",
+      "theatrical"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "",
+    "genre_phrase": "Jin opera",
+    "vocal_detail": "female opera vocal"
+  },
+  {
+    "id": "minz006",
+    "slug": "dedema-meilidecaoyuan-1990s",
+    "title": "美丽的草原我的家",
+    "query": "美丽的草原我的家 德德玛",
+    "expected_title": "美丽的草原我的家",
+    "expected_artist": "德德玛",
+    "expected_artist_any": [
+      "德德玛"
+    ],
+    "bucket": "少数民族",
+    "quota_bucket": "minz",
+    "language_tag": "Mandarin",
+    "dialect": "Mongolian style",
+    "primary_genre": "Chinese ethnic style song",
+    "secondary_genres": [],
+    "genre_phrase": "Mongolian style Chinese folk song",
+    "vocal": "female",
+    "instruments": [
+      "morin khuur",
+      "strings"
+    ],
+    "mood": [
+      "sweeping",
+      "warm"
+    ],
+    "era": "1980s",
+    "structure": "verse-chorus",
+    "notes": "少数民族风格普通话歌；少数民族语言未验证"
+  },
+  {
+    "id": "minz007",
+    "slug": "lina-qingzanggaoyuan-1990s",
+    "title": "青藏高原",
+    "query": "青藏高原 李娜",
+    "expected_title": "青藏高原",
+    "expected_artist": "李娜",
+    "expected_artist_any": [
+      "李娜"
+    ],
+    "bucket": "少数民族",
+    "quota_bucket": "minz",
+    "language_tag": "Mandarin",
+    "dialect": "Tibetan style",
+    "primary_genre": "Chinese ethnic style song",
+    "secondary_genres": [],
+    "genre_phrase": "Tibetan style Chinese folk song",
+    "vocal": "female",
+    "instruments": [
+      "strings",
+      "flute"
+    ],
+    "mood": [
+      "sweeping",
+      "powerful"
+    ],
+    "era": "1990s",
+    "structure": "verse-chorus",
+    "notes": "少数民族风格普通话歌；少数民族语言未验证"
+  }
+]
