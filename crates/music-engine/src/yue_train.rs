@@ -147,6 +147,10 @@ pub struct Recipe {
     /// Supervises where each lyric line is sung, aligned on the vocals.
     pub lyric_timing: bool,
     pub cursor_weight: f64,
+    /// The planner trains on the first `ar_crop_frames` frames of each song
+    /// (25 frames a second); 0 trains the whole song. A shorter window fits
+    /// cards under the 11 GB the trainer asks for; it needs lyric timing off.
+    pub ar_crop_frames: u32,
     /// Songs per optimizer update: the method's size, 1 under `tuned`.
     #[serde(default = "one")]
     pub grad_accum: u32,
@@ -194,6 +198,7 @@ impl Default for Recipe {
             planner_lr_scale: 0.3,
             lyric_timing: true,
             cursor_weight: 0.08,
+            ar_crop_frames: 0,
             grad_accum: 4,
             warmup: 0,
         }
@@ -287,6 +292,7 @@ pub fn recipe_fields() -> Vec<RecipeField> {
         tuned(number("planner_lr_scale", "optimizer", 0.05, 1.0, 0.05)),
         tuned(toggle("lyric_timing", "lyrics")),
         tuned(RecipeField { off_when: Some(FieldCondition { field: "lyric_timing", values: &["false"] }), ..number("cursor_weight", "lyrics", 0.0, 1.0, 0.01) }),
+        tuned(integer("ar_crop_frames", "window", 0.0, 15000.0, 500.0)),
     ]
 }
 
@@ -304,6 +310,7 @@ impl Recipe {
             recipe.target_kl = 0.0;
             recipe.lyric_timing = false;
             recipe.cursor_weight = 0.0;
+            recipe.ar_crop_frames = 0;
             // the base's joint phase warmed up over about 3% of its updates
             recipe.warmup = ((f64::from(*updates) * 0.03).round() as u32).max(1);
             return recipe;
@@ -347,6 +354,9 @@ impl Recipe {
         }
         if self.rank == 0 || self.lokr_dim == 0 || self.lokr_factor == 0 {
             return Err("rank, LoKr dimension and factor must be at least 1".into());
+        }
+        if self.ar_crop_frames > 0 && self.lyric_timing {
+            return Err("a planner window needs lyric timing off".into());
         }
         Ok(())
     }
@@ -427,6 +437,9 @@ fn train_args(checkpoint: &Path, companion: &Path, run: &Path, recipe: &Recipe, 
     }
     if recipe.target_kl > 0.0 {
         train.extend([arg("--target-kl"), text(&recipe.target_kl)]);
+    }
+    if recipe.ar_crop_frames > 0 {
+        train.extend([arg("--ar-crop-frames"), text(&recipe.ar_crop_frames)]);
     }
     train
 }
@@ -1065,6 +1078,30 @@ mod tests {
         for field in &fields {
             assert!(keys.contains(field), "{field} is not a recipe setting");
         }
+    }
+
+    #[test]
+    fn a_planner_window_is_passed_only_when_the_recipe_asks_for_one() {
+        let args = |recipe: &Recipe| -> Vec<String> {
+            train_args(Path::new("base.safetensors"), Path::new("c.safetensors"), Path::new("r"), recipe, Path::new("o"))
+                .iter().map(|arg| arg.to_string_lossy().into_owned()).collect()
+        };
+        let whole = Recipe { preset: "tuned".into(), lyric_timing: false, ..Recipe::default() }.for_songs(2);
+        assert!(!args(&whole).iter().any(|arg| arg == "--ar-crop-frames"), "0 leaves the planner on the whole song");
+        let cropped = Recipe { ar_crop_frames: 1500, ..whole.clone() }.for_songs(2);
+        assert!(args(&cropped).windows(2).any(|pair| pair == ["--ar-crop-frames", "1500"]));
+        // the trainer only takes a planner crop with the cursor off
+        let timed = Recipe { preset: "tuned".into(), lyric_timing: true, ar_crop_frames: 1500, ..Recipe::default() };
+        assert!(timed.check().is_err());
+        // method presets crop the decoder only; a window left from tuned does not follow them
+        let balanced = Recipe { preset: "balanced".into(), ar_crop_frames: 1500, ..Recipe::default() }.for_songs(2);
+        assert_eq!(balanced.ar_crop_frames, 0);
+        assert!(!args(&balanced).iter().any(|arg| arg == "--ar-crop-frames"));
+        let field = recipe_fields().into_iter().find(|field| field.key == "ar_crop_frames").expect("the setting has a field");
+        assert_eq!((field.group, field.min, field.max), ("window", Some(0.0), Some(15000.0)));
+        assert!(matches!(field.kind, FieldKind::Integer));
+        let value = serde_json::to_value(Recipe::default()).unwrap();
+        assert_eq!(value["ar_crop_frames"], serde_json::json!(0), "a recipe saved without it trains the whole song");
     }
 
     #[test]

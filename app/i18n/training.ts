@@ -236,6 +236,8 @@ const en = {
   trainingPresetName_fast: 'Fast',
   trainingPresetName_balanced: 'Balanced',
   trainingPresetName_thorough: 'Thorough',
+  trainingField_ar_crop_frames: 'Planner window',
+  trainingHint_ar_crop_frames: 'Trains the planner on the first N frames of every song (25 frames a second; 1500 = 60 s); 0 trains the whole song. A shorter window fits cards under 11 GB. Needs lyric timing off.',
 };
 
 export type TrainingStrings = { readonly [K in keyof typeof en]: string };
@@ -473,6 +475,8 @@ const ru: TrainingStrings = {
   trainingPresetName_fast: 'Быстро',
   trainingPresetName_balanced: 'Сбалансированно',
   trainingPresetName_thorough: 'Тщательно',
+  trainingField_ar_crop_frames: 'Окно планировщика',
+  trainingHint_ar_crop_frames: 'Планировщик учится на первых N кадрах каждой песни (25 кадров в секунду; 1500 = 60 с); 0 — вся песня. Более короткое окно помещается на картах меньше 11 ГБ. Нужно отключить разметку времени текста.',
 };
 
 const zh: TrainingStrings = {
@@ -708,6 +712,8 @@ const zh: TrainingStrings = {
   trainingPresetName_fast: '快速',
   trainingPresetName_balanced: '均衡',
   trainingPresetName_thorough: '精细',
+  trainingField_ar_crop_frames: '规划器窗口',
+  trainingHint_ar_crop_frames: '规划器只学每首歌的前这么多帧（每秒 25 帧，1500 帧 = 60 秒），0 = 整首歌。低于 11 GB 的显卡可调小以放下训练；需要关闭歌词时间对齐。',
 };
 
 const ja: TrainingStrings = {
@@ -943,6 +949,8 @@ const ja: TrainingStrings = {
   trainingPresetName_fast: '高速',
   trainingPresetName_balanced: 'バランス',
   trainingPresetName_thorough: '入念',
+  trainingField_ar_crop_frames: 'プランナーの窓',
+  trainingHint_ar_crop_frames: 'プランナーは各曲の先頭 N フレームだけで学習します（毎秒 25 フレーム、1500 = 60 秒）。0 で曲全体。11 GB 未満のカードは窓を短くすると収まります。歌詞のタイミング付けはオフにしてください。',
 };
 
 const ko: TrainingStrings = {
@@ -1178,6 +1186,8 @@ const ko: TrainingStrings = {
   trainingPresetName_fast: '빠름',
   trainingPresetName_balanced: '균형',
   trainingPresetName_thorough: '꼼꼼',
+  trainingField_ar_crop_frames: '플래너 창',
+  trainingHint_ar_crop_frames: '플래너가 각 곡의 앞 N프레임만 학습합니다(초당 25프레임, 1500 = 60초). 0이면 곡 전체. 11GB 미만 카드는 창을 줄이면 들어갑니다. 가사 타이밍은 꺼야 합니다.',
 };
 
 const hu: TrainingStrings = {
@@ -1413,6 +1423,8 @@ const hu: TrainingStrings = {
   trainingPresetName_fast: 'Gyors',
   trainingPresetName_balanced: 'Kiegyensúlyozott',
   trainingPresetName_thorough: 'Alapos',
+  trainingField_ar_crop_frames: 'Tervezőablak',
+  trainingHint_ar_crop_frames: 'A tervező minden dal első N kockáján tanul (25 kocka másodpercenként; 1500 = 60 mp); 0 = a teljes dal. Rövidített ablakkal 11 GB alatti kártyákra is befér. A dalszöveg-időzítést ki kell kapcsolni.',
 };
 
 export const trainingStrings = { en, ru, zh, ja, ko, hu };

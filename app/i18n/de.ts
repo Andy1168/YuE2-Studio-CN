@@ -2392,6 +2392,8 @@ export const de = {
   trainingHint_planner_lr_scale: "Anteil der Rate für die Hälfte, die die Komposition schreibt; niedriger verhindert, dass sie die Songs auswendig lernt.",
   trainingField_lyric_timing: "Songtext-Timing",
   trainingField_cursor_weight: "Timing-Gewicht",
+  trainingField_ar_crop_frames: "Planerfenster",
+  trainingHint_ar_crop_frames: "Der Planer lernt an den ersten N Frames jedes Songs (25 Frames pro Sekunde; 1500 = 60 s); 0 lernt den ganzen Song. Ein kürzeres Fenster passt auf Karten unter 11 GB. Dafür muss das Songtext-Timing aus sein.",
   trainingHint_lyric_timing: "Bringt bei, wo jede Zeile gesungen wird, ausgerichtet am getrennten Gesang.",
   trainingResetRecipe: "Zurück zum HOT-Step-Rezept",
   trainingField_steps: "Schrittgrenze",
