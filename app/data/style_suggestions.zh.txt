@@ -404,3 +404,11 @@ well-defined rhythm	清晰的节奏
 wide stereo image	宽广的立体声场
 xylophone	木琴
 youthful street energy	青春街头活力
+cantonese pop	粤语流行
+cantonese rock	粤语摇滚
+cantonese r&b	粤语节奏布鲁斯
+taiwanese hokkien pop	台语闽南流行
+guofeng pop	国风流行
+opera-pop crossover	戏腔流行融合
+mandarin hip hop	国语嘻哈
+mandarin folk ballad	国语民谣抒情

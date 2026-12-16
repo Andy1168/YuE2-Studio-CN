@@ -404,3 +404,11 @@ well-defined rhythm	또렷한 리듬
 wide stereo image	넓은 스테레오 이미지
 xylophone	실로폰
 youthful street energy	젊은 거리의 에너지
+cantonese pop	광둥어 팝
+cantonese rock	광둥어 록
+cantonese r&b	광둥어 R&B
+taiwanese hokkien pop	대만어(민난어) 팝
+guofeng pop	궈펑 팝
+opera-pop crossover	희강 팝 크로스오버
+mandarin hip hop	표준중국어 힙합
+mandarin folk ballad	표준중국어 포크 발라드

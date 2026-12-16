@@ -404,3 +404,11 @@ well-defined rhythm	はっきりしたリズム
 wide stereo image	広いステレオイメージ
 xylophone	木琴
 youthful street energy	若々しいストリートのエネルギー
+cantonese pop	広東語ポップ
+cantonese rock	広東語ロック
+cantonese r&b	広東語R&B
+taiwanese hokkien pop	台湾ホーロー語ポップ
+guofeng pop	国風ポップ
+opera-pop crossover	戯腔ポップクロスオーバー
+mandarin hip hop	北京語ヒップホップ
+mandarin folk ballad	北京語フォークバラード

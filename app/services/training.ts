@@ -61,6 +61,44 @@ export interface RecipeField {
 
 export type RunStatus = 'running' | 'done' | 'failed' | 'cancelled' | 'interrupted';
 
+export interface RunEvaluationItem {
+  id: string;
+  ar_ce_base: number;
+  ar_ce_adapted: number;
+  nar_mse_base: number;
+  nar_mse_adapted: number;
+  ar_tokens?: number | null;
+  window?: number | null;
+}
+
+export interface RunEvaluationSummary {
+  items: number;
+  ar_ce_mean_base?: number | null;
+  ar_ce_mean_adapted?: number | null;
+  nar_mse_mean_base?: number | null;
+  nar_mse_mean_adapted?: number | null;
+  /** (adapted - base) / base * 100; negative is lower. */
+  ar_ce_delta_pct?: number | null;
+  nar_mse_delta_pct?: number | null;
+  adapter?: string | null;
+  step?: number | null;
+  ar_targets?: string | null;
+}
+
+/** A checkpoint scored on a prepared held-out dataset with --eval-adapted. */
+export interface RunEvaluation {
+  id: string;
+  dataset_id: string;
+  dataset_name: string;
+  checkpoint_step: number;
+  state: 'running' | 'done' | 'failed';
+  started_at: string;
+  finished_at?: string | null;
+  error?: string | null;
+  summary?: RunEvaluationSummary | null;
+  items: RunEvaluationItem[];
+}
+
 export interface TrainingRun {
   id: string;
   rvc_voice_id?: string;
@@ -98,6 +136,8 @@ export interface TrainingRun {
   step_stage?: { step: number; stage: string; index: number; of: number | null; step_elapsed_ms: number } | null;
   /** The trainer took its F32 path, several times slower: the card has no BF16 for its layers (RTX 20xx). */
   f32_path?: boolean;
+  /** Held-out evaluations of its checkpoints, oldest first. */
+  evaluations?: RunEvaluation[];
 }
 
 /** The steps "train further" goes up to unless another number is typed: a run the studio closed on goes on to the
@@ -287,6 +327,9 @@ export const listenCheckpoints = (id: string) =>
   call<{ playlist_id: string }>(`/v1/training/runs/${encodeURIComponent(id)}/checkpoints/listen`, { method: 'POST' });
 export const installCheckpoint = (id: string, step: number, name?: string) =>
   call<{ id: string }>(`/v1/training/runs/${id}/checkpoints/${step}/install`, json('POST', { name }));
+/** Scores a checkpoint on a prepared held-out dataset with the trainer's --eval-adapted. */
+export const evaluateCheckpoint = (id: string, step: number, datasetId: string, narWindow?: number) =>
+  call<TrainingRun>(`/v1/training/runs/${encodeURIComponent(id)}/checkpoints/${step}/eval`, json('POST', { dataset_id: datasetId, ...(narWindow ? { nar_window: narWindow } : {}) }));
 
 export const downloadSize = formatSize;
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;

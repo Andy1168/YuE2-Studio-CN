@@ -583,6 +583,7 @@ const JOURNAL: &[(&str, &str, &str)] = &[
     ("seed_vc_install", "started", "download"),
     ("seed_vc_install_cancel", "cancelled", "download"),
     ("training_continue", "started", "training"),
+    ("training_checkpoint_eval", "started", "training"),
     ("training_checkpoints_listen", "started", "training"),
     ("training_cancel", "cancelled", "training"),
     ("training_run_delete", "deleted", "training"),
@@ -3698,6 +3699,19 @@ fn tools() -> &'static [Tool] {
                 call: |args| {
                     let step = args.get("step").and_then(Value::as_u64).ok_or("'step' is required")?;
                     post(format!("/v1/training/runs/{}/checkpoints/{step}/install", segment(&text(args, "run_id")?)), body_without(args, &["run_id", "step"]))
+                },
+            },
+            Tool {
+                name: "training_checkpoint_eval",
+                description: "Score a run's checkpoint on a prepared held-out dataset with the trainer's --eval-adapted: per-song and mean base vs adapted planner CE and decoder MSE. Needs the eval dataset measured once so its prepared dataset exists; one card job at a time.",
+                schema: || object(json!({ "run_id": { "type": "string" }, "step": { "type": "integer" }, "dataset_id": { "type": "string" }, "nar_window": { "type": "integer", "description": "decoder window in frames; default 1500" }, "item_ids": { "type": "array", "items": { "type": "string" }, "description": "optional dataset item ids to score alone" } }), &["run_id", "step", "dataset_id"]),
+                call: |args| {
+                    let step = args.get("step").and_then(Value::as_u64).ok_or("'step' is required")?;
+                    let mut body = body_without(args, &["run_id", "step"]);
+                    if let Some(obj) = body.as_object_mut() {
+                        if obj.get("nar_window").is_some_and(Value::is_null) { obj.remove("nar_window"); }
+                    }
+                    post(format!("/v1/training/runs/{}/checkpoints/{step}/eval", segment(&text(args, "run_id")?)), body)
                 },
             },
             Tool {

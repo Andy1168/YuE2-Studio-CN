@@ -306,6 +306,36 @@ pub struct Run {
     pub rvc_voice_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub install_error: Option<VoiceInstallError>,
+    /// Held-out evaluations of its checkpoints, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub evaluations: Vec<RunEvaluation>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum EvaluationState {
+    Running,
+    Done,
+    Failed,
+}
+
+/// One held-out evaluation of a checkpoint on a prepared dataset.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RunEvaluation {
+    pub id: String,
+    pub dataset_id: String,
+    pub dataset_name: String,
+    pub checkpoint_step: u32,
+    pub state: EvaluationState,
+    pub started_at: String,
+    #[serde(default)]
+    pub finished_at: Option<String>,
+    #[serde(default)]
+    pub error: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub summary: Option<yue_train::EvalAdaptedSummary>,
+    #[serde(default)]
+    pub items: Vec<yue_train::EvalAdaptedItem>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -327,6 +357,35 @@ const RUACH_FW_BASE: &str = "ruach-rs-fw-2.4x0.75";
 /// The finetunes a run can start from besides the stock base: catalogue entries.
 fn alternate_bases() -> [&'static Asset; 2] {
     [crate::components::required(RUACH_TW_BASE), crate::components::required(RUACH_FW_BASE)]
+}
+
+/// SHA-256 of a large model file, cached while its path, size and mtime are unchanged.
+/// The base file is hashed on every training/evaluation start; a fresh hash per call
+/// costs a minute on a 4 GB file with no security gain when the file did not change.
+fn cached_sha256_of(path: &Path) -> Result<String> {
+    type Entry = (PathBuf, u64, std::time::SystemTime, String);
+    static CACHE: OnceLock<Mutex<Vec<Entry>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(Vec::new()));
+    let metadata = fs::metadata(path)?;
+    let modified = metadata.modified()?;
+    {
+        let entries = cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some((_, _, _, sha)) = entries.iter().find(|(file, len, time, _)| file == path && *len == metadata.len() && *time == modified) {
+            return Ok(sha.clone());
+        }
+    }
+    let sha = crate::install_record::sha256_of(path)?;
+    let after = fs::metadata(path)?;
+    if metadata.len() != after.len() || modified != after.modified()? {
+        bail!("the training base changed while it was being checked");
+    }
+    let mut entries = cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    entries.retain(|(file, ..)| file != path);
+    if entries.len() >= 8 {
+        entries.remove(0);
+    }
+    entries.push((path.to_owned(), metadata.len(), modified, sha.clone()));
+    Ok(sha)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -480,6 +539,8 @@ pub struct Training {
     f32_path: std::sync::atomic::AtomicBool,
     /// The dataset whose no-training measurement is going now, if any.
     diagnostics: tokio::sync::Mutex<Option<String>>,
+    /// The run whose checkpoint evaluation is going now, if any.
+    evaluating: tokio::sync::Mutex<Option<String>>,
 }
 
 /// How a training run ended, for whoever counts finished work: `Ok` done, `Err` the reason, and whether it was stopped.
@@ -915,6 +976,7 @@ impl Training {
             step_stages: std::sync::Mutex::new(yue_train::StepStages::default()),
             f32_path: std::sync::atomic::AtomicBool::new(false),
             diagnostics: tokio::sync::Mutex::new(None),
+            evaluating: tokio::sync::Mutex::new(None),
         };
         training.remove_older_trainers();
         training
@@ -1121,7 +1183,7 @@ impl Training {
         };
         let (checkpoint_sha256, companion_sha256, active_own_sha) = tokio::task::spawn_blocking(move || {
             Ok::<_, anyhow::Error>((
-                crate::install_record::sha256_of(&source).context("hash the training checkpoint")?,
+                cached_sha256_of(&source).context("hash the training checkpoint")?,
                 generation_model_sha(&decoder).context("hash the decoder companion")?,
                 active_own.as_deref().map(generation_model_sha).transpose()?,
             ))
@@ -1400,6 +1462,207 @@ impl Training {
         self.diagnostics.lock().await.is_some()
     }
 
+    /// Whether a held-out evaluation has the card. Like a measurement it is
+    /// not a training run, so every other holder of the card checks it too.
+    pub async fn evaluation_running(&self) -> bool {
+        self.evaluating.try_lock().map(|slot| slot.is_some()).unwrap_or(true)
+    }
+
+    fn update_evaluation(&self, run_id: &str, eval_id: &str, change: impl FnOnce(&mut RunEvaluation)) -> Result<()> {
+        let _edit = self.edits.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut run = self.run(run_id)?;
+        let evaluation = run.evaluations.iter_mut().find(|evaluation| evaluation.id == eval_id)
+            .context("the evaluation record is gone")?;
+        change(evaluation);
+        self.save_run(&run)
+    }
+
+    /// Scores one checkpoint on a held-out prepared dataset with the trainer's
+    /// `--eval-adapted`: the frozen base and the adapter resumed from the
+    /// checkpoint's optimizer state over the same window and seed, writing
+    /// `adapted-loss.jsonl` into a folder under the run. One evaluation at a
+    /// time, and only while no training run or measurement holds the card.
+    pub async fn start_evaluation(
+        self: &Arc<Self>,
+        libraries: Option<PathBuf>,
+        companion: PathBuf,
+        run_id: &str,
+        step: u32,
+        dataset_id: &str,
+        window: u32,
+        item_ids: Option<Vec<String>>,
+    ) -> Result<Run> {
+        if self.active_run().await.is_some() {
+            bail!("a training run is going on the card; evaluate once it finishes");
+        }
+        if self.diagnostic_running().await {
+            bail!("a measurement is going on the card; evaluate once it finishes");
+        }
+        let mut slot = self.evaluating.lock().await;
+        if slot.is_some() {
+            bail!("an evaluation is already going");
+        }
+        *slot = Some(run_id.to_owned());
+        let outcome = self
+            .run_evaluation(libraries, companion, run_id, step, dataset_id, window, item_ids)
+            .await;
+        if outcome.is_err() {
+            *slot = None;
+        }
+        outcome
+    }
+
+    async fn run_evaluation(
+        self: &Arc<Self>,
+        libraries: Option<PathBuf>,
+        companion: PathBuf,
+        run_id: &str,
+        step: u32,
+        dataset_id: &str,
+        window: u32,
+        item_ids: Option<Vec<String>>,
+    ) -> Result<Run> {
+        let run = self.run(run_id)?;
+        if run.status == RunStatus::Running {
+            bail!("the run is going; evaluate after it finishes");
+        }
+        let run_dir = self.run_dir(run_id)?;
+        let resume = yue_train::checkpoint_resume(&run_dir, step)
+            .with_context(|| format!("the run has no checkpoint at step {step} with its optimizer state"))?;
+        let dataset = self.dataset(dataset_id)?;
+        let prepared = self.diagnostics_dir(dataset_id)?.join(yue_train::PREPARED_DATASET);
+        if !prepared.is_file() {
+            bail!("the held-out dataset \"{}\" has not been prepared yet; measure it once first so its base reading is on record", dataset.name);
+        }
+        let (trainer, _) = self.select_trainer(None, run.trainer.as_ref(), true).await?;
+        let (checkpoint, _) = self.resolve_training_base(None, run.training_base.as_ref(), &companion, None).await?;
+        let gpu = crate::cached_engine_gpu().map_err(anyhow::Error::msg)?;
+        let uuid = gpu.require_cuda()?.uuid.clone();
+        let eval_id = new_id();
+        let evals_dir = run_dir.join("evals");
+        fs::create_dir_all(&evals_dir)?;
+        let output = evals_dir.join(format!("eval-{eval_id}"));
+        let log_path = evals_dir.join(format!("eval-{eval_id}.log"));
+        // A chosen subset of the held-out dataset is written as its own manifest
+        // beside the prepared payloads so a pack's own Val/Test songs are scored alone.
+        let subset_manifest = if let Some(ids) = item_ids.filter(|ids| !ids.is_empty()) {
+            let mut manifest: serde_json::Value = serde_json::from_str(&fs::read_to_string(&prepared)?)?;
+            let items = manifest.get_mut("items").and_then(serde_json::Value::as_array_mut)
+                .context("the prepared dataset has no items")?;
+            items.retain(|item| {
+                let id = item.get("id").and_then(serde_json::Value::as_str).unwrap_or_default();
+                let base = id.strip_suffix(".wav").unwrap_or(id);
+                ids.iter().any(|wanted| wanted == id || wanted == base)
+            });
+            if items.is_empty() {
+                bail!("none of the chosen songs are in the prepared held-out dataset");
+            }
+            let path = prepared.parent().context("prepared folder")?.join(format!("eval-{eval_id}.json"));
+            fs::write(&path, serde_json::to_vec(&manifest)?)?;
+            Some(path)
+        } else {
+            None
+        };
+        let eval_manifest = subset_manifest.clone().unwrap_or_else(|| prepared.clone());
+        let stage = yue_train::eval_adapted_stage(
+            &checkpoint, &companion, &run_dir.join(yue_train::PREPARED_DATASET),
+            &resume, &eval_manifest, &output, &run.recipe, window,
+        );
+        let evaluation = RunEvaluation {
+            id: eval_id.clone(),
+            dataset_id: dataset.id.clone(),
+            dataset_name: dataset.name.clone(),
+            checkpoint_step: step,
+            state: EvaluationState::Running,
+            started_at: now(),
+            finished_at: None,
+            error: None,
+            summary: None,
+            items: Vec::new(),
+        };
+        let mut updated = run.clone();
+        updated.evaluations.push(evaluation);
+        self.save_run(&updated)?;
+        // Rebind the record list from disk so the returned run carries the new entry.
+        let training = Arc::clone(self);
+        let eval_id_task = eval_id.clone();
+        let run_id_task = run_id.to_owned();
+        tokio::spawn(async move {
+            let stage_id = stage.id;
+            let uuid = uuid.clone();
+            let libraries = libraries.clone();
+            use std::io::Write;
+            let outcome = async {
+                music_core::process::runtime_beside(&trainer);
+                let mut command = tokio::process::Command::new(&trainer);
+                if let Some(libraries) = libraries.as_deref() {
+                    let mut paths = vec![libraries.to_path_buf()];
+                    paths.extend(std::env::var_os("PATH").iter().flat_map(std::env::split_paths));
+                    if let Ok(path) = std::env::join_paths(paths) {
+                        command.env("PATH", path);
+                    }
+                }
+                dub_core::proc::outside_appimage(command.as_std_mut());
+                music_engine::yue_server::apply_child_gpu(
+                    command.as_std_mut(),
+                    music_engine::yue_server::ChildGpu::Cuda(&uuid),
+                );
+                command.env("GGML_BACKEND", "CUDA0");
+                command
+                    .args(&stage.args)
+                    .current_dir(&run_dir)
+                    .stdin(std::process::Stdio::null())
+                    .stdout(std::process::Stdio::piped())
+                    .stderr(std::process::Stdio::piped())
+                    .kill_on_drop(true);
+                #[cfg(windows)]
+                command.creation_flags(0x0800_0000);
+                let output_result = command.output().await.with_context(|| format!("start {} for {stage_id}", trainer.display()))?;
+                {
+                    let mut log = std::fs::File::create(&log_path)?;
+                    writeln!(log, "==== {stage_id}")?;
+                    log.write_all(&output_result.stdout)?;
+                    log.write_all(&output_result.stderr)?;
+                }
+                if !output_result.status.success() {
+                    let tail = String::from_utf8_lossy(&output_result.stderr);
+                    let tail: String = tail.lines().rev().take(12).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join(" | ");
+                    bail!("{stage_id} stopped ({}): {tail}", output_result.status);
+                }
+                let text = std::fs::read_to_string(output.join(yue_train::ADAPTED_LOSS_FILE))
+                    .with_context(|| format!("the evaluation wrote no {}", yue_train::ADAPTED_LOSS_FILE))?;
+                let report = yue_train::eval_adapted_report(&text);
+                if report.items.is_empty() {
+                    bail!("the evaluation wrote no song readings");
+                }
+                Ok::<_, anyhow::Error>(report)
+            }.await;
+            if let Some(path) = subset_manifest {
+                let _ = std::fs::remove_file(path);
+            }
+            let changed = training.update_evaluation(&run_id_task, &eval_id_task, |entry| {
+                entry.finished_at = Some(now());
+                match outcome {
+                    Ok(report) => {
+                        entry.state = EvaluationState::Done;
+                        entry.summary = Some(report.summary);
+                        entry.items = report.items;
+                        entry.error = None;
+                    }
+                    Err(error) => {
+                        entry.state = EvaluationState::Failed;
+                        entry.error = Some(format!("{error:#}"));
+                    }
+                }
+            });
+            if let Err(error) = changed {
+                eprintln!("[ERROR] the evaluation result was not saved: {error:#}");
+            }
+            *training.evaluating.lock().await = None;
+        });
+        Ok(updated)
+    }
+
     /// Starts one no-training measurement of a prepared-capable dataset: the
     /// trainer's preparation stages, then `--eval-base-loss` on the frozen
     /// base. The card is read only by those stages; unlike [`Training::start`]
@@ -1413,6 +1676,9 @@ impl Training {
         }
         if self.active_run().await.is_some() {
             bail!("a training run is already going; measure once it ends");
+        }
+        if self.evaluation_running().await {
+            bail!("an evaluation is running on the card; measure once it finishes");
         }
         let mut busy = self.diagnostics.lock().await;
         if busy.is_some() {
@@ -1928,6 +2194,9 @@ impl Training {
         if !missing.is_empty() && separator.is_none() {
             bail!("the vocal separator is not installed; lyric timing needs the vocals of every song with lyrics");
         }
+        if self.evaluation_running().await {
+            bail!("an evaluation is running on the card; train once it finishes");
+        }
         let mut active = self.active.write().await;
         if active.is_some() {
             bail!("a training run is already going");
@@ -1972,6 +2241,7 @@ impl Training {
             rvc_burn_settings: None,
             rvc_voice_id: None,
             install_error: None,
+            evaluations: Vec::new(),
             code: None,
         };
         self.save_run(&run)?;
@@ -2058,6 +2328,7 @@ impl Training {
             rvc_burn_settings: None,
             rvc_voice_id: None,
             install_error: None,
+            evaluations: Vec::new(),
             code: None,
         };
         self.save_run(&run)?;
@@ -2189,6 +2460,7 @@ impl Training {
             installed:vec![], continuations:vec![], output_adapter:None, hotstep_sa3_settings:None,
             hotstep_heartmula_settings:None, rvc_burn_settings:Some(settings), rvc_voice_id:None,
             install_error: None, code: None,
+            evaluations: Vec::new(),
         };
         self.save_run(&run)?;
         Ok((run, run_dir, stage, inputs))
@@ -3321,6 +3593,7 @@ mod tests {
             rvc_burn_settings: None,
             rvc_voice_id: None,
             install_error: None,
+            evaluations: Vec::new(),
             code: None,
         };
         training.save_run(&run).unwrap();

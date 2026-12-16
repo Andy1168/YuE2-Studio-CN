@@ -56,6 +56,7 @@ import {
   fetchDatasetDiagnostics,
   measureDataset,
   downloadSize,
+  evaluateCheckpoint,
   importDataset,
   installCheckpoint,
   listenCheckpoints,
@@ -1106,7 +1107,99 @@ const ContinueRun: React.FC<{ run: TrainingRun; onChanged: () => void; onError: 
   );
 };
 
-const RunCard: React.FC<{ run: TrainingRun; onChanged: () => void; onError: (message: string) => void; onDelete: () => void }> = ({ run, onChanged, onError, onDelete }) => {
+const EVAL_TEXT = {
+  zh: {
+    title: '留出集评测（--eval-adapted）',
+    dataset: '留出集',
+    checkpoint: '检查点',
+    run: '评测留出集',
+    running: '评测中…',
+    failed: '评测失败',
+    hint: '在同一留出集上对比基座与适配器的规划器 CE 与解码器 MSE；留出集需先测量过一次以产出 prepared/dataset.json。',
+    none: '先在数据集页测量该留出集，再回来评测。',
+  },
+  en: {
+    title: 'Held-out evaluation (--eval-adapted)',
+    dataset: 'Held-out set',
+    checkpoint: 'Checkpoint',
+    run: 'Evaluate held-out set',
+    running: 'Evaluating…',
+    failed: 'Evaluation failed',
+    hint: 'Scores the frozen base and this adapter on the same held-out set: planner CE and decoder MSE. Measure the held-out set once first so its prepared dataset exists.',
+    none: 'Measure the held-out set on its dataset page once, then evaluate here.',
+  },
+} as const;
+
+/** Scores a checkpoint on a prepared held-out dataset and shows base vs adapted readings. */
+const CheckpointEval: React.FC<{ run: TrainingRun; datasets: Dataset[]; onChanged: () => void; onError: (message: string) => void }> = ({ run, datasets, onChanged, onError }) => {
+  const { language } = useI18n();
+  const words = EVAL_TEXT[language === 'zh' ? 'zh' : 'en'];
+  const datasetsOptions = datasets.filter(dataset => dataset.id !== run.dataset_id).map(dataset => ({ value: dataset.id, label: dataset.name }));
+  const [datasetId, setDatasetId] = useState(datasetsOptions[0]?.value ?? '');
+  const [step, setStep] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!datasetsOptions.some(option => option.value === datasetId)) setDatasetId(datasetsOptions[0]?.value ?? '');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run.dataset_id, datasets.length]);
+  const checkpoints = [...run.checkpoints].sort((a, b) => a - b);
+  if (checkpoints.length === 0) return null;
+  const chosenStep = step !== null && checkpoints.includes(step) ? step : checkpoints[checkpoints.length - 1];
+  const evaluations = run.evaluations ?? [];
+  const evaluating = evaluations.some(evaluation => evaluation.state === 'running');
+  const disabled = run.status === 'running' || busy || evaluating || !datasetId;
+  const evaluate = () => {
+    if (disabled) return;
+    setBusy(true);
+    void evaluateCheckpoint(run.id, chosenStep, datasetId)
+      .then(() => onChanged())
+      .catch(problem => onError(errorText(problem)))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <div className="mt-3 rounded-lg border border-zinc-200 p-2.5 dark:border-white/10">
+      <p className={LABEL}>{words.title}</p>
+      <div className="mt-1.5 flex flex-wrap items-end gap-2">
+        {checkpoints.length > 1 && (
+          <Select<string> label={words.checkpoint} value={String(chosenStep)}
+            onChange={value => setStep(Number(value))}
+            options={checkpoints.map(item => ({ value: String(item), label: String(item) }))}
+            className="w-28" inputClassName={CONTROL} />
+        )}
+        <Select<string> label={words.dataset} value={datasetId} onChange={setDatasetId}
+          options={datasetsOptions} className="min-w-44" inputClassName={CONTROL}
+          disabled={datasetsOptions.length === 0} />
+        <button type="button" onClick={evaluate} disabled={disabled} className={OUTLINE}>
+          {busy || evaluating ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
+          {busy || evaluating ? words.running : words.run}
+        </button>
+      </div>
+      {datasetsOptions.length === 0 && <p className="mt-1.5 text-[11px] text-zinc-500">{words.none}</p>}
+      {evaluations.length > 0 && (
+        <ul className="mt-2 space-y-1 text-[11px] tabular-nums text-zinc-600 dark:text-zinc-300">
+          {evaluations.map(evaluation => (
+            <li key={evaluation.id} data-evaluation={evaluation.id}>
+              {evaluation.state === 'running' && <span>{evaluation.dataset_name} · {words.checkpoint} {evaluation.checkpoint_step} · {words.running}</span>}
+              {evaluation.state === 'failed' && <span className="text-rose-600 dark:text-rose-300">{evaluation.dataset_name} · {words.failed}: {evaluation.error ?? ''}</span>}
+              {evaluation.state === 'done' && evaluation.summary && (
+                <span>
+                  {evaluation.dataset_name} · {words.checkpoint} {evaluation.checkpoint_step} · ar_ce{' '}
+                  {evaluation.summary.ar_ce_mean_base?.toFixed(4)} → {evaluation.summary.ar_ce_mean_adapted?.toFixed(4)}{' '}
+                  ({evaluation.summary.ar_ce_delta_pct != null ? `${evaluation.summary.ar_ce_delta_pct >= 0 ? '+' : ''}${evaluation.summary.ar_ce_delta_pct.toFixed(2)}%` : '—'}) · nar_mse{' '}
+                  {evaluation.summary.nar_mse_mean_base?.toFixed(4)} → {evaluation.summary.nar_mse_mean_adapted?.toFixed(4)}{' '}
+                  ({evaluation.summary.nar_mse_delta_pct != null ? `${evaluation.summary.nar_mse_delta_pct >= 0 ? '+' : ''}${evaluation.summary.nar_mse_delta_pct.toFixed(2)}%` : '—'})
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-1.5 text-[11px] leading-4 text-zinc-500">{words.hint}</p>
+    </div>
+  );
+};
+
+const RunCard: React.FC<{ run: TrainingRun; datasets: Dataset[]; onChanged: () => void; onError: (message: string) => void; onDelete: () => void }> = ({ run, datasets, onChanged, onError, onDelete }) => {
   const { t, tt } = useStrings();
   const [preparingTakes, setPreparingTakes] = useState(false);
   const compareCheckpoints = async () => {
@@ -1270,6 +1363,8 @@ const RunCard: React.FC<{ run: TrainingRun; onChanged: () => void; onError: (mes
           <p className="mt-1.5 text-[11px] leading-4 text-zinc-500">{t('trainingCheckpointFiles')}</p>
         </div>
       )}
+
+      <CheckpointEval run={run} datasets={datasets} onChanged={onChanged} onError={onError} />
 
       {(run.continuations ?? []).length > 0 && (
         <p className="mt-2 text-[11px] text-zinc-500">
@@ -1545,7 +1640,7 @@ export const TrainingPanel: React.FC<{ onSingWith?: (voiceId: string) => void }>
       {dataset && step === 'result' && (
         <div className="space-y-3">
           {runs.length === 0 && <p className="text-sm text-zinc-500">{t('trainingNoRuns')}</p>}
-          {runs.map(run => <RunCard key={run.id} run={run} onChanged={() => void refresh()} onError={setError} onDelete={() => setDeleting({ kind: 'run', id: run.id })} />)}
+          {runs.map(run => <RunCard key={run.id} run={run} datasets={state.datasets ?? []} onChanged={() => void refresh()} onError={setError} onDelete={() => setDeleting({ kind: 'run', id: run.id })} />)}
         </div>
       )}
 

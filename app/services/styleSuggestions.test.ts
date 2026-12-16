@@ -48,7 +48,9 @@ describe('style suggestions', () => {
     expect(genreGloss('chinese opera', 'zh')).toBe('中国戏曲');
     // the techniques the Chinese rule asks for are one pick away in the phrase list
     for (const phrase of ['guzheng glissando', 'pipa tremolo', 'erhu vibrato slides', 'dizi flutter tongue',
-      'chinese percussion', 'opera-style vocal delivery', 'pentatonic melodic character', 'suona-driven chorus']) {
+      'chinese percussion', 'opera-style vocal delivery', 'pentatonic melodic character', 'suona-driven chorus',
+      'cantonese pop', 'cantonese rock', 'cantonese r&b', 'taiwanese hokkien pop', 'guofeng pop',
+      'opera-pop crossover', 'mandarin hip hop', 'mandarin folk ballad']) {
       expect(STYLE_SUGGESTIONS, phrase).toContain(phrase);
       expect(STYLE_GLOSSES.zh?.get(phrase), phrase).toBeTruthy();
     }

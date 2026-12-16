@@ -402,6 +402,22 @@ mod tests {
     }
 
     #[test]
+    fn cross_genre_chinese_examples_answer_their_briefs() {
+        let rnb = references("写一首粤语R&B");
+        assert!(!rnb.is_empty(), "cantonese r&b example missing");
+        assert!(rnb[0].style.to_lowercase().contains("cantonese") && rnb[0].style.to_lowercase().contains("r&b"), "{}", rnb[0].style);
+        let rock = references("写一首粤语摇滚");
+        assert!(!rock.is_empty(), "cantonese rock example missing");
+        assert!(rock[0].style.to_lowercase().contains("rock"), "{}", rock[0].style);
+        let jazz = references("写一首粤语爵士");
+        assert!(!jazz.is_empty(), "cantonese jazz example missing");
+        assert!(jazz[0].style.to_lowercase().contains("jazz"), "{}", jazz[0].style);
+        let opera = references("写一段戏腔流行");
+        assert!(!opera.is_empty(), "opera-pop example missing");
+        assert!(opera.iter().any(|reference| reference.style.to_lowercase().contains("opera-pop")), "{:?}", opera.iter().map(|r| &r.style).collect::<Vec<_>>());
+    }
+
+    #[test]
     fn a_cantonese_brief_finds_cantonese_examples() {
         let found = references("写一首粤语歌");
         assert!(!found.is_empty(), "the new Cantonese examples were not found");

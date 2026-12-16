@@ -466,6 +466,13 @@ pub fn resume_point(run: &Path) -> Option<(u32, PathBuf)> {
     })
 }
 
+/// The optimizer state of a specific checkpoint step, when the run saved one.
+pub fn checkpoint_resume(run: &Path, step: u32) -> Option<PathBuf> {
+    let (_, dir) = checkpoint_dirs(run).into_iter().find(|(candidate, _)| *candidate == step)?;
+    let state = dir.join("optimizer.resume");
+    complete_resume_file(&state).then_some(state)
+}
+
 /// HOT-Step's v1–v3 resume records share a 44-byte header. Catch incomplete
 /// writes here without reading gigabytes of moments; the trainer checks the checksum.
 fn complete_resume_file(path: &Path) -> bool {
@@ -571,6 +578,12 @@ pub fn training_stages(inputs: &TrainingInputs) -> Vec<TrainingStage> {
     if !recipe.lyric_timing {
         stages.retain(|stage| stage.id != "align");
     }
+    // Score transcription (SheetSage) runs ~5x faster than realtime; a dataset
+    // trained without score conditioning may skip it when the studio says so,
+    // and prepare then writes empty abc ids.
+    if std::env::var("YUE2_SKIP_SCORES").is_ok_and(|value| value == "1" || value.eq_ignore_ascii_case("true")) {
+        stages.retain(|stage| stage.id != "scores");
+    }
     stages
 }
 
@@ -609,6 +622,168 @@ pub fn base_loss_stage(checkpoint: &Path, companion: &Path, dataset: &Path, outp
             OsString::from(seed.to_string()),
         ],
     }
+}
+
+/// A checkpoint scored on a held-out prepared dataset with and without its adapter.
+pub const ADAPTED_LOSS_FILE: &str = "adapted-loss.jsonl";
+pub const EVAL_STAGE: &str = "eval-adapted";
+
+/// One no-training evaluation of a checkpoint on another prepared dataset:
+/// scores every item with the frozen base and with the adapter resumed from
+/// the checkpoint's optimizer state, writing `adapted-loss.jsonl` into
+/// `output` (which must not exist yet). The recipe supplies the adapter
+/// shape the checkpoint was trained with; `--steps` and `--save-every` are
+/// required by the CLI parser though no step trains.
+pub fn eval_adapted_stage(
+    checkpoint: &Path,
+    companion: &Path,
+    manifest: &Path,
+    resume: &Path,
+    eval_dataset: &Path,
+    output: &Path,
+    recipe: &Recipe,
+    window: u32,
+) -> TrainingStage {
+    let arg = |text: &str| OsString::from(text);
+    let text = |value: &dyn ToString| OsString::from(value.to_string());
+    let mut args = vec![
+        arg("yue2-joint-train"),
+        arg("--checkpoint"),
+        path(checkpoint),
+        arg("--companion"),
+        path(companion),
+        arg("--dataset"),
+        path(manifest),
+        arg("--resume"),
+        path(resume),
+        arg("--steps"),
+        arg("1"),
+        arg("--save-every"),
+        arg("1"),
+        arg("--seed"),
+        text(&recipe.seed),
+        arg("--rank"),
+        text(&recipe.rank),
+        arg("--alpha"),
+        text(&recipe.alpha),
+        arg("--adapter-type"),
+        arg(&recipe.adapter),
+    ];
+    if recipe.adapter == "lokr" {
+        args.extend([arg("--lokr-dim"), text(&recipe.lokr_dim), arg("--lokr-factor"), text(&recipe.lokr_factor)]);
+    }
+    args.extend([
+        arg("--eval-adapted"),
+        arg("--eval-dataset"),
+        path(eval_dataset),
+        arg("--eval-nar-window"),
+        text(&window),
+        arg("--eval-seed"),
+        text(&recipe.seed),
+        arg("--output"),
+        path(output),
+        arg("--device"),
+        arg("CUDA0"),
+        arg("--cursor-weight"),
+        arg("0"),
+    ]);
+    TrainingStage { id: EVAL_STAGE, args }
+}
+
+/// One song of an adapted evaluation, both readings at the same window.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct EvalAdaptedItem {
+    pub id: String,
+    pub ar_ce_base: f64,
+    pub ar_ce_adapted: f64,
+    pub nar_mse_base: f64,
+    pub nar_mse_adapted: f64,
+    pub ar_tokens: Option<u64>,
+    pub window: Option<u64>,
+}
+
+/// The held-out mean and its change against the frozen base; negative delta is lower.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct EvalAdaptedSummary {
+    pub items: usize,
+    pub ar_ce_mean_base: Option<f64>,
+    pub ar_ce_mean_adapted: Option<f64>,
+    pub nar_mse_mean_base: Option<f64>,
+    pub nar_mse_mean_adapted: Option<f64>,
+    /// (adapted - base) / base * 100, per cent.
+    pub ar_ce_delta_pct: Option<f64>,
+    pub nar_mse_delta_pct: Option<f64>,
+    pub adapter: Option<String>,
+    pub step: Option<u32>,
+    pub ar_targets: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct EvalAdaptedReport {
+    pub items: Vec<EvalAdaptedItem>,
+    pub summary: EvalAdaptedSummary,
+}
+
+fn pct_change(base: Option<f64>, adapted: Option<f64>) -> Option<f64> {
+    let (base, adapted) = (base?, adapted?);
+    (base.abs() > 1e-12).then(|| ((adapted - base) / base) * 100.0)
+}
+
+/// Reads the trainer's `adapted-loss.jsonl`. Per-item lines come first and a
+/// summary last; when the summary is missing the means are taken over the
+/// items written so far so an interrupted evaluation still reports its part.
+pub fn eval_adapted_report(text: &str) -> EvalAdaptedReport {
+    let number = |value: &serde_json::Value, key: &str| value.get(key).and_then(serde_json::Value::as_f64).filter(|n| n.is_finite());
+    let integer = |value: &serde_json::Value, key: &str| value.get(key).and_then(serde_json::Value::as_u64);
+    let mut report = EvalAdaptedReport::default();
+    for line in text.lines() {
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(line.trim()) else { continue };
+        match value.get("stage").and_then(serde_json::Value::as_str) {
+            Some("eval_adapted") => {
+                let (Some(ar_ce_base), Some(ar_ce_adapted), Some(nar_mse_base), Some(nar_mse_adapted)) = (
+                    number(&value, "ar_ce_base"),
+                    number(&value, "ar_ce_adapted"),
+                    number(&value, "nar_mse_base"),
+                    number(&value, "nar_mse_adapted"),
+                ) else { continue };
+                report.items.push(EvalAdaptedItem {
+                    id: value.get("id").and_then(serde_json::Value::as_str).unwrap_or_default().to_owned(),
+                    ar_ce_base,
+                    ar_ce_adapted,
+                    nar_mse_base,
+                    nar_mse_adapted,
+                    ar_tokens: integer(&value, "ar_tokens"),
+                    window: integer(&value, "window"),
+                });
+            }
+            Some("eval_adapted_summary") => {
+                report.summary = EvalAdaptedSummary {
+                    items: integer(&value, "items").unwrap_or_default() as usize,
+                    ar_ce_mean_base: number(&value, "ar_ce_mean_base"),
+                    ar_ce_mean_adapted: number(&value, "ar_ce_mean_adapted"),
+                    nar_mse_mean_base: number(&value, "nar_mse_mean_base"),
+                    nar_mse_mean_adapted: number(&value, "nar_mse_mean_adapted"),
+                    adapter: value.get("adapter").and_then(serde_json::Value::as_str).map(str::to_owned),
+                    step: integer(&value, "step").map(|step| step as u32),
+                    ar_targets: value.get("ar_targets").and_then(serde_json::Value::as_str).map(str::to_owned),
+                    ..EvalAdaptedSummary::default()
+                };
+            }
+            _ => {}
+        }
+    }
+    if report.summary.items == 0 { report.summary.items = report.items.len(); }
+    let count = report.items.len() as f64;
+    if !report.items.is_empty() {
+        let mean = |read: fn(&EvalAdaptedItem) -> f64| report.items.iter().map(read).sum::<f64>() / count;
+        if report.summary.ar_ce_mean_base.is_none() { report.summary.ar_ce_mean_base = Some(mean(|item| item.ar_ce_base)); }
+        if report.summary.ar_ce_mean_adapted.is_none() { report.summary.ar_ce_mean_adapted = Some(mean(|item| item.ar_ce_adapted)); }
+        if report.summary.nar_mse_mean_base.is_none() { report.summary.nar_mse_mean_base = Some(mean(|item| item.nar_mse_base)); }
+        if report.summary.nar_mse_mean_adapted.is_none() { report.summary.nar_mse_mean_adapted = Some(mean(|item| item.nar_mse_adapted)); }
+    }
+    report.summary.ar_ce_delta_pct = pct_change(report.summary.ar_ce_mean_base, report.summary.ar_ce_mean_adapted);
+    report.summary.nar_mse_delta_pct = pct_change(report.summary.nar_mse_mean_base, report.summary.nar_mse_mean_adapted);
+    report
 }
 
 /// One song's distance from the base, as the diagnostic pass reports it.
@@ -887,6 +1062,28 @@ mod tests {
     }
 
     #[test]
+    fn adapted_loss_reads_both_readings_and_computes_deltas() {
+        let text = [
+            r#"{"stage":"eval_adapted","item":0,"id":"a.wav","window":1500,"ar_tokens":100,"ar_ce_base":4.0,"ar_ce_adapted":3.8,"nar_mse_base":1.0,"nar_mse_adapted":1.0,"nar_mse_adapted_t":[1,1,1]}"#,
+            r#"{"stage":"eval_adapted","item":1,"id":"b.wav","window":1500,"ar_tokens":200,"ar_ce_base":4.2,"ar_ce_adapted":4.0,"nar_mse_base":1.1,"nar_mse_adapted":1.111,"nar_mse_adapted_t":[1,1,1]}"#,
+            r#"{"stage":"eval_adapted_summary","items":2,"adapter":"lokr","step":6,"held_out":true,"ar_ce_mean_base":4.1,"ar_ce_mean_adapted":3.9,"nar_mse_mean_base":1.05,"nar_mse_mean_adapted":1.0555,"nar_timesteps":[250,500,750],"nar_window":1500,"ar_targets":"tuned"}"#,
+        ].join("\n");
+        let report = eval_adapted_report(&text);
+        assert_eq!(report.items.len(), 2);
+        assert_eq!(report.items[0].id, "a.wav");
+        let summary = report.summary;
+        assert_eq!(summary.items, 2);
+        assert_eq!(summary.step, Some(6));
+        assert!((summary.ar_ce_delta_pct.unwrap() - (-4.87804878)).abs() < 1e-4, "delta {:?}", summary.ar_ce_delta_pct);
+        assert!((summary.nar_mse_delta_pct.unwrap() - 0.5238095).abs() < 1e-3);
+        let partial = eval_adapted_report(&text.lines().take(2).collect::<Vec<_>>().join("\n"));
+        assert_eq!(partial.summary.items, 2);
+        assert!((partial.summary.ar_ce_mean_base.unwrap() - 4.1).abs() < 1e-9);
+        assert!((partial.summary.ar_ce_mean_adapted.unwrap() - 3.9).abs() < 1e-9);
+        assert!(partial.summary.ar_ce_delta_pct.unwrap() < -4.0);
+    }
+
+#[test]
     fn a_run_goes_on_from_its_latest_checkpoint_with_a_state_across_outputs() {
         let run = scratch("resume");
         for (output, step, state) in [("output", 500, true), ("output", 750, false), ("output-2", 900, true)] {

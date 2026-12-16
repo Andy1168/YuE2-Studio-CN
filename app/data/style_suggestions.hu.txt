@@ -404,3 +404,11 @@ well-defined rhythm	jól definiált ritmus
 wide stereo image	széles sztereókép
 xylophone	xilofon
 youthful street energy	fiatalos utcai energia
+cantonese pop	kantoni pop
+cantonese rock	kantoni rock
+cantonese r&b	kantoni R&B
+taiwanese hokkien pop	tajvani hokkien pop
+guofeng pop	guofeng pop
+opera-pop crossover	opera-pop crossover
+mandarin hip hop	mandarin hiphop
+mandarin folk ballad	mandarin folk ballada

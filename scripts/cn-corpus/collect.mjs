@@ -13,6 +13,9 @@ const SEEDS_FILE = path.join(path.dirname(new URL(import.meta.url).pathname.repl
 const args = process.argv.slice(2);
 const onlyArg = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 const force = args.includes('--force');
+const shardArg = args.includes('--shard') ? args[args.indexOf('--shard') + 1].split('/').map(Number) : null;
+const packArg = args.includes('--pack') ? args[args.indexOf('--pack') + 1].split(',') : null;
+const idFile = args.includes('--id-file') ? args[args.indexOf('--id-file') + 1] : null;
 
 async function getJson(url, saveTo) {
   let lastErr = null;
@@ -42,6 +45,7 @@ function normTitle(text) {
   return String(text || '').toLowerCase().replace(/[（(【\[].*?[）)】\]]/g, '').replace(/[\s·•\-—–_'’"“”《》<>!！?？,，.。:：;；]/g, '');
 }
 
+const GENERIC_ARTIST = /(群星|合唱|儿歌|民歌|潮剧|川剧|秦腔|晋剧|梆子|花鼓戏|说书|大鼓|单弦|坠子|时调|二人转|曲剧|采茶戏|二人台|评弹|粤剧|京剧|越剧|昆曲|黄梅戏|评剧|民歌对唱|歌舞团|艺术团|剧团|乐队)$/;
 function pickCandidate(songs, seed) {
   const wantTitle = normTitle(seed.expected_title || seed.title);
   const wantArtists = (seed.expected_artist_any || [seed.expected_artist || seed.artist]).filter(Boolean).map(normTitle);
@@ -54,15 +58,23 @@ function pickCandidate(songs, seed) {
     if (seed.exclude_words && seed.exclude_words.some((w) => (s.name || '').includes(w))) continue;
     if (seed.exclude_album_words && seed.exclude_album_words.some((w) => (s.album?.name || '').includes(w))) continue;
     const artists = (s.artists || []).map((a) => normTitle(a.name));
-    const titleExact = title === wantTitle || (wantTitle.length >= 4 && (title.includes(wantTitle) || wantTitle.includes(title)));
+    const exactTitle = title === wantTitle;
+    const titleExact = exactTitle || (wantTitle.length >= 4 && (title.includes(wantTitle) || wantTitle.includes(title)));
+    const genericArtist = wantArtists.every((w) => GENERIC_ARTIST.test(w));
     const artistMatch = artists.some((a) => wantArtists.some((w) => a === w || a.includes(w) || w.includes(a)));
-    if (!titleExact || !artistMatch) continue;
+    // exact title with another credited performer is still the same song (folk/opera originals are often credited to a different singer on NetEase)
+    if (!titleExact || (!artistMatch && !genericArtist && !exactTitle)) continue;
+    const publishYear = s.album?.publishTime ? new Date(s.album.publishTime).getUTCFullYear() : null;
+    if (!publishYear || publishYear > 2021 || publishYear < 1930) continue;
     let score = 0;
     if (title === wantTitle) score += 10;
+    if (!artistMatch && !genericArtist) score -= 6;
     if (artists.some((a) => wantArtists.includes(a))) score += 6;
     if (seed.album_hint && (s.album?.name || '').includes(seed.album_hint)) score += 4;
     if (s.fee === 0 || s.fee === 8) score += 3;
     if (s.fee === 1) score -= 5;
+    if (publishYear <= 2000) score += 2;
+    if (s.fee === 8) score += 2;
     if (s.duration >= 60000 && s.duration <= 300000) score += 1;
     scored.push({ s, score });
   }
@@ -90,7 +102,7 @@ async function collectSeed(seed) {
     const query = seed.query || `${seed.expected_title} ${seed.expected_artist}`;
     const searchUrl = `https://music.163.com/api/search/get?s=${encodeURIComponent(query)}&type=1&limit=20&offset=0`;
     const search = await getJson(searchUrl, path.join(src, 'search.json'));
-    await sleep(1300);
+    await sleep(600);
     const candidates = search?.result?.songs || [];
     const chosen = pickCandidate(candidates, seed);
     if (!chosen) throw new Error(`no candidate for "${query}" (search returned ${candidates.length})`);
@@ -98,14 +110,14 @@ async function collectSeed(seed) {
 
     const detailUrl = `https://music.163.com/api/song/detail?ids=%5B${chosen.id}%5D`;
     const detail = await getJson(detailUrl, path.join(src, 'detail.json'));
-    await sleep(1300);
+    await sleep(600);
     const song = detail?.songs?.[0];
     if (!song) throw new Error(`no detail for song ${chosen.id}`);
     if (song.fee === 1) throw new Error(`VIP-only song (fee=1) id=${song.id}`);
 
     const lyricUrl = `https://music.163.com/api/song/lyric?os=pc&id=${song.id}&lv=-1&kv=-1&tv=-1`;
     const lyric = await getJson(lyricUrl, path.join(src, 'lyric.json'));
-    await sleep(1300);
+    await sleep(600);
     const lrc = lyric?.lrc?.lyric || '';
     if (!lrc.trim()) throw new Error('NetEase returned no lyrics');
     const sungCjk = parseLrc(lrc).events.filter((e) => e.text && !isCreditLine(e.text)).length;
@@ -114,7 +126,7 @@ async function collectSeed(seed) {
 
     const urlApi = `https://music.163.com/api/song/enhance/player/url?ids=%5B${song.id}%5D&br=999000`;
     const player = await getJson(urlApi, path.join(src, 'player-url.json'));
-    await sleep(1300);
+    await sleep(600);
     const media = player?.data?.[0];
     if (!media || media.code !== 200 || !media.url) throw new Error(`no playable url (code=${media?.code})`);
     const audioRes = await fetch(media.url, { headers: { 'User-Agent': NETEASE_HEADERS['User-Agent'], Referer: 'https://music.163.com/' }, signal: AbortSignal.timeout(180000) });
@@ -125,7 +137,7 @@ async function collectSeed(seed) {
     const ext = media.type === 'flac' ? 'flac' : media.type === 'm4a' ? 'm4a' : 'mp3';
     const audioFile = `audio.${ext}`;
     writeFileSync(path.join(src, audioFile), buf);
-    await sleep(1300);
+    await sleep(600);
 
     const page = await getText(`https://music.163.com/song?id=${song.id}`, path.join(src, 'page-song.html'));
     evidence.page_status = page.status;
@@ -182,7 +194,11 @@ async function collectSeed(seed) {
 async function main() {
   if (!existsSync(SEEDS_FILE)) throw new Error(`missing ${SEEDS_FILE}`);
   const seeds = JSON.parse(readFileSync(SEEDS_FILE, 'utf8'));
-  const list = seeds.filter((s) => !onlyArg || onlyArg.includes(s.id) || onlyArg.includes(s.slug));
+  let list = seeds.filter((s) => !onlyArg || onlyArg.includes(s.id) || onlyArg.includes(s.slug));
+  if (packArg) list = list.filter((s) => packArg.includes(s.pack));
+  if (idFile) { const ids = new Set(JSON.parse(readFileSync(idFile, 'utf8'))); list = list.filter((s) => ids.has(s.id)); }
+  if (shardArg) list = list.filter((_, i) => i % shardArg[1] === shardArg[0]);
+  console.log(`collect list=${list.length} shard=${shardArg ? shardArg.join('/') : '-'} pack=${packArg ? packArg.join(',') : '-'}`);
   mkdirSync(REGISTRY, { recursive: true });
   let ok = 0, failed = 0, skipped = 0;
   for (const seed of list) {
@@ -197,7 +213,7 @@ async function main() {
       const ev = result.evidence;
       console.log('OK  ', seed.slug, 'id', ev.song.id, '|', ev.song.title, '-', ev.song.artists.join('/'), '|', ev.song.release_year, '|', ev.audio.bytes, 'bytes', ev.audio.format, ev.audio.bitrate_bps, '| lines', ev.lyrics.line_count);
     }
-    await sleep(900);
+    await sleep(600);
   }
   console.log(`collect done: ok=${ok} failed=${failed} skipped=${skipped}`);
 }

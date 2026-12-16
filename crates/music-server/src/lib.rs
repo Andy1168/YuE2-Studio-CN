@@ -2151,6 +2151,7 @@ pub async fn serve_on_port(port: u16) -> anyhow::Result<()> {
         .route("/v1/training/runs/{id}/continue", post(continue_training))
         .route("/v1/training/runs/{id}", axum::routing::delete(delete_training_run))
         .route("/v1/training/runs/{id}/checkpoints/{step}/install", post(install_training_checkpoint))
+        .route("/v1/training/runs/{id}/checkpoints/{step}/eval", post(eval_training_checkpoint))
         .route("/v1/training/runs/{id}/checkpoints/listen", post(checkpoint_listening::listen))
         .route("/v1/library/songs/{id}/stems", get(read_stems).post(start_separation).delete(cancel_separation))
         .route("/v1/library/songs/{id}/stems/{stem}", get(read_stem_audio))
@@ -5279,6 +5280,9 @@ async fn no_song_rendering(state: &AppState) -> Result<(), String> {
 /// being made.
 async fn card_free_for_training(state: &AppState) -> Result<(), String> {
     trainer_ready(state)?;
+    if state.training.evaluation_running().await {
+        return Err("an evaluation is running on the card; wait for it to finish".into());
+    }
     let preparing = state.prepare.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).as_ref().is_some_and(|job| !job.finished);
     if preparing {
         return Err("songs are being prepared; train once that is done".into());
@@ -5462,6 +5466,37 @@ async fn install_training_checkpoint(
         .map_err(training_error)?;
     state.training.mark_installed(&id, step).map_err(training_error)?;
     Ok(Json(meta))
+}
+
+#[derive(Debug, Deserialize)]
+struct StartEvaluation {
+    dataset_id: String,
+    /// Window the decoder is scored at; the diagnostic default (60 s = 1500 frames) when absent.
+    #[serde(default)]
+    nar_window: Option<u32>,
+    /// Optional dataset item ids to score alone (a style pack's own Val/Test songs).
+    #[serde(default)]
+    item_ids: Option<Vec<String>>,
+}
+
+/// Scores a run's checkpoint on a held-out prepared dataset with the trainer's
+/// --eval-adapted, writing the base vs adapted readings onto the run. Refused
+/// while a training run or another card job holds the GPU.
+async fn eval_training_checkpoint(
+    State(state): State<AppState>,
+    Path((id, step)): Path<(String, u32)>,
+    Json(input): Json<StartEvaluation>,
+) -> Result<Json<training::Run>, (StatusCode, Json<ApiError>)> {
+    card_free_for_training(&state).await.map_err(|reason| api_error(StatusCode::CONFLICT, reason))?;
+    let _exclusive = state.engine_use.try_write().map_err(|_| api_error(StatusCode::CONFLICT, "the engine is in use; evaluate once it is idle".into()))?;
+    let companion = set_engine_models(&state).await.map_err(|reason| api_error(StatusCode::CONFLICT, reason))?.companion;
+    let window = input.nar_window.unwrap_or(1500);
+    state
+        .training
+        .start_evaluation(Some(engine_bundle_root()), companion, &id, step, &input.dataset_id, window, input.item_ids)
+        .await
+        .map(Json)
+        .map_err(|error| api_error(StatusCode::CONFLICT, format!("{error:#}")))
 }
 
 async fn read_stems(State(state): State<AppState>, Path(id): Path<String>) -> Result<Json<Value>, (StatusCode, Json<ApiError>)> {

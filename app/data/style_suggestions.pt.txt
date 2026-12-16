@@ -404,3 +404,11 @@ well-defined rhythm	ritmo bem definido
 wide stereo image	imagem estéreo ampla
 xylophone	xilofone
 youthful street energy	energia jovem de rua
+cantonese pop	pop cantonês
+cantonese rock	rock cantonês
+cantonese r&b	R&B cantonês
+taiwanese hokkien pop	pop taiwanês hokkien
+guofeng pop	pop guofeng
+opera-pop crossover	crossover pop-ópera
+mandarin hip hop	hip hop mandarim
+mandarin folk ballad	balada folk mandarim

@@ -404,3 +404,11 @@ well-defined rhythm	чёткий ритм
 wide stereo image	широкая стереопанорама
 xylophone	ксилофон
 youthful street energy	юная уличная энергия
+cantonese pop	кантонский поп
+cantonese rock	кантонский рок
+cantonese r&b	кантонский R&B
+taiwanese hokkien pop	тайваньский хокло-поп
+guofeng pop	поп-гуофэн
+opera-pop crossover	оперный поп-кроссовер
+mandarin hip hop	мандаринский хип-хоп
+mandarin folk ballad	мандаринская фолк-баллада

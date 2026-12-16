@@ -13,6 +13,7 @@ const SEEDS_FILE = path.join(path.dirname(new URL(import.meta.url).pathname.repl
 const args = process.argv.slice(2);
 const only = args.includes('--slugs') ? args[args.indexOf('--slugs') + 1].split(',') : null;
 const force = args.includes('--force');
+const shardArg = args.includes('--shard') ? args[args.indexOf('--shard') + 1].split('/').map(Number) : null;
 
 function estimateBpm(file) {
   const res = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', '11025', '-f', 's16le', '-'], { maxBuffer: 512 * 1024 * 1024 });
@@ -140,6 +141,7 @@ function main() {
   let ok = 0, failed = 0, skipped = 0;
   seeds.forEach((seed, index) => {
     if (only && !only.includes(seed.slug) && !only.includes(seed.id)) return;
+    if (shardArg && index % shardArg[1] !== shardArg[0]) return;
     const r = normalizeOne(seed, index);
     if (r.skipped) { skipped++; return; }
     if (r.error) { failed++; console.log('FAIL', seed.slug, r.error); return; }
