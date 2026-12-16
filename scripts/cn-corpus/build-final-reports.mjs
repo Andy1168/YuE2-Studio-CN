@@ -108,7 +108,7 @@ ${failPacks.length ? `### 失败包说明与归因\n\n${failPacks.map((f) => `- 
 
 ### 每包整首回归（创作页选适配器 → 触发词 → 完整整首落库 FLAC）
 
-脚本 \`scripts/cn-corpus/pack-smoke.mjs\` 在真浏览器 3791 上对每个通过包的已安装适配器：展开 LoRA 卡 → 添加 LoRA → 选择该包适配器（验证触发词自动插入 style）→ 填 60 行/6 段完整歌词、最长时长 210s → 提交 → 轮询到 completed → 读库并 ffprobe。通过 ${smokeOk.length}/${smoke.length}（失败 ${smokeFail.length}）；FLAC 48 kHz/立体声，时长 ${smokeDurations.length ? `${num(Math.min(...smokeDurations), 1)}–${num(Math.max(...smokeDurations), 1)}s` : '—'}（全部 ≥180s）；每条请求 \`adapters\` 含该包 adapter id、style 含自动插入的 trigger、段标签齐全；逐条记录 \`reports/pack-smoke/smoke.jsonl\` 与 \`reports/pack-smoke/<包>-{before,after}.png\`。
+脚本 \`scripts/cn-corpus/pack-smoke.mjs\` 在真浏览器 3791 上对每个通过包的已安装适配器：展开 LoRA 卡 → 添加 LoRA → 选择该包适配器（验证触发词自动插入 style）→ 填完整多段歌词（24 包用标准 6 段、上限 210s；9 包在首轮实测 <180s 后改用加段歌词、上限 240s / E4 270s）→ 提交 → 轮询到 completed → 读库并 ffprobe。通过 ${smokeOk.length}/${smoke.length}（失败 ${smokeFail.length}）；FLAC 48 kHz/立体声，时长 ${smokeDurations.length ? `${num(Math.min(...smokeDurations), 1)}–${num(Math.max(...smokeDurations), 1)}s` : '—'}（全部 ≥180s）；每条请求 \`adapters\` 含该包 adapter id、style 含自动插入的 trigger、段标签齐全；逐条记录 \`reports/pack-smoke/smoke.jsonl\` 与 \`reports/pack-smoke/<包>-{before,after}.png\`。
 ${smokeFail.length ? `\n冒烟未通过：${smokeFail.map((r) => `${r.pack}（${r.job?.status || 'no job'}）`).join('、')}\n` : ''}
 ### 回滚/停用验证
 
@@ -127,7 +127,7 @@ ${genBaseMetrics && genAdaptedMetrics && (genBaseMetrics.summary?.success_rate <
 
 - 评测留出集按钮：RunCard「留出集评测（--eval-adapted）」真浏览器点击验证（\`reports/ui-eval-button-pilot.json\` + \`ui-eval-button-pilot.png\`）：POST 200、状态 running→done、页面显示 base/adapted 读数；前端单元测试 \`TrainingPanel.eval.test.tsx\` 2 passed。
 - 中文风格预设与写词范例：新增 8 条 style suggestions（粤语流行/摇滚/R&B、台语流行、国风流行、戏腔流行融合、国语嘻哈/民谣抒情；6 语 gloss 同步）+ 5 个中文写词范例（\`cn-yue-{rnb,rock,jazz}.json\`、\`cn-opera-pop.json\`、\`cn-hokkien-pop.json\`）；\`vitest services/styleSuggestions.test.ts\` 与 \`cargo test cross_genre_chinese_examples_answer_their_briefs\` 通过。
-- 整首回归：${regression ? `tag \`${regression.tag || 'general'}\`，作业 \`${regression.job_id}\` ${regression.post_status || 202} / ${regression.job?.status}，落库 FLAC \`${regression.song?.audio_path || '—'}\`，ffprobe duration ${num(regression.ffprobe?.duration, 1)}s、codec ${regression.ffprobe?.codec_name}、sample_rate ${regression.ffprobe?.sample_rate}；适配器 ${regression.adapter_name}（选中 ${regression.adapter_picked}，触发词在风格框 ${regression.style_contains_trigger}）；截图 \`regress-${regression.tag || 'general'}-before.png\` / \`regress-${regression.tag || 'general'}-after.png\`。` : '待完成'}。
+- 整首回归：${regression ? `tag \`${regression.tag || 'general'}\`，作业 \`${regression.job_id}\` ${regression.post_status || 202} / ${regression.job?.status}，落库 FLAC \`${regression.song?.audio_path || '—'}\`，ffprobe duration ${num(regression.ffprobe?.duration, 1)}s、codec ${regression.ffprobe?.codec_name}、sample_rate ${regression.ffprobe?.sample_rate}；适配器 ${regression.adapter_name}（选中 ${regression.adapter_picked}，触发词在风格框 ${regression.style_contains_trigger}）；截图 \`regress-${regression.tag || 'general'}-before.png\` / \`regress-${regression.tag || 'general'}-after.png\`` : '待完成'}。
 - 测试回归：cargo test（music-engine 41 + music-server 1082 + 集成）、\`tsc --noEmit\` 0、\`vitest run\` 195 files / 1420 tests。日志见 memory 记录。
 
 ## F. 运维与知识
