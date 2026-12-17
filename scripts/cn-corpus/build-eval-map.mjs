@@ -2,15 +2,15 @@
 // Maps each style pack's selected Val/Test songs to the imported Core Val/Test
 // dataset item ids, so held-out evaluation can score exactly those songs.
 import { readJson, SONGS } from './lib.mjs';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const CORPUS = process.env.CN_CORPUS || 'E:/YuE2Studio/research/cn-corpus';
 const DATA = 'E:/YuE2Studio/data/training/datasets';
-const DATASETS = {
-  val: '01a27e8d91d974f68de0e45d60a344a8',
-  test: '01a27e8e2688731ba269004319196e0f',
-};
+const DS_FILE = path.join(CORPUS, 'reports', 'core-datasets.json');
+const DATASETS = existsSync(DS_FILE)
+  ? JSON.parse(readFileSync(DS_FILE, 'utf8')).datasets
+  : { val: '01a27e8d91d974f68de0e45d60a344a8', test: '01a27e8e2688731ba269004319196e0f' };
 const selected = readJson(path.join(CORPUS, 'registry', 'selected.json'));
 const out = { generated_at: new Date().toISOString(), datasets: DATASETS, packs: {} };
 const key = (title, artist) => `${String(title || '').trim()}|${String(artist || '').trim()}`;

@@ -98,8 +98,11 @@ function validateSong(slug) {
 function main() {
   mkdirSync(REGISTRY, { recursive: true });
   mkdirSync(REPORTS, { recursive: true });
+  const dry = process.argv.includes('--dry');
+  const slugsFile = process.argv.includes('--slugs-file') ? process.argv[process.argv.indexOf('--slugs-file') + 1] : null;
   let slugs = existsSync(SONGS) ? readdirSync(SONGS).filter((d) => existsSync(path.join(SONGS, d, 'normalized', 'meta.json'))) : [];
-  if (process.argv.includes('--selected')) {
+  if (slugsFile) { slugs = readFileSync(slugsFile, 'utf8').split(/\s+/).filter(Boolean); }
+  else if (process.argv.includes('--selected')) {
     const sel = readJson(path.join(REGISTRY, 'selected.json'));
     if (sel?.selected) { const keep = new Set(sel.selected); slugs = slugs.filter((s) => keep.has(s)); }
   }
@@ -133,7 +136,7 @@ function main() {
   const valid = results.filter((r) => r.errors.length === 0);
   const invalid = results.filter((r) => r.errors.length > 0);
 
-  writeFileSync(path.join(REGISTRY, 'corpus.jsonl'), valid.map((r) => JSON.stringify({
+  if (!dry) writeFileSync(path.join(REGISTRY, 'corpus.jsonl'), valid.map((r) => JSON.stringify({
     slug: r.slug, id: r.meta.id, title: r.meta.title, artist: r.meta.artist, album: r.meta.album,
     release_year: r.meta.release_year, bucket: r.meta.bucket, language_tag: r.meta.language_tag,
     primary_genre: r.meta.primary_genre, duration_sec: r.meta.duration_sec,
@@ -141,12 +144,12 @@ function main() {
     section_tags: r.meta.section_tags, split: r.meta.split, bpm: r.meta.bpm,
     audio_sha256: r.meta.audio_sha256, style: r.meta.style, flags: r.flags,
   })).join('\n') + (valid.length ? '\n' : ''));
-  for (const r of invalid) {
+  for (const r of invalid) if (!dry) {
     appendFileSync(path.join(REGISTRY, 'excluded.jsonl'), JSON.stringify({ slug: r.slug, stage: 'validate', reasons: r.errors, at: new Date().toISOString() }) + '\n');
   }
   const splits = {};
   for (const r of valid) (splits[r.meta.split] ||= []).push(r.slug);
-  writeFileSync(path.join(REGISTRY, 'splits.json'), JSON.stringify(splits, null, 2));
+  if (!dry) writeFileSync(path.join(REGISTRY, 'splits.json'), JSON.stringify(splits, null, 2));
 
   const validation = {
     generated_at: new Date().toISOString(),
@@ -161,7 +164,7 @@ function main() {
       lyric_density: r.meta.lyric_median_chars_per_sec, clipping: r.clip, flags: r.flags, errors: r.errors,
     })),
   };
-  writeFileSync(path.join(REPORTS, 'validation.json'), JSON.stringify(validation, null, 2));
+  if (!dry) writeFileSync(path.join(REPORTS, 'validation.json'), JSON.stringify(validation, null, 2));
 
   const count = (arr, fn) => arr.reduce((m, x) => { const k = fn(x); m[k] = (m[k] || 0) + 1; return m; }, {});
   const coverage = {
@@ -174,7 +177,7 @@ function main() {
     by_vocal: count(valid, (r) => r.meta.vocal),
     flags: count(valid.flatMap((r) => r.flags), (x) => x),
   };
-  writeFileSync(path.join(REPORTS, 'coverage.json'), JSON.stringify(coverage, null, 2));
+  if (!dry) writeFileSync(path.join(REPORTS, 'coverage.json'), JSON.stringify(coverage, null, 2));
 
   for (const r of results) {
     console.log(r.errors.length ? 'INVALID' : 'VALID  ', r.slug.padEnd(40), `${Math.round(r.info.duration)}s`, `${r.line_count} lines`, `${r.cjk} cjk`, 'density', r.meta.lyric_median_chars_per_sec, 'clip', r.clip.max_consecutive_ge_neg0_1, r.errors.join('; '), r.flags.length ? `[${r.flags.join(',')}]` : '');

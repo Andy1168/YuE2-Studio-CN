@@ -25,6 +25,8 @@ const PROMPTS = path.resolve(CORPUS, arg('--prompts', path.join(CORPUS, 'eval', 
 const tag = arg('--tag', 'base');
 const adapterName = arg('--adapter', '');
 const trigger = arg('--trigger', '');
+const packAdapters = args.includes('--pack-adapters');
+const packResults = packAdapters ? JSON.parse(readFileSync(path.join(CORPUS, 'reports', 'pack-results.json'), 'utf8')) : null;
 const only = arg('--only', '') ? arg('--only', '').split(',') : null;
 const outDir = path.join(CORPUS, 'reports', 'gen-eval', tag);
 mkdirSync(outDir, { recursive: true });
@@ -128,15 +130,27 @@ async function main() {
         }
       }
     }
-    // Adapter selection for the adapted run.
+    // Adapter selection for the adapted run (single adapter, or the prompt's own pack adapter).
+    let promptAdapter = adapterName;
+    let promptTrigger = trigger;
+    let expectedAdapterId = null;
+    if (packAdapters) {
+      const pk = prompt.pack_id || prompt.id;
+      const installed = packResults?.packs?.[pk]?.installed;
+      if (!installed?.id) throw new Error(`no installed adapter for pack ${pk}`);
+      promptAdapter = installed.name;
+      promptTrigger = installed.trigger;
+      expectedAdapterId = installed.id;
+    }
     let adapterPicked = false;
-    if (tag !== 'base' && !tag.startsWith('holdout-base') && adapterName) {
+    let triggerAutoInserted = null;
+    if (tag !== 'base' && !tag.startsWith('holdout-base') && promptAdapter) {
       await unfoldCard(page, 'LoRA');
       const add = page.locator('button[aria-haspopup="menu"]').filter({ hasText: /添加 LoRA/ }).first();
       if (await add.count()) {
         await add.click();
         await sleep(550);
-        const option = page.locator('[role="menuitemradio"], [role="menuitem"]').filter({ hasText: adapterName }).first();
+        const option = page.locator('[role="menuitemradio"], [role="menuitem"]').filter({ hasText: promptAdapter }).first();
         if (await option.count()) {
           await option.click();
           await sleep(650);
@@ -145,8 +159,9 @@ async function main() {
       }
       const styleBox = page.locator('[data-create-field="style"]');
       let styleNow = await styleBox.inputValue();
-      if (trigger && !styleNow.includes(trigger)) {
-        await styleBox.fill(`${trigger}, ${styleNow}`);
+      triggerAutoInserted = promptTrigger ? styleNow.includes(promptTrigger) : null;
+      if (promptTrigger && !styleNow.includes(promptTrigger)) {
+        await styleBox.fill(`${promptTrigger}, ${styleNow}`);
         styleNow = await styleBox.inputValue();
       }
     }
@@ -171,12 +186,18 @@ async function main() {
       }
     };
     page.on('response', onResponse);
-    const startBtn = page.locator('button').filter({ hasText: /^创作$/ });
     let clicked = false;
-    const count = await startBtn.count();
-    for (let i = 0; i < count; i++) {
-      const box = await startBtn.nth(i).boundingBox().catch(() => null);
-      if (box && box.width > 300) { await startBtn.nth(i).click({ timeout: 20000 }); clicked = true; break; }
+    const submitDeadline = Date.now() + 25000;
+    while (!clicked && Date.now() < submitDeadline) {
+      const startBtn = page.locator('button').filter({ hasText: /^创作$/ });
+      const count = await startBtn.count();
+      for (let i = 0; i < count; i++) {
+        const box = await startBtn.nth(i).boundingBox().catch(() => null);
+        if (box && box.width > 300) {
+          try { await startBtn.nth(i).click({ timeout: 10000 }); clicked = true; break; } catch (_) {}
+        }
+      }
+      if (!clicked) await sleep(500);
     }
     if (!clicked) throw new Error(`submit button missing for ${prompt.id}`);
     await sleep(800);
@@ -189,7 +210,7 @@ async function main() {
       id: prompt.id, category: prompt.category, language: prompt.language, tag,
       title, style_sent: fieldsBefore.style, duration_seconds_requested: prompt.duration_seconds,
       seed_requested: prompt.seed, duration_field: durationField, seed_set: seedSet,
-      adapter: adapterName || null, adapter_picked: adapterPicked, fields: fieldsBefore,
+      adapter: promptAdapter || null, adapter_id: expectedAdapterId, trigger_auto_inserted: triggerAutoInserted, pack_id: prompt.pack_id || null, adapter_picked: adapterPicked, fields: fieldsBefore,
       post: jobPost, job_id: jobId, started_at: new Date().toISOString(),
     };
     if (jobId) {
