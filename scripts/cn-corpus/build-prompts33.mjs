@@ -5,12 +5,21 @@
 // evaluation and blind listening cover all 33 corpus styles instead of the old
 // 9 coarse prompt categories.
 //   node scripts/cn-corpus/build-prompts33.mjs
+//   node scripts/cn-corpus/build-prompts33.mjs --duration 240 --out eval/prompts-33-full.json
+// Default duration ceiling is 240s (full song, no 130s cut); the committed
+// eval/prompts-33.json is the historical 130s-ceiling bank used for the
+// 2026-12-17 33-style evaluation and must not be overwritten.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const CORPUS = process.env.CN_CORPUS || 'E:/YuE2Studio/research/cn-corpus';
 const packs = JSON.parse(readFileSync(path.join(HERE, 'packs.json'), 'utf8')).packs;
+const args = process.argv.slice(2);
+const arg = (name, def) => (args.includes(name) ? args[args.indexOf(name) + 1] : def);
+const DURATION = Number(arg('--duration', '240'));
+const OUT_FILE = path.resolve(CORPUS, arg('--out', 'eval/prompts-33.json'));
+if (!Number.isFinite(DURATION) || DURATION < 60 || DURATION > 600) throw new Error(`invalid --duration ${DURATION}`);
 
 const DEFS = {
   A1: {
@@ -1311,13 +1320,12 @@ const out = packs.map((pack, index) => {
     category: pack.name,
     pack_name: pack.name,
     language: def.language,
-    duration_seconds: 130,
+    duration_seconds: DURATION,
     seed: 2026121701 + index,
     style: def.style,
     lyrics: def.lyrics,
   };
 });
 if (out.length !== 33) throw new Error(`expected 33 prompts, got ${out.length}`);
-const file = path.join(CORPUS, 'eval', 'prompts-33.json');
-writeFileSync(file, JSON.stringify(out, null, 2));
-console.log('wrote', file, out.length, 'prompts; ids', out.map((p) => p.id).join(','));
+writeFileSync(OUT_FILE, JSON.stringify(out, null, 2));
+console.log('wrote', OUT_FILE, out.length, 'prompts; ids', out.map((p) => p.id).join(','));

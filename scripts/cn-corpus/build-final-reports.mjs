@@ -23,8 +23,10 @@ const num = (n, d = 4) => (typeof n === 'number' ? n.toFixed(d) : '—');
 const coverage = load('coverage-by-pack.json');
 const validation = load('validation.json');
 const qa1 = load('qa-listening-round1-summary.json');
-const qa2File = path.join(R, 'qa-listening-round2.csv');
-const qa2 = existsSync(qa2File) ? readFileSync(qa2File, 'utf8').trim().split(/\r?\n/).length - 1 : 0;
+const qa2sum = load('qa-listening-round2-summary.json');
+const qa2 = qa2sum?.items ?? 0;
+const qa2Passed = qa2sum?.passed ?? 0;
+const qa2Rejected = qa2sum?.rejected ?? 0;
 const coreDs = load('core-datasets.json')?.datasets || {};
 const baseVal = load('base-val.json');
 const baseTest = load('base-test.json');
@@ -46,6 +48,10 @@ const general33 = load('gen-eval/general33/metrics.json');
 const keyPack33 = load('listening-pack-33/key.json');
 const keyGeneral33 = load('listening-general-33/key.json');
 const blind16 = load('listening-general-16prompts-summary.json');
+const blindPack33 = load('listening-pack-33-summary.json');
+const blindGeneral33 = load('listening-general-33-summary.json');
+const retireOpera = load('adapter-retire-opera.json');
+const manifest = load('generated-songs-manifest.json');
 const regress = load('regress-general.json');
 const uiEval = load('ui-eval-button-pilot.json');
 const smoke = lines('pack-smoke/smoke.jsonl');
@@ -54,16 +60,23 @@ const pack33Recs = lines('gen-eval/pack33/gen.jsonl');
 const base33Recs = lines('gen-eval/base33/gen.jsonl');
 const general33Recs = lines('gen-eval/general33/gen.jsonl');
 
+const RETIRED_PACKS = ['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10'];
+const isRetired = (id) => RETIRED_PACKS.includes(id);
+const prefStr = (s) => (s ? `adapted ${s.preference_prefers.adapted} / base ${s.preference_prefers.base} / 平 ${s.preference_prefers.tie}` : '—');
+const scoreStr = (s) => (s ? `风格贴合 ${s.score_mean_all_pairs.vocal_style} / 整体 ${s.score_mean_all_pairs.overall}` : '—');
+
 function packRow(pack, res) {
   const val = res?.val?.summary;
   const test = res?.test?.summary;
-  const status = !res ? '未评测' : res.ok ? '通过' : `有据失败（${res.reason || '未达标'}）`;
+  const status = !res ? '未评测' : res.ok ? `通过${isRetired(pack) ? '（2026-12-18 已退役撤下）' : ''}` : `有据失败（${res.reason || '未达标'}）`;
   return `| ${pack} | ${res?.name || ''} | ${res?.priority || ''} | ${res?.run_id?.slice(0, 12) || '—'} | ${res?.checkpoint_step ?? '—'} | ${pct(val?.ar_ce_delta_pct)} | ${pct(test?.ar_ce_delta_pct)} | ${res?.installed?.id || '—'} | ${res?.installed?.trigger || res?.trigger || '—'} | ${status} |`;
 }
 const packs = coverage?.packs || [];
 const results = packResults?.packs || {};
 const total = coverage?.totals || {};
 const okPacks = Object.values(results).filter((x) => x.ok).length;
+const activeResults = Object.entries(results).filter(([id]) => !isRetired(id));
+const activeOk = activeResults.filter(([, v]) => v.ok).length;
 const failPacks = Object.values(results).filter((x) => !x.ok);
 const minSeeds = packs.length ? Math.min(...packs.map((p) => p.candidate_seeds || 0)) : null;
 const smokeOk = smoke.filter((r) => r.job?.status === 'completed' && r.song?.audio_exists && (r.ffprobe?.duration ?? 0) >= 180 && r.song?.tags_all_present && r.adapter_picked && r.trigger_auto_inserted && (r.post?.request?.adapters || []).some((a) => a.id === r.adapter_id));
@@ -91,10 +104,10 @@ const final = `# 中文歌适配器 · 最终评测报告（final-eval）
 
 | 组 | 结论 | 关键证据 |
 |---|---|---|
-| A 语料 | 33/33 包达 M1（6/2/2）共 330 首，validate 330/330；用户第一轮回听 66 首：通过 ${qa1?.passed ?? '—'} / 剔除 ${qa1?.rejected_count ?? '—'}，已补入同数量新歌并全过门禁；第二轮 ${qa2} 首待回听 | \`reports/coverage-by-pack.json\`、\`reports/validation.json\`、\`reports/qa-listening.csv\`、\`reports/qa-listening-round2.csv\`、\`qa.md\` |
-| B 通用适配器 | Val/Test ar_ce 降幅 ≥5% 且 nar_mse 不劣化（Val ${pct(genEvals?.val?.summary?.ar_ce_delta_pct)} / Test ${pct(genEvals?.test?.summary?.ar_ce_delta_pct)}），语言切片全部下降；原 16 对盲听已回收：偏好 adapted ${blind16?.preference_prefers?.adapted ?? '—'} / base ${blind16?.preference_prefers?.base ?? '—'} / 平 ${blind16?.preference_prefers?.tie ?? '—'}，未出现一致劣于基座 | \`reports/runs/general-v1-evals.json\`、\`reports/general-slices.json\`、\`reports/listening-general-16prompts-summary.json\` |
-| C 风格包适配器 | 33/33 包通过（Val/Test ar_ce 低于基座，无失败包）；整首冒烟 ${smokeOk.length}/${smoke.length} 通过；回滚实测通过 | \`reports/pack-results.json\`、\`reports/pack-smoke/smoke.jsonl\`、\`reports/adapter-rollback-e10.json\` |
-| D 生成评测 | 原 16 条固定 prompt 32 首完成，16 对盲听已回收（adapted ${blind16?.preference_prefers?.adapted ?? '—'} / base ${blind16?.preference_prefers?.base ?? '—'} / 平 ${blind16?.preference_prefers?.tie ?? '—'}）；**33 风格包逐包 prompt 生成 base/pack/general 共 99 首**；新盲听包 33 对×2（\`listening-pack-33\`、\`listening-general-33\`）评分待用户回收 | \`reports/gen-eval/*/metrics.json\`、\`reports/listening-*-33/\`、\`reports/listening-general-16prompts-summary.json\` |
+| A 语料 | 33/33 包达 M1（6/2/2）共 330 首，validate 330/330；第一轮用户回听 66 首：通过 ${qa1?.passed ?? '—'} / 剔除 ${qa1?.rejected_count ?? '—'}，已补采 8 首同包 Val 并全过门禁；第二轮补入 8 首用户回听 ${qa2Passed}/${qa2} 通过（剔除 ${qa2Rejected}） | \`reports/coverage-by-pack.json\`、\`reports/validation.json\`、\`reports/qa-listening.csv\`、\`reports/qa-listening-round2.csv\`、\`qa-listening-round2-summary.json\`、\`qa.md\` |
+| B 通用适配器 | Val/Test ar_ce 降幅 ≥5% 且 nar_mse 不劣化（Val ${pct(genEvals?.val?.summary?.ar_ce_delta_pct)} / Test ${pct(genEvals?.test?.summary?.ar_ce_delta_pct)}），语言切片全部下降；原 16 对盲听：偏好 adapted ${blind16?.preference_prefers?.adapted ?? '—'} / base ${blind16?.preference_prefers?.base ?? '—'} / 平 ${blind16?.preference_prefers?.tie ?? '—'}；33 风格盲听 general：${prefStr(blindGeneral33)}（无系统性偏好） | \`reports/runs/general-v1-evals.json\`、\`reports/general-slices.json\`、\`reports/listening-general-16prompts-summary.json\`、\`reports/listening-general-33-summary.json\` |
+| C 风格包适配器 | 历史 33/33 包通过（Val/Test ar_ce 低于基座，无失败包）；整首冒烟 ${smokeOk.length}/${smoke.length} 通过；回滚实测通过；**2026-12-18 用户盲听后 9 个戏曲/曲艺包（B2–B10）撤下并卸载**，当前可用风格包 ${activeOk} 个 + 通用 1 个 = ${activeOk + 1} 个适配器 | \`reports/pack-results.json\`、\`reports/pack-smoke/smoke.jsonl\`、\`reports/adapter-rollback-e10.json\`、\`reports/adapter-retire-opera.json\` |
+| D 生成评测 | 原 16 条固定 prompt 32 首完成；33 风格包逐包 prompt 生成 base/pack/general 共 99 首；**两个 33 对盲听包均已回收**：逐包 ${prefStr(blindPack33)}，通用 ${prefStr(blindGeneral33)}；非戏曲 24 包（${scoreStr(blindPack33?.non_opera)} / ${scoreStr(blindGeneral33?.non_opera)}）风格贴合高但适配器无系统性盲听胜出；戏曲 9 包风格贴合 ${blindGeneral33?.opera?.score_mean_all_pairs?.vocal_style ?? '—'}–${blindPack33?.opera?.score_mean_all_pairs?.vocal_style ?? '—'} 判失败并退役 | \`reports/gen-eval/*/metrics.json\`、\`reports/listening-*-33-summary.json\`、\`reports/generated-songs-manifest.json\` |
 | E 产品闭环 | 留出集评测按钮/接口真机验证；中文风格预设与写词范例已补并过测试；通用适配器整首回归完成 | \`reports/ui-eval-button-pilot.json\`、\`regress-general.json\` |
 | F 运维与知识 | runs 账本 ${runsLedger} 行；8 个技能落盘并有索引；工作区干净并推送 | \`reports/runs.jsonl\`、\`.workbuddy/skills/README.md\` |
 
@@ -112,7 +125,7 @@ const final = `# 中文歌适配器 · 最终评测报告（final-eval）
 ${replacements.map((r) => `| ${r[0]} | ${r[1]} | ${r[2]} | ${r[3]} |`).join('\n')}
 
 - 复核与重测：Core Val 重打包并重新导入 App（新 dataset id \`${coreDs.val || '—'}\`，\`reports/core-datasets.json\`）；新 Val 基座重测 \`ar_ce_mean=${num(baseVal?.report?.summary?.ar_ce_mean, 8)}\` / \`nar_mse_mean=${num(baseVal?.report?.summary?.nar_mse_mean, 8)}\`（66 首）；通用适配器与受影响 6 包在新 Val 上重评（见 §B/§C）。
-- **第二轮用户回听（补入的 8 首）**：\`reports/qa-listening-round2.csv\` 已生成（${qa2} 行，评分列留空）；**尚未回收**，回收前第二轮不计为通过人工回听。
+- **第二轮用户回听（补入的 8 首，2026-12-18 回收）**：\`reports/qa-listening-round2.csv\` 已填，${qa2Passed}/${qa2} 通过、剔除 ${qa2Rejected}（8 首咬字/唱腔均 5/5；汇总 \`reports/qa-listening-round2-summary.json\`）。两轮人工回听合计：第一轮 58 通过 + 8 剔除（已同包补采替换），第二轮 8 首补入歌全部通过 → 330 首现行语料均经机器门禁 330/330 与（双轮）人工回听 66/66 通过。
 
 ## B. 通用适配器
 
@@ -129,7 +142,9 @@ ${replacements.map((r) => `| ${r[0]} | ${r[1]} | ${r[2]} | ${r[3]} |`).join('\n'
 - 语言切片（Val / Test Δar_ce）：${sliceText}；全部分片均下降，无 NaN。
 - 防遗忘（\`eval/holdout-nonzh.json\` 6 条非中文）：base 成功率 ${holdoutBase?.summary?.success_rate ?? '—'}%（CER ${holdoutBase?.summary?.asr_cer_mean ?? '—'}）vs general 成功率 ${holdoutAdapted?.summary?.success_rate ?? '—'}%（CER ${holdoutAdapted?.summary?.asr_cer_mean ?? '—'}）；防复刻：16 条 prompt 两模型生成 PCM 指纹与语料重复 ${(genBase?.summary?.pcm_matches_in_corpus ?? 0) + (genAdapted?.summary?.pcm_matches_in_corpus ?? 0)} 条。
 
-## C. 风格包适配器（33 包）
+## C. 风格包适配器（历史 33 包；当前可用 ${activeOk} 包）
+
+> 2026-12-18 用户 33 风格盲听结论：**B2–B10 共 9 个戏曲/曲艺包**（戏腔流行/戏歌、京剧、昆曲/越剧、黄梅戏/评剧、北方梆子腔、岭南戏曲、地方小戏、北方曲艺、江南曲艺）在基座与 6 首 LoRA 下都只产出普通话流行唱法，风格贴合 1–3、备注「都是在用普通话演绎，与戏无关」；已从可用风格目录撤下并卸载适配器（CN 适配器 ${retireOpera?.cn_adapters_before ?? 34}→${retireOpera?.cn_adapters_after ?? 25}，\`reports/adapter-retire-opera.json\`、\`packs.json\` 标 \`retired\`）；语料、训练 run、checkpoint 与 33 包评测归档保留，不删除。当前可用风格包 ${activeOk} 个（A1–A6、B1、C1–C6、D1、E1–E10）+ 通用适配器 1 个。下表为撤下前的 33 包全量评测证据。
 
 配方：每包仅用本包 6 首 Train，从基座单独训练，tuned / epochs=1 / save_every=2 / lr=1e-4 / LoKr dim128 factor4 alpha256 / Ar crop 3000 / seed42；触发词取 \`packs.json\` 且 33 个唯一。评测只用本包 Val（2 首），Val 通过后 Test（2 首）评一次（checkpoint step4；失败回退 step2）。**A1/A4/A5/A6/B2/C4 的 Val 2 首因回听剔除替换，已在新的 Core Val 上重评，6 包全部仍在 step4 通过**（详见各行 Val Δ）。
 
@@ -180,10 +195,23 @@ ${rollback ? `包 E10：\`DELETE /v1/adapters/${rollback.before.id}\` → HTTP $
 | 人声存在粗检 | ${base33?.summary?.vocal_present_rough ?? '—'}/33 | ${pack33?.summary?.vocal_present_rough ?? '—'}/33 | ${general33?.summary?.vocal_present_rough ?? '—'}/33 |
 | PCM 指纹命中语料 | ${base33?.summary?.pcm_matches_in_corpus ?? '—'} | ${pack33?.summary?.pcm_matches_in_corpus ?? '—'} | ${general33?.summary?.pcm_matches_in_corpus ?? '—'} |
 
-- 盲听包（隐藏 A/B，均 33 对，覆盖 33 个风格包）：
-  - \`reports/listening-pack-33/\`：base vs 该风格包专用适配器，${keyPack33?.pairs?.length ?? '—'} 对（\`key.json\`、\`listen.html\`、\`listening-pack.csv\`、空白 \`listening-ratings.csv\`、\`pair-*-{A,B}.flac\`）。
-  - \`reports/listening-general-33/\`：base vs 通用适配器 \`CN-通用中文适配器-v1\`，${keyGeneral33?.pairs?.length ?? '—'} 对（同结构）。
-- **两个 33 风格盲听包的评分均待用户回收；回收前不宣称「听感提升」**。已回收的是 D1 的 16 对旧包评分（偏好 adapted 5 / base 1 / 平 10）。
+- 盲听包（隐藏 A/B，均 33 对，覆盖 33 个风格包；**2026-12-18 已回收评分**）：
+  - \`reports/listening-pack-33/\`（base vs 该风格包专用适配器，${keyPack33?.pairs?.length ?? '—'} 对）→ 汇总 \`reports/listening-pack-33-summary.json\`：偏好 **${prefStr(blindPack33)}**；四项均分 咬字 ${blindPack33?.score_mean_all_pairs?.pronunciation ?? '—'} / 风格贴合 ${blindPack33?.score_mean_all_pairs?.vocal_style ?? '—'} / 音乐性 ${blindPack33?.score_mean_all_pairs?.musicality ?? '—'} / 整体 ${blindPack33?.score_mean_all_pairs?.overall ?? '—'}。
+    - 非戏曲 24 包：偏好 ${prefStr(blindPack33?.non_opera)}；${scoreStr(blindPack33?.non_opera)}。
+    - 戏曲/曲艺 9 包（B2–B10）：偏好 ${prefStr(blindPack33?.opera)}；${scoreStr(blindPack33?.opera)}；用户备注 B3/B4/B6–B10「都是在用普通话演绎，与戏无关」，B2「戏腔还是有问题，是模型控制不到某段或某句吗？」，B5 黄梅戏/评剧 3 分「这个稍微好那么一点点」。
+  - \`reports/listening-general-33/\`（base vs 通用适配器 \`CN-通用中文适配器-v1\`，${keyGeneral33?.pairs?.length ?? '—'} 对）→ 汇总 \`reports/listening-general-33-summary.json\`：偏好 **${prefStr(blindGeneral33)}**；四项均分 咬字 ${blindGeneral33?.score_mean_all_pairs?.pronunciation ?? '—'} / 风格贴合 ${blindGeneral33?.score_mean_all_pairs?.vocal_style ?? '—'} / 音乐性 ${blindGeneral33?.score_mean_all_pairs?.musicality ?? '—'} / 整体 ${blindGeneral33?.score_mean_all_pairs?.overall ?? '—'}。
+    - 非戏曲 24 包：偏好 ${prefStr(blindGeneral33?.non_opera)}；${scoreStr(blindGeneral33?.non_opera)}。
+    - 戏曲/曲艺 9 包：偏好 ${prefStr(blindGeneral33?.opera)}；${scoreStr(blindGeneral33?.opera)}。
+  - **听感结论（不夸大）**：非戏曲 24 包在风格贴合/整体上获高评分（4.67–5.00），但**适配器相对基座没有系统性盲听胜出**——逐包适配器非戏曲 7/7/10、通用适配器 8/9/7（均接近随机），不能宣称总体「听感提升」；仅旧 16 对包出现过 adapted 5 / base 1 / 平 10，样本小且为旧 prompt 集。方言包备注：A5 东北「这不是东北方言吧」、A6 西北「感觉风格是 Ok 的，但是语言不是方言啊」——目前是普通话演唱的东北/西北风味而非真方言唱腔。
+  - **戏曲/曲艺判定为基座能力边界并退役**：基座探测（\`base-language-probe.md\`：opera-style 标签被接受但只能人耳复核）与逐包 6 首 LoRA 都不能产生戏曲唱腔；风格文本是整首全局条件，无法指定「某段/某句」切戏腔（用户问「控制不到某段或某句吗」——不是触发词或段标签能解决，是模型没学过该唱法）。9 包已卸载，当前可用 24 风格包 + 通用。
+- 历史：旧 16 对包评分已归档（偏好 adapted 5 / base 1 / 平 10；\`reports/listening-general-16prompts-summary.json\`、\`reports/history/listening-general-16prompts/\`）。
+
+### D3. 生成歌曲保留与完整时长（2026-12-18 用户要求）
+
+- **截断事实**：33 风格盲听用 130s 时长上限换取 99 首可跑完的评测；99 首中 85 首到达 129.998s 上限被截断（base33 27/33、pack33 29/33、general33 29/33），歌词文本完整（22 行 / 6 段）但尾部段落在音频中被截。该轮盲听结论只代表 130s 短版，不能外推为整首听感；旧 16 条 prompt 与 holdout 同受上限影响。
+- **保留现状**：所有生成歌曲从未删除。曲库共 ${manifest?.library_songs_total ?? '—'} 首，其中评测曲 ${manifest?.eval_songs_total ?? '—'} 首（33 风格 99 + 旧 16 条 prompt 34 + holdout 12），FLAC 存在 ${manifest?.eval_audio_present ?? '—'}/${manifest?.eval_songs_total ?? '—'}、缺失 ${manifest?.eval_audio_missing?.length ?? '—'}；逐首 id/路径/时长/歌词长度/段标签/适配器见 \`reports/generated-songs-manifest.json\`（\`scripts/cn-corpus/generated-songs-manifest.mjs\` 可重建）。盲听包与评测只复制/派生，不动正本。
+- **永久规则**（写入 \`.workbuddy/memory/MEMORY.md\` 与技能）：所有生成歌曲（尤其含完整歌词者）一律保留，不删除、不覆盖；后续生成评测/盲听默认完整整首时长（上限 240s），不做 130s 截断；如因时限必须做短版，必须另存完整版并在报告标注短版。
+- **整首重生成准备**：\`eval/prompts-33-full.json\`（33 条，\`duration_seconds=240\`，其余字段与 \`eval/prompts-33.json\` 一致；\`scripts/cn-corpus/build-prompts33.mjs\` 现默认 240s）；下一步全量梳理重生成时用它跑真浏览器整首，保留全部产物；当前尚未重跑。
 
 ## E. 产品闭环
 
@@ -201,20 +229,20 @@ ${rollback ? `包 E10：\`DELETE /v1/adapters/${rollback.before.id}\` → HTTP $
 
 ## 局限
 
-- 人工回听第二轮（\`qa-listening-round2.csv\` 8 首）与 33 风格盲听评分（\`listening-pack-33/listening-ratings.csv\`、\`listening-general-33/listening-ratings.csv\` 各 33 对）待用户完成；回收前不宣称听感提升，也不把第二轮计入人工抽检通过。D1 的 16 对盲听已回收但仅代表旧 16 条 prompt 集，不能外推到 33 风格全覆盖。
+- 人工回听两轮（66 首）与 33 风格盲听两包（各 33 对）已全部回收。33 风格盲听用的是 130s 上限短版（99 首中 85 首触达 129.998s 被截断），每包仅 1 条 prompt、每对 1 次听评；非戏曲 24 包风格贴合 4.67–5.00 但适配器无系统性盲听胜出（非戏曲 7/7/10 与 8/9/7），不能宣称总体听感提升。戏曲/曲艺 9 包风格贴合 1.22–1.33 判失败并从可用目录退役。方言包 A5/A6 是普通话唱东北/西北风味，用户备注「不是方言」。D1 的旧 16 对盲听只代表旧 prompt 集。
 - 语料为个人非商用本地研究，原地保留来源页/音频 sha256/LRC/证据；不分发原始音频、数据集或权重。
 - 本机 8GB 显存实测：窗口 2000/2500/3000 各 1 步均 done 无 OOM；训练/评测/生成互斥。
 - 本次为提速在受控环境设置 \`YUE2_SKIP_SCORES=1\` 跳过 SheetSage 乐谱阶段并缓存基座 SHA-256 校验（按路径/大小/mtime 失效）；prepare 生成空 abc_ids，base-loss/eval-adapted 实测正常。
-- 方言/戏曲/童声的 ASR 字面 CER 受普通话识别限制，只作代理指标；33 风格 prompt 为各包单条代表性样例，不能替代真人听感评分。
+- 方言/童声的 ASR 字面 CER 受普通话识别限制，只作代理指标；33 风格 prompt 为各包单条代表性样例，不能替代真人听感评分。所有生成曲保留在曲库/media（\`reports/generated-songs-manifest.json\`），后续整首重生成用 \`eval/prompts-33-full.json\`（240s 上限）。
 `;
 
-const card = `# 模型卡 · 中文歌适配器（通用 + 33 风格包）
+const card = `# 模型卡 · 中文歌适配器（通用 + ${activeOk} 风格包；9 戏曲/曲艺已退役）
 
 ## 定位与范围
 - 个人非商用本地研究用途；不发布原始音频、数据集、权重或适配器。
 - 数据：CN-语料-Core 330 首非 AI 中文歌（33 个风格包，单包 Train 6 / Val 2 / Test 2），来自 NetEase 商业录音目录，元数据/来源页/音频 sha256/LRC/非 AI 证据逐首留档于 \`E:/YuE2Studio/research/cn-corpus/\`；仅作个人研究、不分发。
-- 人工回听：第一轮 66 首（33 包×2 Val）用户回听通过 58 / 剔除 8，已补入 8 首同包 Val 并重过门禁（330/330）；补入 8 首第二轮待用户回听。
-- 适配器：1 个通用中文适配器（\`${genInstall?.name || 'CN-通用中文适配器-v1'}\`，id \`${genInstall?.id || '—'}\`，trigger \`${genInstall?.trigger || '—'}\`）+ 33 个风格包适配器（每包独立 trigger，见 \`reports/pack-results.json\`）。
+- 人工回听：第一轮 66 首（33 包×2 Val）通过 58 / 剔除 8，已补入 8 首同包 Val 并重过门禁（330/330）；第二轮补入 8 首回听 8/8 通过（两轮共 74 首，剔除替换后现行 66 首全部通过）。
+- 适配器：1 个通用中文适配器（\`${genInstall?.name || 'CN-通用中文适配器-v1'}\`，id \`${genInstall?.id || '—'}\`，trigger \`${genInstall?.trigger || '—'}\`）+ ${activeOk} 个可用风格包适配器（A1–A6、B1、C1–C6、D1、E1–E10，每包独立 trigger，见 \`reports/pack-results.json\`）。**9 个戏曲/曲艺包（B2–B10）已于 2026-12-18 按用户盲听结论撤下并卸载**（风格贴合 1–3，无戏曲唱腔）；其语料、权重、checkpoint 与 33 包评测归档保留（\`reports/adapter-retire-opera.json\`）。
 
 ## 配方
 - 基座：YuE2 INT8 ConvRot（SHA-256 \`96fe1993…\`）+ companion decoder LoRA；LoKr dim128 / factor4 / alpha256 / rank64；AdamW lr 1e-4，planner_lr_scale 0.3；seed 42；\`ar_crop_frames=3000\`；\`lyric_timing=false\`。
@@ -227,12 +255,16 @@ const card = `# 模型卡 · 中文歌适配器（通用 + 33 风格包）
 - 风格包：通过 ${okPacks}/${Object.keys(results).length}；逐包 Val/Test 读数与安装 id/trigger 见 \`reports/final-eval.md\` §C。${failPacks.length ? `失败包：${failPacks.map((f) => `${f.pack}（${f.reason}）`).join('、')}。` : '无失败包。'}
 - 生成评测：原 16 条固定 prompt（base/general）与 33 风格包逐包 prompt（base/pack/general 各 33 首）见 \`reports/final-eval.md\` §D；均衡指标表在 \`reports/gen-eval/*/metrics.json\`。
 - 每包整首回归：${smokeOk.length}/${smoke.length} 通过（真浏览器选适配器、触发词自动插入、完整整首落库 FLAC 48kHz/立体声且 ≥180s、段标签齐全）；回滚实测见 \`reports/adapter-rollback-e10.json\`。
-- 盲听：原 16 对（base vs 通用）已回收：偏好 adapted 5 / base 1 / 平 10（四项均分 4.80/4.19/4.75/4.31，\`listening-general-16prompts-summary.json\`）；33 风格两包 \`reports/listening-pack-33/\`（base vs 各包适配器，${keyPack33?.pairs?.length ?? '—'} 对）与 \`reports/listening-general-33/\`（base vs 通用适配器，${keyGeneral33?.pairs?.length ?? '—'} 对）**评分待回收**。
+- 盲听（全部已回收）：原 16 对（base vs 通用）偏好 adapted 5 / base 1 / 平 10（四项均分 4.80/4.19/4.75/4.31，\`listening-general-16prompts-summary.json\`）；33 风格两包各 33 对——\`listening-pack-33\`（base vs 各包适配器）偏好 **${prefStr(blindPack33)}**，\`listening-general-33\`（base vs 通用适配器）偏好 **${prefStr(blindGeneral33)}**。非戏曲 24 包：${scoreStr(blindPack33?.non_opera)} / ${scoreStr(blindGeneral33?.non_opera)}，但适配器相对基座无系统性盲听胜出（非戏曲 ${prefStr(blindPack33?.non_opera)}；${prefStr(blindGeneral33?.non_opera)}）。戏曲/曲艺 9 包：${scoreStr(blindPack33?.opera)} / ${scoreStr(blindGeneral33?.opera)}，判失败并退役（\`listening-pack-33-summary.json\`、\`listening-general-33-summary.json\`）。
+- 生成歌曲保留与完整时长：所有生成歌曲（含完整歌词）保留在曲库与 media，不删除；曲库 ${manifest?.library_songs_total ?? '—'} 首，评测曲 ${manifest?.eval_songs_total ?? '—'} 首 FLAC 存在 ${manifest?.eval_audio_present ?? '—'}/${manifest?.eval_songs_total ?? '—'}（\`generated-songs-manifest.json\`）。33 风格盲听用 130s 上限短版（99 首中 85 首触达 129.998s 截断），结论仅代表短版；后续整首重生成用 \`eval/prompts-33-full.json\`（240s 上限）。
 
 ## 已知局限
-- 方言/戏曲/曲艺/童声的 ASR 字面 CER 失真，只作代理；听感与咬字需要用户回听/盲听评分（第二轮 8 首与 33 风格 33 对×2 盲听尚未回收；旧 16 对盲听已回收但不是 33 风格口径）。
-- 每包仅 6 首训练，Val/Test 各 2 首，单包评测方差大，仅证明方向性改进；33 风格盲听每包仅 1 条 prompt，亦只作代表样例。
-- 用户回听第一轮剔除 8 首并已替换；替换曲目基于听过/经典度挑选与机器门禁核验，仍需第二轮人工回听确认。
+- 方言/童声的 ASR 字面 CER 失真，只作代理；所有听感结论来自用户盲听/回听（已全部回收）。
+- **戏曲/曲艺唱腔不可实现**：基座与 6 首 LoRA 都只产出普通话流行唱法，风格文本为整首全局条件、无法指定某句切戏腔；B2–B10 已退役，不宣称支持任何剧种。
+- 33 风格盲听为 130s 上限短版（85/99 首触达上限被截断），且每包仅 1 条 prompt、每对 1 次听评；非戏曲 24 包风格贴合高（4.67–5.00）但适配器无系统性盲听胜出，不能宣称总体听感提升。
+- 方言包 A5 东北/A6 西北目前是普通话唱东北/西北风味，用户听出「不是方言」；非真方言唱腔。
+- 每包仅 6 首训练，Val/Test 各 2 首，单包评测方差大，仅证明方向性改进。
+- 用户回听第一轮剔除 8 首并已替换，第二轮补入 8 首全部通过；替换曲目基于经典度/机器门禁与用户二次回听确认。
 - 8GB 显存下 3000 帧窗口接近上限；训练/评测/生成互斥。
 - 跳过 SheetSage 乐谱阶段（空 abc_ids）仅用于本次提速；需要乐谱条件时以默认阶段重训。
 `;
