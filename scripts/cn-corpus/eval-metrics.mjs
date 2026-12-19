@@ -111,6 +111,8 @@ for (const rec of records) {
 }
 const completed = out.filter((r) => r.job_status === 'completed' && r.audio_exists);
 const durations = out.map((r) => r.duration_error).filter((x) => typeof x === 'number');
+const actuals = completed.map((r) => r.actual_duration).filter((x) => typeof x === 'number');
+const ceilingHits = out.filter((r) => r.requested_duration && typeof r.actual_duration === 'number' && r.actual_duration >= r.requested_duration - 0.05).length;
 const cers = out.map((r) => r.asr_cer).filter((x) => typeof x === 'number');
 const coverages = completed.map((r) => r.section_coverage).filter((x) => typeof x === 'number');
 const summary = {
@@ -118,6 +120,10 @@ const summary = {
   success_rate: out.length ? Math.round((completed.length / out.length) * 1000) / 10 : 0,
   duration_error_mean_abs: durations.length ? Math.round((durations.reduce((s, x) => s + Math.abs(x), 0) / durations.length) * 100) / 100 : null,
   duration_error_max_abs: durations.length ? Math.max(...durations.map(Math.abs)) : null,
+  actual_duration_mean: actuals.length ? Math.round((actuals.reduce((s, x) => s + x, 0) / actuals.length) * 100) / 100 : null,
+  actual_duration_min: actuals.length ? Math.min(...actuals) : null,
+  actual_duration_max: actuals.length ? Math.max(...actuals) : null,
+  ceiling_hits: ceilingHits,
   section_coverage_mean: coverages.length ? Math.round((coverages.reduce((s, x) => s + x, 0) / coverages.length) * 1000) / 1000 : null,
   asr_cer_mean: cers.length ? Math.round((cers.reduce((s, x) => s + x, 0) / cers.length) * 10000) / 10000 : null,
   vocal_present_rough: out.filter((r) => r.vocal_present_rough).length,
