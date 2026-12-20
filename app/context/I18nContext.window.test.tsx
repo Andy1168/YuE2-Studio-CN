@@ -41,8 +41,8 @@ it.each([
   {
     window: 'studio',
     documentTitleKey: undefined,
-    russianTitle: 'YuE2 Studio — локальная генерация песен ИИ с редактируемыми партитурами',
-    englishTitle: 'YuE2 Studio - Local AI Songs with Editable Scores',
+    russianTitle: 'Ultimate Music Studio — локальная генерация песен ИИ с редактируемыми партитурами',
+    englishTitle: 'Ultimate Music Studio - Local AI Songs with Editable Scores',
   },
   {
     window: 'visualizer',
@@ -98,7 +98,7 @@ it('opens in Chinese on a Chinese system, and on a system whose language has no 
   vi.stubGlobal('navigator', { language: 'zh-CN' });
   act(() => root.render(<I18nProvider>{null}</I18nProvider>));
   expect(document.documentElement.lang).toBe('zh');
-  expect(document.title).toBe('YuE2 Studio — 本地 AI 歌曲生成与可编辑乐谱');
+  expect(document.title).toBe('Ultimate Music Studio — 本地 AI 歌曲生成与可编辑乐谱');
 
   act(() => root.unmount());
   root = createRoot(host);
