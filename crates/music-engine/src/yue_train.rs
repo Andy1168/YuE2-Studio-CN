@@ -446,6 +446,15 @@ fn train_args(checkpoint: &Path, companion: &Path, run: &Path, recipe: &Recipe, 
     if recipe.ar_crop_frames > 0 {
         train.extend([arg("--ar-crop-frames"), text(&recipe.ar_crop_frames)]);
     }
+    // On an 8 GB card the decoder trains on whole songs under `tuned`, which made one
+    // step take 60-80 s while the planner window took a few seconds. Setting
+    // YUE2_NAR_CROP_FRAMES passes the trainer's own decoder window for M2 runs; unset,
+    // the tuned recipe is unchanged.
+    if let Some(frames) = std::env::var("YUE2_NAR_CROP_FRAMES").ok().and_then(|v| v.trim().parse::<u32>().ok()) {
+        if frames > 0 {
+            train.extend([arg("--nar-crop-frames"), text(&frames)]);
+        }
+    }
     train
 }
 

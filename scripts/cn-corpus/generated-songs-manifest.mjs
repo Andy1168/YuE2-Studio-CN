@@ -13,7 +13,7 @@ const DB = process.env.MUSIC_LIBRARY_DB || 'E:/YuE2Studio/data/library.sqlite';
 const db = new DatabaseSync(DB, { readOnly: true });
 const rows = db.prepare('SELECT id, title, audio_path, lyrics, metadata_json, generation_settings_json, created_at FROM songs ORDER BY created_at').all();
 const parsed = (s) => { try { return JSON.parse(s || '{}'); } catch (_) { return {}; } };
-const prefixes = ['评测-base33-', '评测-pack33-', '评测-general33-', '评测-base-', '评测-general-', '评测-holdout-', '评测-pilot-full-', '评测-full24-', '评测-p2-dialect-pack-'];
+const prefixes = ['评测-base33-', '评测-pack33-', '评测-general33-', '评测-base-', '评测-general-', '评测-holdout-', '评测-pilot-full-', '评测-full24-', '评测-p2-dialect-pack-', '评测-m2pack-'];
 const evalSongs = rows.filter((r) => (r.title || '').startsWith('评测-'));
 const items = evalSongs.map((r) => {
   const meta = parsed(r.metadata_json);

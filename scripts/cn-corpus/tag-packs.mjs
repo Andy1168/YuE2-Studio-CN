@@ -49,7 +49,6 @@ const PACK_BY_SLUG = {
   'jiangyuequan-yuzhuting-antangrenmu-1980s': 'B10',
   'yuhongxian-dielianhua-dalishuyi': 'B10',
   'yanwenwen-nairen-yuandelifang-1990s': 'C1',
-  'chenglin-xintianyou': 'C1',
   'songzuying-longchuandiao': 'C2',
   'yushuqin-bianhualan-1980s': 'C2',
   'jiangdawei-kangdingqingge-1990s': 'C3',

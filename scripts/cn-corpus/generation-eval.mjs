@@ -91,8 +91,21 @@ async function main() {
     if (done.has(prompt.id)) { console.log('SKIP', prompt.id); continue; }
     const started = Date.now();
     const title = `评测-${tag}-${prompt.id}`;
-    await page.goto(WEB, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await sleep(2600);
+    // Open a fresh create page. A reload right after the previous job completes can
+    // land before the create form is ready, so wait for the title field and retry.
+    let titleReady = false;
+    for (let attempt = 1; attempt <= 4 && !titleReady; attempt++) {
+      await page.goto(WEB, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      try {
+        await page.locator('input[placeholder="未命名"]').waitFor({ state: 'visible', timeout: 20000 });
+        titleReady = true;
+      } catch {
+        console.log('RETRY open', prompt.id, 'attempt', attempt);
+        await sleep(2000);
+      }
+    }
+    if (!titleReady) throw new Error(`create page did not open for ${prompt.id}`);
+    await sleep(800);
     const simple = page.locator('button', { hasText: /^简易$/ }).first();
     if (await simple.count()) { await simple.click(); await sleep(500); }
     await page.locator('input[placeholder="未命名"]').fill(title);
